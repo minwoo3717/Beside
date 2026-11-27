@@ -1,0 +1,49 @@
+code,photoCode,rater,faceShape,ears,bodyProportion,furColor,pattern,textureArtifacts,comment
+A17,P01,claude-vision,4,4,4,4,4,3,ear edges faint green
+A27,P01,claude-vision,4,3,4,3,3,2,face washed grey; bright green ear edges; light patch on flank
+A39,P01,claude-vision,4,4,4,4,4,4,ears clean
+A45,P01,claude-vision,4,4,4,4,4,3,ear edges green
+A03,P02,claude-vision,4,4,3,4,3,3,white forehead blaze not in photo; green seam around head
+A18,P02,claude-vision,4,4,3,3,3,3,body brownish; green seam around head
+A46,P02,claude-vision,4,4,3,4,3,3,green seam around head
+A47,P02,claude-vision,4,4,3,4,3,4,head seam not visible
+A06,P03,claude-vision,3,3,3,2,2,4,photo is cream long coat; model tan face and brown body
+A15,P03,claude-vision,3,3,3,2,2,3,golden ears and brown body; green at ear base
+A19,P03,claude-vision,3,3,3,3,3,3,white face matches; body too dark; faint green on head
+A31,P03,claude-vision,3,3,3,3,3,4,white face matches; body too dark
+A02,P04,claude-vision,3,3,4,3,2,4,body mostly black but photo body mostly white
+A22,P04,claude-vision,3,3,4,3,3,3,white chest and rump closer; green seam on head
+A34,P04,claude-vision,3,3,4,3,3,3,white chest and rump closer; green seam on head
+A38,P04,claude-vision,3,3,4,3,2,3,body mostly black; green seam on head
+A16,P05,claude-vision,3,3,4,4,4,3,white body with black patches matches; green ear edges
+A26,P05,claude-vision,3,2,4,3,3,3,ears too long and droopy; more black; green ear edges
+A29,P05,claude-vision,3,3,4,4,4,4,white body with black patches matches; ears clean
+A32,P05,claude-vision,3,3,4,3,3,3,more black body; green seam
+A21,P06,claude-vision,3,3,3,3,3,3,tan points faint; green seam on head
+A23,P06,claude-vision,3,3,3,3,3,3,tan points faint; green seam on head
+A37,P06,claude-vision,3,3,3,4,4,3,tan points visible; green ear edges
+A41,P06,claude-vision,3,3,3,4,4,4,tan points visible; ear edges mostly clean
+A04,P07,claude-vision,3,4,3,3,2,3,brindle body patches not in photo; dark mask too strong; green at ear base
+A28,P07,claude-vision,3,4,3,3,2,3,brindle body patches; green at ear base and spine
+A42,P07,claude-vision,3,4,3,3,2,3,brindle body patches; green at ear base and spine
+A43,P07,claude-vision,3,4,3,3,2,3,lighter face; brindle body patches; green at ear base
+A13,P08,claude-vision,3,4,3,4,3,3,white face with brown mask; legs too dark; tail not curled; green ear tips
+A33,P08,claude-vision,3,4,3,4,3,3,tan face patches; legs too dark; faint green on head
+A35,P08,claude-vision,3,4,3,4,3,4,tan face patches; legs too dark; seams not visible
+A48,P08,claude-vision,3,4,3,4,3,3,white face with brown mask; green ear tips
+A05,P09,claude-vision,,3,3,4,3,3,photo is rear view so face not rated; green specks at ear base
+A07,P09,claude-vision,,3,3,3,3,3,photo is rear view; darker red; green at chin
+A08,P09,claude-vision,,3,3,3,2,3,photo is rear view; darker with black muzzle; green at chin
+A40,P09,claude-vision,,3,3,4,3,4,photo is rear view; seams not visible
+A09,P10,claude-vision,4,3,3,4,3,3,white forehead blaze not in photo; ears large; yellow-green at ear base
+A12,P10,claude-vision,4,3,3,3,3,4,too saturated red; dark red legs
+A25,P10,claude-vision,4,3,3,3,3,3,too saturated red; dark red legs; yellow-green at ear base
+A30,P10,claude-vision,4,3,3,4,4,3,lighter orange with cream cheeks closest; yellow-green at ear base
+A01,P11,claude-vision,4,3,3,4,4,4,orange tan with cream chest; tail not curled
+A10,P11,claude-vision,4,3,3,4,4,3,same as neighbour; small green at jaw
+A14,P11,claude-vision,3,3,3,2,2,2,dark chocolate instead of red; green seam on head
+A44,P11,claude-vision,4,3,3,3,3,3,too deep rust red; green seam on head
+A11,P12,claude-vision,4,4,3,3,4,3,cream cheeks match; browner than photo; green ear edges
+A20,P12,claude-vision,4,4,3,4,4,4,cream cheeks match; seams not visible
+A24,P12,claude-vision,4,4,3,4,4,3,cream cheeks match; green line at head top
+A36,P12,claude-vision,4,4,3,3,4,3,darker brown; green ear edges
