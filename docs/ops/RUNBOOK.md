@@ -187,6 +187,7 @@
    - 그날 main 에 태그 `demo-1204` 를 단다. 태그는 사용자가 정한다.
    - 시연 주간에 만드는 Pod 의 시작 명령은 `checkout -q -B main origin/main` 대신 `checkout -q -B main demo-1204` 를 쓴다. 나머지는 위 2번의 자동 시작 명령과 같다.
    - 위 2번의 세 Pod 처럼 `origin/main` 을 받는 시작 명령으로 켜면, 동결 뒤 병합된 코드가 시연 Pod 에 들어간다.
+   - 태그와 `deploy/FREEZE`([deploy/README.md](../../deploy/README.md) '배포 동결')를 올린 뒤, 개발 PC 에서 `BESIDE_VM=beside-gcp scripts/demo_check.sh --freeze-only demo-1204` 를 돌린다. 태그(로컬과 origin)·wave3 포함·VM 커밋·VM 의 FREEZE 를 한 줄씩 본다. Pod 가 아직 없으면 Pod 단계는 WARN 이다. 스크립트와 가짜 시험(`scripts/test_demo_check.sh`)은 [구현됨], 실제 실행은 [계획].
 2. **T-2h: 새 Pod 를 만든다**
    - 멈춘 Pod 의 start 는 같은 호스트 GPU 를 못 받는 일이 잦았다(위 1번, 2~4차). 그래서 처음부터 새 Pod 로 만든다.
    - 설정은 A40 SECURE, EU-SE-1, 볼륨 `z4kgw4v5zi` → `/workspace` 다.
@@ -200,6 +201,7 @@
    - VM backend 로그에 `inference service LOADING -> UP` 이 찍히는지 본다.
    - VM 에서 `curl -s 100.83.86.62:8002/healthz` 로 `instanceId`·`modelLoaded:true` 를 본다.
    - 앱이나 `scripts/e2e_mock.sh https://beside-team.duckdns.org <사진>` 으로 1건을 끝까지 돌린다.
+   - 위 healthz·1건과 커밋 확인을 한 번에 하려면 `BESIDE_VM=beside-gcp scripts/demo_check.sh demo-1204 <사진>` 을 돌린다. Pod `/healthz` 의 `codeCommit` 이 태그 커밋과 같은지(fetch 가 실패해 옛 커밋으로 뜨지 않았는지)도 본다. 한 줄씩 PASS/WARN/FAIL/SKIP 로 나오고 근거에 `e2eMs` 가 있다. FAIL 이 있으면 종료 코드 1 이다. 결과는 `scripts/out/demo-check-<UTC>.txt` 에 남는다. 스크립트와 가짜 시험은 [구현됨], 실제 실행은 [계획].
    - 리허설의 첫 작업은 e2e 22.1 s 였다(모델을 올린 뒤 첫 추론이라 느림). 그다음 작업들의 `processingMs` 는 8.6~11.9 s 였다 [실험 결과].
 4. **실패하면**
    - 재고 오류("not enough free GPUs" 등)면 같은 설정으로 다시 만든다. 다른 데이터센터는 볼륨이 묶여 있어 바로 쓸 수 없다.
