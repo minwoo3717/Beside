@@ -4,6 +4,7 @@
 #   scripts/deploy_vm.sh ubuntu@203.0.113.10                  # repo on the VM at ~/Beside
 #   scripts/deploy_vm.sh ubuntu@203.0.113.10 /srv/Beside      # a path with ~ must be quoted ('~/x'), else it expands here
 #   BESIDE_VM=ubuntu@203.0.113.10 BESIDE_VM_REPO=/srv/Beside scripts/deploy_vm.sh
+#   BESIDE_ALLOW_FROZEN=1 scripts/deploy_vm.sh ubuntu@203.0.113.10    # deploy although deploy/FREEZE is committed (exit 3 otherwise)
 # Restarting the backend fails jobs that are PENDING/PROCESSING at that moment (INTERNAL_ERROR, the app retries):
 # deploy when nobody is generating a model.
 set -euo pipefail
@@ -14,6 +15,19 @@ REPO="${2:-${BESIDE_VM_REPO:-$DEFAULT_REPO}}"
 if [[ -z "$TARGET" ]]; then
   echo "usage: $0 <user@vm> [repo path on the VM, default ~/Beside]   (or env BESIDE_VM, BESIDE_VM_REPO)" >&2
   exit 2
+fi
+
+# Deploy freeze (deploy/README.md '배포 동결'): a deploy/FREEZE in the checkout this script runs from stops the deploy
+# here, before ssh. Its first line says which freeze, e.g. "demo-1204 2026-12-01 발표 전 동결".
+FREEZE="$(dirname "$0")/../deploy/FREEZE"
+if [[ -f "$FREEZE" ]]; then
+  FROZEN="$(head -n1 "$FREEZE" | tr -d '\r')"
+  if [[ "${BESIDE_ALLOW_FROZEN:-}" != 1 ]]; then
+    echo "deploy frozen (deploy/FREEZE): ${FROZEN:-<empty first line>}" >&2
+    echo "긴급 배포는 BESIDE_ALLOW_FROZEN=1 $0 $TARGET" >&2
+    exit 3
+  fi
+  echo "warning: deploy/FREEZE (${FROZEN:-<empty first line>}) is set, deploying anyway: BESIDE_ALLOW_FROZEN=1" >&2
 fi
 
 # The remote part gets the repo path as $1 (quoted with %q so spaces survive; a leading ~ is expanded there).
