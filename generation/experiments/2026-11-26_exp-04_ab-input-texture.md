@@ -4,10 +4,10 @@
 |---|---|
 | 날짜 | 2026-11-26 계획 작성. ~~Pod 생성 2026-11-27, 사람 채점 2026-11-28~~ → 2026-11-28 입력 사진 변경·전처리, Pod 생성·사람 채점 2026-11-29~30 **[계획]** |
 | 담당 | 3D(실행·지표), 팀 전원(채점, 평가자 2~3명) |
-| 코드 커밋 | 도구 `2ebda9e`(브랜치 `w6/eval3d`). 실행 때 Beside·AnimalLift 커밋을 `env.json` 에서 옮겨 적는다 |
-| 환경 | Runpod A40 Pod. 드라이버·CUDA·torch·입력 해상도(`ctrlSize`)는 실행 때 `env.json` 에서 채운다. 배치 1 |
+| 코드 커밋 | 도구 `2ebda9e`(브랜치 `w6/eval3d`). 실행: Beside `e222ec1`(볼륨 리포, main), 모델 `animallift-baseline@5d364cf:latest`([env.json](2026-11-26_exp-04/env.json)) |
+| 환경 | Runpod A40 Pod `rnrtuehl1youv0`(SECURE, EU-SE-1, 볼륨 `z4kgw4v5zi`, 시작 명령 없이 만들어 추론 서비스는 띄우지 않음, 2026-11-27 16:34~16:45 UTC, 끝난 뒤 지움). 드라이버 595.112.07, 46,068 MiB, torch 2.4.0+cu124, CUDA 12.4, Python 3.10.20, `ctrlSize` 256, `nfe` 50, `cfgScale` 3.0, 시드 42, 배치 1, `OMP/MKL/OPENBLAS_NUM_THREADS=8`(운영 Pod 와 같게). 모델 로딩 54.7 s, 생성·변환 72행 263 s |
 | 입력 데이터 | 사진 12장, 개 6마리. CC0 3장(`backend/src/test/resources/photos/`: `dog.jpg` 블랙앤탄 하운드, `dog-single-black.jpg` 카렐리안 베어 독, `dog-single-edge.jpg` 크림색 개, 각 1장)과 ~~팀 반려견 3마리 × 3장(`<개>_<n>.jpg`, 리포에 넣지 않음)~~ → **2026-11-28 변경(실행 전)**: 팀 반려견 사진이 없어 Wikimedia Commons 공개 사진 3마리 × 3장으로 바꿨다(사용자 결정). `skinna_n`(아이슬란드 쉽독, CC0), `taro_n`(시바, CC BY 2.0), `madsen_n`(흑백·탄 삼색 테리어, CC0·CC BY-SA 4.0). 출처·작가·라이선스·sha256 은 [2026-11-26_exp-04/photos.csv](2026-11-26_exp-04/photos.csv) 에 있고, 사진 파일은 리포에 넣지 않는다(`C:\beside\eval-photos`). 개마다 같은 촬영자의 사진이라 팀 사진과 촬영 조건이 다르다(4.4) |
-| 상태 | **[계획]** — 도구만 [구현됨]([tools/README.md](../tools/README.md) 'A/B 평가 도구'). 실행 전 |
+| 상태 | 생성·자동 지표 **[실험 결과]**(2026-11-28 KST, 4.3). 사람 채점 **[계획]** — 보드는 만들었다(4.1 4번). 도구는 [구현됨]([tools/README.md](../tools/README.md) 'A/B 평가 도구') |
 
 이 기록은 세 실험을 한 번의 생성·채점으로 묶는다. Pod 시간이 짧아(11/27 약 1~1.5 h 추가) 모델을 한 번 올려 모든 안을 만든다.
 
@@ -55,9 +55,12 @@
 1. (PC, 11/26~27) 사진 12장 → `preprocessBatch`. `report.csv` 에서 12장이 모두 PASS 인지 본다. 거절된 사진은 같은 개의 다른 사진으로 바꾸고 여기에 적는다.
    - **2026-11-28 했다**: 첫 실행에서 `skinna_1`(Mud is Calling Me)이 `NO_ANIMAL_DETECTED`(개 점수 0.4 이상 없음)로 거절돼, 미리 골라 둔 같은 개의 예비 사진 `skinna_4`(Skinna in the Grass)로 바꿨다. `skinna_4` 는 **뒷모습**이라 얼굴이 보이지 않는다(얼굴·귀 점수 해석 때 고려). 다시 돌린 결과 12장 모두 PASS·배경 제거 APPLIED([preprocess-report.csv](2026-11-26_exp-04/preprocess-report.csv), 설정·모델 해시 [preprocess-settings.txt](2026-11-26_exp-04/preprocess-settings.txt)). 크롭·배경 제거 결과는 눈으로 12장 모두 개 윤곽대로 잘린 것을 봤다(사진 파일과 함께 리포 밖).
 2. (Pod, 11/27) `eval_arms.py` 로 생성한다. 명령은 [tools/README.md](../tools/README.md) 1절이다. `runs.csv`·`env.json` 을 `2026-11-26_exp-04/` 에 복사한다(GLB·메시는 커밋하지 않는다).
+   - **2026-11-28 했다**: 입력은 PC 에서 scp(Pod 전용 임시 SSH 키, 34 MB)로 올렸다. `--list` 로 12장·6마리·3안을 확인한 뒤 실행했다. 72행 오류 0, 263 s. 결과(GLB 포함 797 MB)는 PC 의 리포 밖 폴더로 받고, [runs.csv](2026-11-26_exp-04/runs.csv)·[env.json](2026-11-26_exp-04/env.json) 만 여기에 둔다.
 3. (PC) `eval_metrics.py` → `summary.md`·`metrics.csv` 를 같은 폴더에 두고 4.3 표를 채운다.
+   - **2026-11-28 했다**: [metrics/](2026-11-26_exp-04/metrics/summary.md)(`metrics.csv`·`summary.csv`·`summary.md`).
 4. (11/28) `eval_board.py build` → 평가자 2~3명이 따로 채점한다. 서로 상의하지 않고, `key.csv` 는 채점이 끝날 때까지 닫아 둔다. → `eval_board.py score`.
-5. 렌더 캡처: 대표 사진 2장 × 4안을 나란히(`2026-11-26_exp-04/compare-*.png`, 가로 ≤ 1024 px).
+   - 2026-11-28 보드를 만들었다(48개 = 12장 × 4안, 리포 밖). 채점은 **[계획]**.
+5. 렌더 캡처: 대표 사진 2장 × 4안을 나란히(`2026-11-26_exp-04/compare-*.png`, 가로 ≤ 1024 px). **[계획]**
 
 ### 4.2 미리 정한 주 지표와 판정
 
@@ -75,21 +78,38 @@
 - 보조 지표(서술만): `furHueErrorDeg`, `seamGreenRatio@mip1·mip3`, `shapeDeltaPct`, `sameDogId`, 주 지표가 아닌 사람 항목. 여러 개를 보므로 p 는 참고로만 쓴다.
 - 평가자 일치: 평가자 쌍마다 ±1 일치율과 이차 가중 kappa 를 적는다. kappa 가 0.4 미만이면 사람 점수 결론에 "평가자 간 차이가 큼" 을 붙인다.
 
-### 4.3 결과 표 [계획 — 실행 전이라 비어 있음]
+### 4.3 결과 표 — 자동 지표 [실험 결과, 2026-11-28 KST, 1회 실행], 사람 점수 [계획]
+
+시간·크기는 사진 12장의 중앙값(최소~최대)이다. 사람 6항목 칸은 채점 전이라 비어 있다.
 
 | 실험 | inferMs | gpuPeakMB | modelParams | outputVertices | outputTriangles | convertMs | faceShape | ears | bodyProportion | furColor | pattern | textureArtifacts | GLB bytes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| baseline (`remove`) | | | | | | | | | | | | | |
-| `off` | | | | | | | | | | | | | |
-| `keep` | | | | | | | | | | | | | |
-| `remove+pad` | | | | | | | | | | | | | |
+| baseline (`remove`) | 3,513 (3,226~3,728) | 5,120 | 153,833,642 | 4,310 | 7,774 | 830 (666~1,013) | | | | | | | 1,936,394 (1,829,596~2,136,536) |
+| `off` | 3,452 (3,167~3,707) | 5,120 | 153,833,642 | 4,310 | 7,774 | 901 (664~1,042) | | | | | | | 2,002,196 (1,863,136~2,166,144) |
+| `keep` | 3,449 (3,213~3,848) | 5,120 | 153,833,642 | 4,310 | 7,774 | 816 (674~1,116) | | | | | | | 1,956,838 (1,822,116~2,138,116) |
+| `remove+pad` | 3,513 (`remove` 와 같은 predict) | 5,120 | 153,833,642 | 4,310 | 7,774 | 1,119 (972~1,278) | | | | | | | 1,895,030 (1,663,848~1,990,552) |
+
+자동 지표는 12장 평균이다(원자료 [metrics.csv](2026-11-26_exp-04/metrics/metrics.csv), 요약 [summary.md](2026-11-26_exp-04/metrics/summary.md)).
 
 | 실험 | furColorDeltaE | furHueErrorDeg | seamGreenRatio@mip2 | shapeDeltaPct | sameDogId (chance) |
 |---|---|---|---|---|---|
-| baseline (`remove`) | | | | 0 | |
-| `off` | | | | | |
-| `keep` | | | | | |
-| `remove+pad` | | | | | |
+| baseline (`remove`) | 12.235 | 35.185 | 0.075 | 0 | 0.333 (0.167) |
+| `off` | 13.747 | 32.324 | 0.078 | 1.225 | 0.333 (0.167) |
+| `keep` | 13.970 | 32.454 | 0.076 | 0.692 | 0.444 (0.167) |
+| `remove+pad` | 12.235 | 35.185 | 0.025 | 0 | 0.333 (0.167) |
+
+짝 비교(사진마다 안 − `remove`, 미리 정한 "같음" 범위, 양측 부호 검정):
+
+| 비교 | 주 지표(자동) | 평균 차 | 나아짐 / 같음 / 나빠짐 | p | 판정(4.2) |
+|---|---|---|---|---|---|
+| exp-04 `remove+pad` 대 `remove` | `seamGreenRatio@mip2` | −0.050 | 12 / 0 / 0 | 0.0005 | 차이 있음 |
+| exp-03 `off` 대 `remove` | `furColorDeltaE` | +1.51 | 5 / 0 / 7 | 0.77 | 차이 없음(12장 중 7장 나빠짐) |
+| exp-03 `keep` 대 `remove` | `furColorDeltaE` | +1.73 | 5 / 1 / 6 | 1.0 | 차이 없음(12장 중 6장 나빠짐) |
+
+- exp-04 보조: `seamGreenRatio@mip1`·`@mip3` 도 12장 모두 나아졌다(p 0.0005). pad 안의 색·모양 지표(`furColorDeltaE`·`furHueErrorDeg`·`shapeDeltaPct`)는 12장 모두 "같음" 이다.
+- `inferMs` 는 통제 확인용이다. 세 입력 안의 중앙값이 3,449~3,513 ms 로 비슷하다.
+- `gpuPeakMB` 는 72행 모두 5,120 이다.
+- `sameDogId`: 사진이 여러 장인 개 3마리의 9장만 묻는다. `remove` 는 9장 중 3장이 맞았다(우연 기대 0.167). `off`·`keep` 과의 차이는 p 1.0 이다.
 
 렌더 비교: `2026-11-26_exp-04/compare-front.png`, `compare-side.png` (baseline | off | keep | remove+pad).
 
@@ -107,7 +127,23 @@ GLB_SPEC 검사: 변환기의 상한 검사(삼각형·텍스처·파일 크기)
 
 ## 5. 결론 · 다음 실험
 
-- 실행 전이다. 채택 여부, 나빠진 지표, 설명되지 않는 현상은 실행 뒤에 적는다.
+자동 지표까지의 결론이다(2026-11-28). 사람 채점 결과가 나오면 이어서 적는다.
+
+- **exp-04 텍스처 패딩**: 자동 주 지표에서 차이가 있다. 섬 가장자리 초록 비율(`seamGreenRatio@mip2`)이 0.075 에서 0.025 로 줄었고, 12장 모두 나아졌다(p 0.0005).
+  - 가설 C 의 "pad 는 섬 밖만 바꾼다" 와 맞게 색·모양 지표는 그대로였다.
+  - 비용은 두 가지다. `convertMs` 중앙값이 830 ms 에서 1,119 ms 로 약 0.3 s 늘었다. GLB 는 1.94 MB 에서 1.90 MB 로 조금 작아졌다.
+  - 운영 반영(채택)은 사람 주 지표 `textureArtifacts` 채점 뒤 정한다 **[계획]**.
+- **exp-03 입력 3안**: 자동 주 지표 `furColorDeltaE` 에서는 차이가 없다.
+  - 평균은 `remove` 12.2, `off` 13.7, `keep` 14.0 으로 `remove` 가 가장 낮다. 하지만 짝 비교는 12장 중 5장만 나아졌고 p 는 0.77·1.0 이다.
+  - 가설 B(`off` → `keep` → `remove` 순으로 좋아짐)는 자동 지표로는 확인되지 않았다. `keep` 의 평균이 `off` 보다 높았다.
+  - 가설 A(늘림이 체형·귀를 바꾼다)는 사람 주 지표(`bodyProportion`·`ears`)로 본다 **[계획]**.
+  - `shapeDeltaPct` 는 `off` 1.2 %, `keep` 0.7 % 로 입력에 따라 형상이 달라졌다. 다만 이 값은 기준 안과의 차이일 뿐 정확도는 아니다(4.4).
+- **exp-02 베이스라인**: 운영 설정 `remove` 의 수치는 위 표와 같다.
+  - `inferMs` 중앙값 3,513 ms, `convertMs` 830 ms, 삼각형 7,774, GLB 1.94 MB 다.
+  - 6항목 사람 점수는 **[계획]** 이다.
+- **설명되지 않는 현상**:
+  - 세 입력 안 모두 `furColorDeltaE` 가 12~14 로, 안끼리 차이(1.5~1.7)보다 사진 전경과 텍스처 사이 차이가 훨씬 크다. 원인은 아직 모른다([가설]: 텍스처 섬의 그늘·어두운 부분이 중앙값을 끌어내림).
+  - 모든 행의 `gpuPeakMB` 가 5,120 으로 같다. 측정 방식(할당기 단위 반올림 등)을 확인하지 않았다.
 - 다음 실험 후보(가설 한 줄):
   - pad 가 채우지 않는 덜 초록인 가장자리 텍셀까지 채우면 seam 이 더 줄어든다. 도구 확인(리포 샘플 1장, 실험 아님)에서 pad 뒤에도 `seamGreenRatio@mip2` 가 0.011 로 남았다.
   - 여러 장 중 대표 사진 고르기(exp-03 틀의 후보).

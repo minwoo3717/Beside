@@ -51,7 +51,7 @@ python tools/reorder_rig_template.py --template <리포 밖>/animallift_template
 
 ## 3D A/B 평가 도구 — `eval_arms.py`·`eval_metrics.py`·`eval_board.py` (2026-11-26)
 
-상태: 코드와 시험은 **[구현됨]**(`test_eval3d.py` 24개, torch·GPU 없이 돈다). Pod 실행(11/27)과 사람 채점(11/28)은 **[계획]**. 실험 계획은 [exp-04 기록](../experiments/2026-11-26_exp-04_ab-input-texture.md)이다.
+상태: 코드와 시험은 **[구현됨]**(`test_eval3d.py` 24개, torch·GPU 없이 돈다). ~~Pod 실행(11/27)과 사람 채점(11/28)은 **[계획]**.~~ → 2026-11-28 Pod 실행·자동 지표는 했다 **[실험 결과]**, 사람 채점은 **[계획]**. 실험 계획은 [exp-04 기록](../experiments/2026-11-26_exp-04_ab-input-texture.md)이다.
 
 흐름: PC `preprocessBatch` → Pod `eval_arms.py` → PC `eval_metrics.py` → PC `eval_board.py build` → 평가자 → `eval_board.py score`.
 
