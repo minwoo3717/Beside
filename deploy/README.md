@@ -360,6 +360,18 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs -f --tai
 - `deploy/Caddyfile` 은 파일 하나를 마운트하므로 `git pull` 로 바뀌어도 **caddy 를 재시작해야** 반영된다(`... restart caddy`). `deploy_vm.sh` 는 이것을 알아서 한다: 이번 pull 의 변경이 아니라 실행 중인 컨테이너의 `/etc/caddy/Caddyfile` 과 비교하므로, 앞선 실행이 pull 뒤 빌드에서 실패했거나 VM 에서 손으로 pull 한 경우에도 재시작한다.
 - 오래된 이미지 정리: `docker image prune -f`. 디스크 확인: `docker system df`, `df -h`.
 
+### 배포 동결 — 가드 **[구현됨]**(2026-11-28, `scripts/test_deploy_vm.sh`), 선언 **[계획]**
+
+발표(12/04) 전 동결(2026-12-01) 뒤에 실수로 운영 VM 에 배포하지 않게 막는다.
+
+- 동작: `scripts/deploy_vm.sh` 는 인자를 확인한 바로 뒤, ssh 전에 자기가 있는 체크아웃의 `deploy/FREEZE`(`$(dirname "$0")/../deploy/FREEZE`)를 본다. 파일이 있으면 VM 에 접속하지 않고 종료 코드 3 으로 끝난다. stderr 에는 FREEZE 첫 줄과 긴급 배포 방법이 나온다.
+- 첫 줄 형식: `<태그> <날짜> <이유>`. 예: `demo-1204 2026-12-01 발표 전 동결`. 둘째 줄부터는 자유롭게 쓰고, 출력하지 않는다.
+- 선언: `deploy/FREEZE` 를 main 에 커밋한다. 가드는 **배포하는 개발 PC 의 체크아웃**을 본다. 그래서 그 커밋을 받은 체크아웃에서만 걸리고, 동결 커밋 전에 갈라진 브랜치에서 돌리면 막지 않는다. VM 의 체크아웃은 보지 않는다.
+- 해제: 파일을 지우는 커밋.
+- 긴급 배포: `BESIDE_ALLOW_FROZEN=1 scripts/deploy_vm.sh beside-gcp`. 값이 정확히 `1` 일 때만 통과한다(`0`·`yes` 는 막는다). 경고 한 줄을 출력하고 평소대로 배포한다.
+- 가드는 `deploy_vm.sh` 에만 있다. `scripts/failover_vm.sh` 는 가드 대상이 아니다(FREEZE 를 보지 않는다).
+- 시험: CI(backend-ci)가 `scripts/test_deploy_vm.sh` 를 돌린다. 시험은 스크립트 사본과 임시 폴더의 FREEZE 를 쓰므로, 리포에 FREEZE 가 커밋돼도 그대로 돈다.
+
 ### 백업
 
 볼륨 `beside-storage` 에 H2 DB·업로드 사진·결과 GLB·`events.jsonl` 이 모두 있다. H2 파일은 서버가 쓰는 중에 복사하면 깨질 수 있으므로 **backend 를 잠깐 멈추고** 묶는다(멈춘 동안 진행 중 작업은 위와 같이 FAILED).
