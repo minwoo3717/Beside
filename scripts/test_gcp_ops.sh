@@ -2,7 +2,7 @@
 # Test of deploy/gcp/{snapshot_schedule,backup_bucket,uptime_check}.sh without GCP. A fake gcloud keeps the project's
 # resources as files and logs every call. Checks: DRY_RUN=1 prints the commands and never calls gcloud; a first run makes
 # the schedule, bucket, account, uptime check and alert policy with the agreed settings; a second run changes nothing it
-# should keep; pause/resume switch the alert policy only.
+# should keep; pause/resume switch the alert policy only; channel makes one e-mail channel and never prints the address.
 #   bash scripts/test_gcp_ops.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -41,6 +41,12 @@ case "$1 $2 $3" in
     for a in "$@"; do [[ "$a" == --policy-from-file=* ]] && cp "${a#--policy-from-file=}" "$S/policy.json"; done
     echo 9876543210 > "$S/alert" ;;
   "monitoring policies update") ;;
+  "beta monitoring channels")
+    case "${4:-}" in
+      list) cat "$S/channel" 2>/dev/null || true ;;
+      create) echo projects/beside-test/notificationChannels/5550001 > "$S/channel"; cat "$S/channel" ;;
+      *) echo "fake gcloud: unexpected $*" >&2; exit 3 ;;
+    esac ;;
   *) echo "fake gcloud: unexpected $*" >&2; exit 3 ;;
 esac
 FAKE
@@ -76,6 +82,11 @@ grep -q -- "--service-account=beside-backup@beside-514511.iam.gserviceaccount.co
   || fail "team project: printed account"
 DRY_RUN=1 BESIDE_GCP_PROJECT=beside-test bash "$GCP/uptime_check.sh" pause > "$WORK/out.txt" 2>&1 || fail "pause dry run"
 grep -q -- "--no-enabled" "$WORK/out.txt" || fail "pause dry run printed no update"
+DRY_RUN=1 BESIDE_GCP_PROJECT=beside-test bash "$GCP/uptime_check.sh" channel team.ops@example.com > "$WORK/out.txt" 2>&1 \
+  || fail "channel dry run"
+grep -q "^+ gcloud .*beta monitoring channels create --type=email --display-name=beside-r3 --channel-labels=email_address=t\*\*\*@example.com" \
+  "$WORK/out.txt" || fail "channel dry run: no create command with the masked address"
+grep -q "team.ops@example.com" "$WORK/out.txt" && fail "channel dry run printed the address"
 [[ -z "$(calls)" ]] || fail "DRY_RUN called gcloud: $(calls)"
 grep -q "^+ gcloud .*resource-policies create snapshot-schedule beside-daily-snapshot .*--daily-schedule --start-time=19:00 --max-retention-days=7" \
   "$WORK/dry-snapshot_schedule.txt" || fail "dry run: no snapshot schedule command"
@@ -97,6 +108,10 @@ if bash "$GCP/uptime_check.sh" create > "$WORK/out.txt" 2>&1; then fail "uptime_
 grep -q "channels list" "$WORK/out.txt" || fail "no hint how to find the channel"
 if bash "$GCP/uptime_check.sh" > "$WORK/out.txt" 2>&1; then fail "uptime_check without a command"; fi
 grep -q "uptime_check.sh pause" "$WORK/out.txt" || fail "usage does not list pause"
+grep -q "uptime_check.sh channel" "$WORK/out.txt" || fail "usage does not list channel"
+rc=0
+bash "$GCP/uptime_check.sh" channel not-an-address > "$WORK/out.txt" 2>&1 || rc=$?
+[[ "$rc" == 2 ]] || fail "channel took a bad address (exit $rc)"
 # reading the local gcloud config (which project) is fine; nothing may reach the project
 [[ -z "$(calls | grep -v '^config get-value project$')" ]] || fail "bad input reached gcloud: $(calls)"
 
@@ -153,4 +168,18 @@ bash "$GCP/uptime_check.sh" resume > "$WORK/out.txt" 2>&1 || fail "resume"
 [[ "$(grep -c '^monitoring policies update' "$WORK/calls")" == 2 ]] || fail "pause/resume calls: $(calls)"
 grep -q "^monitoring policies update 9876543210 --no-enabled$" "$WORK/calls" || fail "pause: $(calls)"
 grep -q "^monitoring policies update 9876543210 --enabled$" "$WORK/calls" || fail "resume: $(calls)"
-echo "gcp scripts: dry runs, settings, second runs and pause/resume ok"
+
+# ---- channel: one e-mail channel named beside-r3, looked up by name first; the address is masked in the output
+: > "$WORK/calls"
+bash "$GCP/uptime_check.sh" channel team.ops@example.com > "$WORK/out.txt" 2>&1 || fail "channel"
+calls | grep -q '^beta monitoring channels list --filter=displayName="beside-r3" ' || fail "channel: no lookup by name: $(calls)"
+has_args "beta monitoring channels create" --type=email --display-name=beside-r3 \
+  --channel-labels=email_address=team.ops@example.com
+grep -qx "projects/beside-test/notificationChannels/5550001" "$WORK/out.txt" || fail "channel: name not printed"
+grep -q "t\*\*\*@example.com" "$WORK/out.txt" || fail "channel: masked address not printed"
+grep -q "team.ops@example.com" "$WORK/out.txt" && fail "channel printed the address"
+: > "$WORK/calls"
+bash "$GCP/uptime_check.sh" channel other@example.com > "$WORK/out.txt" 2>&1 || fail "channel again"
+calls | grep -q "channels create" && fail "channel made a second beside-r3: $(calls)"
+grep -qx "projects/beside-test/notificationChannels/5550001" "$WORK/out.txt" || fail "channel again: existing name not printed"
+echo "gcp scripts: dry runs, settings, second runs, pause/resume and channel ok"

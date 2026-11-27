@@ -5,15 +5,18 @@
 # in the console) when 2 or more regions have failed for 2 minutes. It sees the public path only (DNS, TLS, Caddy,
 # Spring): the database and the GPU are watched by the VM watchdog (deploy/watchdog) and the backend.
 # Run it where gcloud is signed in to the project (Cloud Shell, or the dev PC). Re-running is safe.
+#   bash uptime_check.sh channel <e-mail>   # make the e-mail notification channel (beside-r3) once, print its name
 #   bash uptime_check.sh create <channel>   # <channel>: a notification channel id, or projects/<p>/notificationChannels/<id>
 #   bash uptime_check.sh pause              # load tests and drills: alerts off (the check keeps running and recording)
 #   bash uptime_check.sh resume             # alerts on again
 #   bash uptime_check.sh status
 #   DRY_RUN=1 bash uptime_check.sh create 1234567890   # print the gcloud commands, change nothing
-# Channel ids: gcloud beta monitoring channels list --format='table(name.basename(),type,displayName)'
-#   (make an e-mail channel first in the console: Monitoring > Alerting > Edit notification channels).
+# Channel: `channel <team e-mail>` makes an e-mail channel named beside-r3 (gcloud beta) unless one with that name exists,
+#   and prints projects/<p>/notificationChannels/<id> for `create`. The address is shown masked (t***@example.com) and is
+#   not kept in this repository. List channels: gcloud beta monitoring channels list --format='table(name.basename(),type,displayName)'
 # Optional overrides: BESIDE_GCP_PROJECT, BESIDE_DOMAIN (beside-team.duckdns.org), BESIDE_UPTIME_NAME (beside-healthz),
-#   BESIDE_ALERT_NAME (beside-healthz down), BESIDE_GCP_VM (beside-vm, named in the alert text).
+#   BESIDE_ALERT_NAME (beside-healthz down), BESIDE_GCP_VM (beside-vm, named in the alert text),
+#   BESIDE_CHANNEL_NAME (beside-r3).
 set -euo pipefail
 
 DRY_RUN="${DRY_RUN:-0}"
@@ -21,6 +24,7 @@ VM="${BESIDE_GCP_VM:-beside-vm}"
 DOMAIN="${BESIDE_DOMAIN:-beside-team.duckdns.org}"
 CHECK_NAME="${BESIDE_UPTIME_NAME:-beside-healthz}"
 POLICY_NAME="${BESIDE_ALERT_NAME:-beside-healthz down}"
+CHANNEL_NAME="${BESIDE_CHANNEL_NAME:-beside-r3}"
 PROJECT="${BESIDE_GCP_PROJECT:-}"
 if [[ -z "$PROJECT" ]] && command -v gcloud >/dev/null 2>&1; then
   PROJECT="$(gcloud config get-value project 2>/dev/null || true)"
@@ -56,14 +60,59 @@ usage() {
   grep -E '^#   (DRY_RUN=1 )?bash uptime_check\.sh' "$0" | sed 's/^#   /  /' >&2
   exit 2
 }
+# t***@example.com: enough to tell which address, without putting it in terminals, logs or chat
+mask_email() { local user="${1%@*}"; printf '%s***@%s' "${user:0:1}" "${1##*@}"; }
 
 case "${1:-}" in
+  channel)
+    EMAIL="${2:-}"
+    if [[ ! "$EMAIL" =~ ^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$ ]]; then
+      echo "give the team e-mail address: $0 channel <e-mail>" >&2
+      exit 2
+    fi
+    SHOWN="$(mask_email "$EMAIL")"
+
+    echo "[1/2] project $PROJECT: Cloud Monitoring API"
+    run "${G[@]}" services enable monitoring.googleapis.com
+
+    echo "[2/2] e-mail notification channel $CHANNEL_NAME -> $SHOWN"
+    NAME="$(lookup "" "${G[@]}" beta monitoring channels list --filter="displayName=\"$CHANNEL_NAME\"" --format='value(name)')"
+    if [[ -n "$NAME" ]]; then
+      echo "      already exists (kept as it is, its address is not compared): $NAME"
+    else
+      CREATE=("${G[@]}" beta monitoring channels create --type=email --display-name="$CHANNEL_NAME"
+        --channel-labels="email_address=$EMAIL" --format='value(name)')
+      if [[ "$DRY_RUN" == 1 ]]; then
+        printf '+ %s\n' "${CREATE[*]//"$EMAIL"/"$SHOWN"}"
+        NAME="projects/$PROJECT/notificationChannels/CHANNEL_ID"
+      else
+        ERR_FILE="$(mktemp)"
+        trap 'rm -f "$ERR_FILE"' EXIT
+        rc=0
+        NAME="$("${CREATE[@]}" 2>"$ERR_FILE" | head -n1)" || rc=$?
+        # gcloud's own messages may repeat the address: show them masked
+        while IFS= read -r l || [[ -n "$l" ]]; do printf '%s\n' "${l//"$EMAIL"/"$SHOWN"}"; done < "$ERR_FILE" >&2
+        if [[ "$rc" != 0 ]]; then
+          echo "gcloud failed (exit $rc)" >&2
+          exit 1
+        fi
+      fi
+    fi
+    if [[ -z "$NAME" ]]; then
+      echo "the notification channel was not created" >&2
+      exit 1
+    fi
+    echo "$NAME"
+    echo "next: bash $0 create $NAME"
+    ;;
+
   create)
     CHANNEL="${2:-}"
     if [[ "$CHANNEL" =~ ^[0-9]+$ ]]; then
       CHANNEL="projects/$PROJECT/notificationChannels/$CHANNEL"
     elif [[ ! "$CHANNEL" =~ ^projects/[^/]+/notificationChannels/[0-9]+$ ]]; then
-      echo "give the notification channel (an id or projects/<p>/notificationChannels/<id>). List them with:" >&2
+      echo "give the notification channel (an id or projects/<p>/notificationChannels/<id>). Make one with" >&2
+      echo "  $0 channel <team e-mail>   or list them with:" >&2
       echo "  gcloud beta monitoring channels list --project=$PROJECT --format='table(name.basename(),type,displayName)'" >&2
       exit 2
     fi
