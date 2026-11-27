@@ -8,14 +8,17 @@
 # Steps:
 #   1-tag        the tag in this checkout and on origin (git ls-remote) name the same commit
 #   2-wave3      the tag contains BESIDE_WAVE3_COMMIT (obs wave3 e222ec1: start_pod.sh telemetry, ship_logs.py)
-#   3-vm-head    the VM's checkout is on the tag, or differs from it outside backend deploy generation scripts only
-#   4-vm-freeze  deploy/FREEZE is in the VM's checkout (WARN when not)
+#   3-vm-head    the VM's checkout is on the tag, or differs from it only outside what the VM runs (VM_PATHS: backend/
+#                and deploy/ without deploy/runpod/, deploy/FREEZE and *.md). The VM is not redeployed for the freeze
+#                commit; generation/ and deploy/runpod/ are the GPU Pod's, which step 5 checks by its codeCommit.
+#   4-freeze     the tag commits deploy/FREEZE (deploy/README.md '배포 동결'; WARN when not). Read from the tag, not
+#                the VM: the guard in scripts/deploy_vm.sh keeps that commit off the VM.
 #   5-pod        the GPU service's /healthz, asked from the VM at deploy/.env INFERENCE_BASE_URL: modelLoaded true and
 #                codeCommit = the tag's commit. With --freeze-only no answer is a WARN (the Pod is made at T-2h).
 #   6-public     $BESIDE_PUBLIC_URL/api/v1/healthz: status ok, workerType real
 #   7-e2e        TIMEOUT_SECONDS=600 scripts/e2e_mock.sh <public url> <photo>; SKIP with --freeze-only or no photo
-# Read-only: git in this checkout (it must know the tag and the VM's commit), one ssh (the VM checkout's HEAD and FREEZE,
-# the service's open /healthz; the inference token is neither read nor sent), curl.
+# Read-only: git in this checkout (it must know the tag and the VM's commit), one ssh (the VM checkout's HEAD and the
+# service's open /healthz; the inference token is neither read nor sent), curl.
 # env: BESIDE_VM (required, the ssh target as for scripts/deploy_vm.sh), BESIDE_VM_REPO (default ~/Beside),
 #      BESIDE_PUBLIC_URL (default https://beside-team.duckdns.org), BESIDE_WAVE3_COMMIT (default e222ec1; the tests set it)
 set -euo pipefail
@@ -36,6 +39,10 @@ REPO="${BESIDE_VM_REPO:-$DEFAULT_REPO}"
 PUBLIC_URL="${BESIDE_PUBLIC_URL:-https://beside-team.duckdns.org}"
 PUBLIC_URL="${PUBLIC_URL%/}"
 WAVE3="${BESIDE_WAVE3_COMMIT:-e222ec1f28771747f27c035034512b71e6b1a925}"
+# What the VM runs (step 3): docker compose builds backend/ and reads deploy/. Not deploy/runpod/ (the GPU Pod's start
+# scripts), deploy/FREEZE (the freeze marker) or documentation. '*' in a pathspec also matches '/'.
+VM_PATHS=(backend deploy ':(exclude)deploy/runpod' ':(exclude)deploy/FREEZE' ':(exclude)*.md')
+VM_PATHS_TEXT="backend/, deploy/ (not runpod/, FREEZE, *.md)"
 
 mkdir -p "$HERE/out"
 RESULT="$HERE/out/demo-check-$(date -u +%Y%m%dT%H%M%SZ).txt"
@@ -104,7 +111,6 @@ IFS= read -r -d '' REMOTE_SCRIPT <<'REMOTE' || true
 set -u
 cd "${1/#\~/$HOME}" 2>/dev/null || { echo "error=no checkout at $1 on the VM"; exit 0; }
 echo "head=$(git rev-parse -q --verify HEAD 2>/dev/null)"
-if [[ -f deploy/FREEZE ]]; then echo "freeze=yes $(head -n1 deploy/FREEZE | tr -d '\r')"; else echo "freeze=no"; fi
 # INFERENCE_BASE_URL read the way compose reads deploy/.env (scripts/deploy_vm.sh env_value); nothing else of it is read.
 env_value() {
   local v
@@ -125,7 +131,7 @@ if [[ -n "$url" ]]; then body="$(curl -sS --max-time 10 "${url%/}/healthz" 2>/de
 echo "pod=$body"
 REMOTE
 
-VM_ERROR="" VM_HEAD="" VM_FREEZE="" POD_URL="" POD_BODY="" PROBE=""
+VM_ERROR="" VM_HEAD="" POD_URL="" POD_BODY="" PROBE=""
 probe_value() { awk -v key="$1=" 'index($0, key) == 1 {print substr($0, length(key) + 1); exit}' <<< "$PROBE"; }
 vm_probe() {
   local rc=0
@@ -137,7 +143,6 @@ vm_probe() {
   fi
   VM_ERROR="$(probe_value error)"
   VM_HEAD="$(probe_value head)"
-  VM_FREEZE="$(probe_value freeze)"
   POD_URL="$(probe_value podUrl)"
   POD_BODY="$(probe_value pod)"
 }
@@ -164,27 +169,31 @@ check_vm_head() {
     return 0
   fi
   local changed n
-  if ! changed="$(g diff --name-only "$VM_HEAD" "$TAG_SHA" -- backend deploy generation scripts 2>/dev/null)"; then
+  if ! changed="$(g diff --name-only "$VM_HEAD" "$TAG_SHA" -- "${VM_PATHS[@]}" 2>/dev/null)"; then
     report FAIL 3-vm-head "VM ${VM_HEAD:0:7}: git diff with $TAG failed"
     return 0
   fi
   if [[ -z "$changed" ]]; then
-    report PASS 3-vm-head "VM ${VM_HEAD:0:7} != $TAG ${TAG_SHA:0:7}, the same in backend deploy generation scripts"
+    report PASS 3-vm-head "VM ${VM_HEAD:0:7} != $TAG ${TAG_SHA:0:7}, the same in what the VM runs ($VM_PATHS_TEXT)"
   else
     n="$(awk 'END {print NR}' <<< "$changed")"
-    report FAIL 3-vm-head "VM ${VM_HEAD:0:7} != $TAG ${TAG_SHA:0:7}, $n file(s) differ in backend deploy generation scripts: $(
+    report FAIL 3-vm-head "VM ${VM_HEAD:0:7} != $TAG ${TAG_SHA:0:7}, $n file(s) the VM runs differ ($VM_PATHS_TEXT): $(
       awk 'NR <= 3 {printf "%s%s", (NR > 1 ? " " : ""), $0} END {if (NR > 3) printf " ..."}' <<< "$changed")"
   fi
 }
 
 check_freeze() {
-  if [[ -n "$VM_ERROR" ]]; then
-    report WARN 4-vm-freeze "not checked: $VM_ERROR"
-  elif [[ "$VM_FREEZE" == yes* ]]; then
-    report PASS 4-vm-freeze "deploy/FREEZE on the VM: ${VM_FREEZE#yes }"
-  else
-    report WARN 4-vm-freeze "no deploy/FREEZE in $REPO on the VM"
+  if [[ -z "$TAG_SHA" ]]; then
+    report WARN 4-freeze "no tag commit (step 1)"
+    return 0
   fi
+  local freeze first
+  if ! freeze="$(g show "$TAG_SHA:deploy/FREEZE" 2>/dev/null)"; then
+    report WARN 4-freeze "no deploy/FREEZE in $TAG (deploy/README.md '배포 동결')"
+    return 0
+  fi
+  first="$(awk 'NR == 1' <<< "$freeze" | tr -d '\r')"
+  report PASS 4-freeze "deploy/FREEZE in $TAG: ${first:-<empty first line>}"
 }
 
 check_pod() {

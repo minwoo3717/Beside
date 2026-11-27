@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Test of scripts/demo_check.sh without a VM, a GPU Pod or the public server (docs/ops/RUNBOOK.md '발표 당일 GPU 절차').
-# A bare repo is origin; a dev clone holds a copy of the script (its git runs there) and a fake e2e_mock.sh; a VM clone
-# has deploy/.env (with an inference token) and deploy/FREEZE; fake ssh runs the remote part in the VM clone and fake
-# curl answers from files per URL. Every run also checks that the token shows up nowhere (output, result file, the
-# arguments of ssh and curl) and that no curl call sends X-Inference-Token.
+# A bare repo is origin; a dev clone holds a copy of the script (its git runs there) and a fake e2e_mock.sh; the demo
+# tag commits deploy/FREEZE; a VM clone has deploy/.env (with an inference token); fake ssh runs the remote part in the
+# VM clone and fake curl answers from files per URL. Every run also checks that the token shows up nowhere (output,
+# result file, the arguments of ssh and curl) and that no curl call sends X-Inference-Token.
 #   bash scripts/test_demo_check.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -38,18 +38,26 @@ export PATH="$WORK/bin:$PATH" FAKE_STATE="$WORK/state"
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false  # the fake repos: no CRLF warnings
 unset BESIDE_VM BESIDE_VM_REPO BESIDE_PUBLIC_URL BESIDE_WAVE3_COMMIT
 
-# origin, the dev PC's checkout (wave3 stand-in, then the demo commit with the annotated tag) and the VM's checkout
+# origin, the dev PC's checkout and the VM's checkout. As on the freeze day: wave3 stand-in, then the code the VM was
+# deployed with (VM_SHA), then the freeze commit that adds only what the VM does not run (the GPU service and its Pod
+# scripts, dev-PC scripts, docs, deploy/README.md and deploy/FREEZE) with the annotated tag on it.
 git init -q --bare "$WORK/origin.git"
 git clone -q "$WORK/origin.git" "$WORK/dev" 2>/dev/null
 cd "$WORK/dev"
 git config user.email t@example.com && git config user.name test
-mkdir backend deploy docs generation scripts
+mkdir -p backend deploy/runpod docs generation scripts
 echo v1 > backend/app.txt && echo "services: {}" > deploy/docker-compose.yml && echo "# notes" > docs/x.md
 git add -A && git commit -qm "obs wave3 stand-in"
 WAVE3="$(git rev-parse HEAD)"
-echo v2 > backend/app.txt && git commit -qam "demo code"
+echo v2 > backend/app.txt && git commit -qam "demo code, deployed to the VM"
+VM_SHA="$(git rev-parse HEAD)"
+echo "codeCommit" > generation/app.py && echo "#!/bin/sh" > scripts/tool.sh && echo "start" > deploy/runpod/start_pod.sh
+echo "# deploy" > deploy/README.md && echo "# more notes" >> docs/x.md
+printf 'demo-1204 2026-12-01 발표 전 동결\r\nsecond line\r\n' > deploy/FREEZE   # committed from Windows: CRLF
+git add -A && git commit -qm "freeze"
 git tag -a demo-1204 -m "demo freeze"
 TAG_SHA="$(git rev-parse HEAD)"
+git tag demo-nofreeze "$VM_SHA"   # a tag without deploy/FREEZE (step 4 only)
 git push -q origin HEAD:main refs/tags/demo-1204 2>/dev/null
 cp "$HERE/demo_check.sh" scripts/demo_check.sh   # untracked: the copy runs its git in this checkout
 cat > scripts/e2e_mock.sh <<'FAKE'
@@ -61,7 +69,6 @@ echo '{"jobId":"j1","uploadMs":100,"waitMs":12000,"downloadMs":245,"e2eMs":12345
 FAKE
 git clone -q -b main "$WORK/origin.git" "$WORK/vm" 2>/dev/null
 printf 'INFERENCE_BASE_URL=http://pod.test:8002/ # GPU Pod (start_pod.sh)\nINFERENCE_TOKEN=%s\n' "$TOKEN" > "$WORK/vm/deploy/.env"
-printf 'demo-1204 2026-12-01 발표 전 동결\n' > "$WORK/vm/deploy/FREEZE"
 printf 'photo' > "$WORK/dog.jpg"
 
 pod_answers() {   # modelLoaded, codeCommit as JSON ("" leaves the field out, as a service before WP1)
@@ -103,14 +110,16 @@ expect() {   # expect <step> <status> [text in the evidence]
 }
 exit_code() { [[ "$RC" == "$1" ]] || fail "$2: exit $RC, not $1"; }
 
-# (a) all good: the tag on origin and containing wave3, the VM on it with FREEZE, the Pod on it, public real, one job
+# (a) all good: the tag on origin, containing wave3 and deploy/FREEZE, the VM on it, the Pod on it, public real, one job
 reset
 run demo-1204 "$WORK/dog.jpg"
 exit_code 0 "(a)"
 [[ "$(grep -c '^PASS  ' "$WORK/state/out.txt")" == 7 ]] || fail "(a) not 7 PASS lines"
 ! grep -qE '^(WARN|FAIL|SKIP)  ' "$WORK/state/out.txt" || fail "(a) a step did not pass"
 expect 1-tag PASS "${TAG_SHA:0:7}"
-expect 4-vm-freeze PASS "demo-1204 2026-12-01"
+expect 4-freeze PASS "demo-1204 2026-12-01 발표 전 동결"
+! grep -q $'\r' "$WORK/state/out.txt" || fail "(a) carriage return of FREEZE in the output"
+! grep -qF 'second line' "$WORK/state/out.txt" || fail "(a) more than the first line of FREEZE in the output"
 expect 5-pod PASS "codeCommit ${TAG_SHA:0:7}"
 expect 7-e2e PASS "e2eMs=12345"
 [[ "$(cat "$WORK/state/e2e")" == "TIMEOUT_SECONDS=600 https://public.test $WORK/dog.jpg" ]] \
@@ -148,27 +157,49 @@ run demo-1204
 exit_code 1 "(c) modelLoaded false"
 expect 5-pod FAIL "modelLoaded false"
 
-# (d) the VM is on a commit after the tag that changes docs/ only: PASS
+# (d) the freeze day: the VM still runs the commit before the freeze, which differs from the tag only in what the VM
+# does not run (generation/, scripts/, deploy/runpod/, deploy/README.md, deploy/FREEZE, docs/): PASS without a redeploy.
+# So is a VM on a later commit that changes docs/ only.
 reset
+git -C "$WORK/vm" checkout -q "$VM_SHA"
+run demo-1204
+exit_code 0 "(d) VM before the freeze commit"
+expect 3-vm-head PASS "${VM_SHA:0:7}"
 git checkout -q -b vm-docs "$TAG_SHA"
 echo "more notes" >> docs/x.md && git commit -qam "docs only"
 DOCS_SHA="$(git rev-parse HEAD)"
 git checkout -q -b vm-backend "$TAG_SHA"
 echo v3 > backend/app.txt && git commit -qam "backend change"
 BACKEND_SHA="$(git rev-parse HEAD)"
-git push -q origin vm-docs vm-backend 2>/dev/null
+git checkout -q -b vm-compose "$TAG_SHA"
+echo "services: {backend: {}}" > deploy/docker-compose.yml && git commit -qam "compose change"
+COMPOSE_SHA="$(git rev-parse HEAD)"
+git push -q origin vm-docs vm-backend vm-compose 2>/dev/null
 git -C "$WORK/vm" fetch -q origin
+reset
 git -C "$WORK/vm" checkout -q "$DOCS_SHA"
 run demo-1204
-exit_code 0 "(d)"
+exit_code 0 "(d) docs only after the tag"
 expect 3-vm-head PASS "${DOCS_SHA:0:7}"
 
-# (e) the VM's commit changes backend/: FAIL, exit 1, the file named
+# (e) the VM's commit changes what the VM runs, backend/ or deploy/ outside runpod/: FAIL, exit 1, the file named
 reset
 git -C "$WORK/vm" checkout -q "$BACKEND_SHA"
 run demo-1204
-exit_code 1 "(e)"
+exit_code 1 "(e) backend"
 expect 3-vm-head FAIL "backend/app.txt"
+reset
+git -C "$WORK/vm" checkout -q "$COMPOSE_SHA"
+run demo-1204
+exit_code 1 "(e) compose"
+expect 3-vm-head FAIL "deploy/docker-compose.yml"
+
+# (e2) step 4 reads deploy/FREEZE from the tag, not from the VM: a tag without it is a WARN (exit 0), whatever the VM has
+reset
+printf 'other freeze\n' > "$WORK/vm/deploy/FREEZE"
+run --freeze-only demo-nofreeze
+expect 4-freeze WARN "no deploy/FREEZE in demo-nofreeze"
+rm "$WORK/vm/deploy/FREEZE"
 
 # (f) --freeze-only never calls e2e_mock.sh. The Pod is made at T-2h: no answer is a WARN then, a FAIL on the demo day.
 reset
@@ -194,13 +225,13 @@ run demo-1204
 exit_code 0 "(g)"
 expect 3-vm-head WARN "git fetch 필요"
 
-# (h) ssh fails: the VM steps say so and the public and e2e steps still run
+# (h) ssh fails: the VM steps say so; the tag's FREEZE, the public and e2e steps still run
 reset
 touch "$WORK/state/ssh-fails"
 run demo-1204 "$WORK/dog.jpg"
 exit_code 1 "(h)"
 expect 3-vm-head FAIL "Connection refused"
-expect 4-vm-freeze WARN
+expect 4-freeze PASS
 expect 5-pod FAIL
 expect 6-public PASS
 expect 7-e2e PASS
