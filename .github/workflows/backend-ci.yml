@@ -54,6 +54,7 @@ jobs:
       - name: VM operations scripts against stubs (watchdog, offsite backup, metadata block, GCP setup)
         run: |
           bash scripts/test_deploy_vm.sh
+          bash scripts/test_demo_check.sh
           bash scripts/test_watchdog.sh
           bash scripts/test_offsite_backup.sh
           bash scripts/test_block_metadata.sh
