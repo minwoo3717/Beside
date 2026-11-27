@@ -368,6 +368,9 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs -f --tai
 - 첫 줄 형식: `<태그> <날짜> <이유>`. 예: `demo-1204 2026-12-01 발표 전 동결`. 둘째 줄부터는 자유롭게 쓰고, 출력하지 않는다.
 - 선언: `deploy/FREEZE` 를 main 에 커밋한다. 가드는 **배포하는 개발 PC 의 체크아웃**을 본다. 그래서 그 커밋을 받은 체크아웃에서만 걸리고, 동결 커밋 전에 갈라진 브랜치에서 돌리면 막지 않는다. VM 의 체크아웃은 보지 않는다.
 - 해제: 파일을 지우는 커밋.
+- 동결 당일 순서 [계획]: 병합 → `deploy/FREEZE` 커밋 → 그 커밋에 태그 `demo-1204` → main·태그 push → `scripts/demo_check.sh --freeze-only demo-1204`([RUNBOOK](../docs/ops/RUNBOOK.md) '발표 당일 GPU 절차').
+  - VM 은 다시 배포하지 않는다. `demo_check.sh` 는 VM 이 돌리는 부분(`backend/`, `runpod/`·`FREEZE`·`*.md` 를 뺀 `deploy/`)만 태그와 비교한다.
+  - FREEZE 는 VM 이 아니라 태그에 있는지 본다.
 - 긴급 배포: `BESIDE_ALLOW_FROZEN=1 scripts/deploy_vm.sh beside-gcp`. 값이 정확히 `1` 일 때만 통과한다(`0`·`yes` 는 막는다). 경고 한 줄을 출력하고 평소대로 배포한다.
 - 가드는 `deploy_vm.sh` 에만 있다. `scripts/failover_vm.sh` 는 가드 대상이 아니다(FREEZE 를 보지 않는다).
 - 시험: CI(backend-ci)가 `scripts/test_deploy_vm.sh` 를 돌린다. 시험은 스크립트 사본과 임시 폴더의 FREEZE 를 쓰므로, 리포에 FREEZE 가 커밋돼도 그대로 돈다.
