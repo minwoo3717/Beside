@@ -1,6 +1,6 @@
 # tools — 에셋 변환 도구 (3D Generation 트랙)
 
-상태: `convert_asset.py`·`rig_transfer.py` 는 #1(2026-10-14)로 머지됐고 추론 서비스(`inference_service/app.py`)가 작업마다 부른다. 이 폴더의 시험 파일은 3D A/B 평가 도구의 `test_eval3d.py`(아래 'A/B 평가 도구' 절) 하나뿐이고, 두 도구의 시험은 모두 [`inference_service/test_app.py`](../inference_service/test_app.py) 에 있다(numpy·trimesh·pillow 가 없으면 건너뜀). 털 맵(2026-11-21, PR #25): `FurMapsInGlbTest` 가 `convert()` 를 직접 돌려 앱과 같은 방식으로 GLB 안 털 맵을 읽고(`hair.npz` 없음·읽지 못함·해상도 상한 포함), `RigTransferFurMapsTest` 가 `transfer()` 가 털 맵을 옮기고 템플릿 것은 버리는지 본다. 추론 서비스 시험 `RealConversionCancelTest`(2026-11-19)가 합성 출력으로 `convert()` 를 실제로 돌려 쓰기 위치와 `make_dirs=False`(출력 폴더를 만들지 않고, 없으면 `ConversionError`. 추론 서비스가 쓴다. CLI 는 지금처럼 만든다)를 본다. `rig_transfer.py` 의 정점 순서 확인은 `RigTransferVertexOrderTest`(합성 GLB 로 `transfer()`·CLI 종료 코드 2), 리깅 결과의 크기 상한·`base.metrics.json` 다시 쓰기는 `RiggedResultTest`·`OversizeRiggedResultTest`(가짜 `rig_transfer`)가 본다(2026-11-20). 브랜치 `Unity`(2d2e235)에서 옮긴 선택 기능(2026-11-21)은 `PadTextureTest`·`HairMetaTest`(변환기), `ConverterSwitchTest`·`PaddedTextureRigTest`·`RealEmbedHairOffTest`(추론 서비스)가 본다. convertMs·삼각형 수는 [exp-01](../experiments/2026-11-17_exp-01_baseline-runpod.md) 에 있다 [실험 결과]. gltf-validator 결과는 **[계획]** (exp-02).
+상태: `convert_asset.py`·`rig_transfer.py` 는 #1(2026-10-14)로 머지됐고 추론 서비스(`inference_service/app.py`)가 작업마다 부른다. 이 폴더의 시험 파일은 3D A/B 평가 도구의 `test_eval3d.py`(아래 'A/B 평가 도구' 절)와 평가 사진 받기의 `test_fetch_eval_photos.py`(0절 '공개 사진으로 입력 준비')이고, 두 도구의 시험은 모두 [`inference_service/test_app.py`](../inference_service/test_app.py) 에 있다(numpy·trimesh·pillow 가 없으면 건너뜀). 털 맵(2026-11-21, PR #25): `FurMapsInGlbTest` 가 `convert()` 를 직접 돌려 앱과 같은 방식으로 GLB 안 털 맵을 읽고(`hair.npz` 없음·읽지 못함·해상도 상한 포함), `RigTransferFurMapsTest` 가 `transfer()` 가 털 맵을 옮기고 템플릿 것은 버리는지 본다. 추론 서비스 시험 `RealConversionCancelTest`(2026-11-19)가 합성 출력으로 `convert()` 를 실제로 돌려 쓰기 위치와 `make_dirs=False`(출력 폴더를 만들지 않고, 없으면 `ConversionError`. 추론 서비스가 쓴다. CLI 는 지금처럼 만든다)를 본다. `rig_transfer.py` 의 정점 순서 확인은 `RigTransferVertexOrderTest`(합성 GLB 로 `transfer()`·CLI 종료 코드 2), 리깅 결과의 크기 상한·`base.metrics.json` 다시 쓰기는 `RiggedResultTest`·`OversizeRiggedResultTest`(가짜 `rig_transfer`)가 본다(2026-11-20). 브랜치 `Unity`(2d2e235)에서 옮긴 선택 기능(2026-11-21)은 `PadTextureTest`·`HairMetaTest`(변환기), `ConverterSwitchTest`·`PaddedTextureRigTest`·`RealEmbedHairOffTest`(추론 서비스)가 본다. convertMs·삼각형 수는 [exp-01](../experiments/2026-11-17_exp-01_baseline-runpod.md) 에 있다 [실험 결과]. gltf-validator 결과는 **[계획]** (exp-02).
 
 의존성: [requirements.txt](requirements.txt) (numpy, pillow, trimesh, scipy). 추론 서비스와 같은 env 에 설치한다.
 
@@ -62,6 +62,8 @@ python tools/reorder_rig_template.py --template <리포 밖>/animallift_template
 - 백엔드 폴더 일괄 도구로 세 입력을 만든다: `.\gradlew.bat preprocessBatch --args="--in <사진 폴더> --out <pre 폴더>"`([backend/README.md](../../backend/README.md)). 사진마다 `NN_<이름>/` 에 `model_in_before.png`·`crop_pad.png`·`cutout.png`·`original.jpg` 가 생기고, 맨 위에 `report.csv` 가 생긴다.
 - 지금 코드로 다시 만든다. 2026-11-04 출력(`C:\beside\pre-out`)은 둘째 동물 기준(0.40)을 바꾸기 전이라 판정이 다르다.
 - `<pre 폴더>` 를 Pod 의 `/workspace/eval/pre` 로 올린다(scp 또는 `runpodctl send`).
+
+**공개 사진으로 입력 준비** (도구 [구현됨] 2026-11-28, 실제 내려받기는 사람 [계획]): 팀 사진 대신 공개 사진을 쓰면 매니페스트를 만든다. 열은 `file,dog,url,sourcePage,author,license,sha256` 이고(`role` 등 다른 열은 무시), exp-04 의 것은 [photos.csv](../experiments/2026-11-26_exp-04/photos.csv) 다. 먼저 `python -I generation/tools/fetch_eval_photos.py --manifest <photos.csv> --out <사진 폴더> --check-only` 로 행만 검사한다(요청·파일 쓰기 없음): 파일 이름(경로·`..`·드라이브·장치 이름 금지), 라이선스(CC0-1.0·PD·CC-BY-2.0/3.0/4.0·CC-BY-SA-3.0/4.0), `url`·`sourcePage` 가 http(s) 인지, sha256 형식. 이어서 `--check-only` 를 빼고 받는다. User-Agent 는 `beside-eval-fetch/1.0` 이고, 429 는 Retry-After 만큼 기다려 3번까지 다시 한다. sha256 이 다르거나 JPEG/PNG 가 아니거나 20 MB 를 넘는 사진은 남기지 않는다(종료 1). sha256 칸이 비면 계산한 값을 출력만 하고 매니페스트는 고치지 않는다. 이미 있고 해시가 같으면 건너뛴다. 끝에 `<사진 폴더>/ATTRIBUTION.md`(작가·라이선스·출처)가 생긴다. 사진과 `ATTRIBUTION.md` 는 리포에 넣지 않는다. 그다음 위 `preprocessBatch` 로 세 입력을 만든다.
 
 ### 1. `eval_arms.py` — Pod 에서 생성 (GPU)
 
@@ -128,6 +130,7 @@ python -I -m unittest discover -s generation/tools -p "test_eval3d.py"
 ```
 
 - 24개다. torch·GPU·trimesh 없이 돈다. numpy 가 필요하고, Pillow 가 없으면 이미지를 쓰는 5개를 건너뛴다.
+- `test_fetch_eval_photos.py` 14개는 표준 라이브러리만 쓴다(로컬 http.server, 인터넷 없음). 이 폴더 시험을 모두 돌리려면 `-p "test_*.py"` 다(CI 'evaluation tools' 단계).
 
 ## 검증 ([계획])
 

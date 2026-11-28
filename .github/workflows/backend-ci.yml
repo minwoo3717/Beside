@@ -98,6 +98,11 @@ jobs:
           python -m pip install --disable-pip-version-check -q fastapi httpx python-multipart
           python -I -m unittest discover -s generation/inference_service -p test_app.py
 
+      - name: evaluation tools (generation/tools, numpy·Pillow, no network)
+        run: |
+          python -m pip install --disable-pip-version-check -q numpy pillow
+          python -I -m unittest discover -s generation/tools -p "test_*.py"
+
   docker:
     name: docker build + compose/Caddy config
     runs-on: ubuntu-24.04
