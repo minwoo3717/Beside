@@ -2,6 +2,10 @@
 
 Unity 앱의 변경을 날짜순으로 적는다. 2026-10-29~11-17 작업은 연구용 프로젝트(Beside_Reserch)에서 하고 11-17에 이 폴더로 옮겼다. 앱에 영향을 주는 서버 쪽 변경은 "서버"로 표시했다. 그 전 내용은 git 기록을 본다.
 
+## 2026-11-28 (시연 APK 빌드)
+
+- 시연 APK 빌드 `Editor/BesideBuild.cs`(메뉴 `Beside > Build Demo APK`)·`scripts/build_demo_apk.ps1`: 씬은 그대로 두고 빌드 씬 사본의 `JobManager` 주소만 시연 서버(`BESIDE_BASE_URL`, 기본 `https://beside-team.duckdns.org`)로 바꾸고, `FurBenchmark`·`FpsOverlay`·`MainUIController` 가 켜져 있으면 실패한다. `JobManager` 가 시작할 때 logcat 에 `[Beside] baseUrl=… source=saved|scene` 한 줄. batchmode 컴파일 `error CS` 0·새 경고 0 [구현됨], 기기 빌드·설치는 Android 모듈이 없어 [계획]. 절차는 [README.md](README.md) '시연 APK'
+
 ## 2026-11-27 (관측 보강 트랙 D — 추적 헤더·문의 번호·불러오기 이벤트)
 
 멘토링 '로깅·트레이싱·모니터링' 보강 계획의 트랙 D. 계약은 openapi v1.3 후보(C0, `609e84c`): 요청 헤더 `traceparent`, 이벤트 `saved_dog_open`·`saved_dog_change`·`app_error`, 화면 `library`·`camera`, `model_placed` 새 정의(모든 배치 + `again`·`source`).

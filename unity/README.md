@@ -167,6 +167,23 @@ PC 에서 `.\scripts\e2e_mock.ps1 -BaseUrl http://localhost:8080` 으로 서버 
 
 APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.apk` 로 설치한다.
 
+### 시연 APK
+
+발표용 APK 는 씬 파일을 고치지 않고 명령 하나로 만든다(`Assets/Beside/Editor/BesideBuild.cs`, 컴파일 확인 [구현됨] 2026-11-28, 기기 빌드 [계획]). 씬의 `JobManager` 주소(`http://localhost:8080`)는 그대로 두고, 빌드되는 씬 사본에만 시연 서버 주소를 넣는다.
+
+```powershell
+.\scripts\build_demo_apk.ps1                          # 주소 = https://beside-team.duckdns.org
+.\scripts\build_demo_apk.ps1 -BaseUrl https://<다른 서버>
+```
+
+- Unity 에디터를 닫고 돌린다. 에디터 메뉴 `Beside > Build Demo APK` 도 같은 빌드다(Build Profiles 의 플랫폼이 Android 여야 한다. 자동으로 바꾸지 않는다).
+- Android 모듈이 없으면 빌드 전에 멈춘다. Unity Hub 에서 Android Build Support(OpenJDK·SDK/NDK 포함)를 추가한다.
+- 결과는 `unity/Builds/BesideApp-demo-<git 짧은 sha>.apk`(Development 끔), 로그는 `scripts/out/unity-build-<시각>.log` 다. 로그 끝의 `[BesideBuild] ok path=… size=…MB baseUrl=… sha=…` 를 본다.
+- 씬에서 `FurBenchmark`·`FpsOverlay`·`MainUIController` 가 켜져 있으면 빌드가 실패한다. 시연 빌드에서는 끈다.
+- 설치는 `adb install -r unity\Builds\BesideApp-demo-<sha>.apk`. 앱에 저장된 서버 주소(PlayerPrefs `beside.baseUrl`)가 빌드 주소보다 우선한다. 전에 주소를 저장한 폰이면 '서버 설정'에서 주소를 확인하거나 앱 데이터를 지운다.
+- 확인: `adb logcat -s Unity | findstr /L /C:"[Beside] baseUrl="` 가 `source=scene`(빌드 주소) 또는 `source=saved`(앱에 저장한 주소)를 보인다.
+- 경로에 한글이 있으면 Gradle 이 실패할 수 있다(아래 표). 그러면 영문 경로 복사본(예 `C:\beside-build\Beside`)에서 같은 명령을 돌린다.
+
 ### 빌드·실행 문제 해결
 
 | 증상 | 원인 | 조치 |
