@@ -100,6 +100,7 @@ namespace Beside.Job
             DefaultBaseUrl = baseUrl;
             string saved = PlayerPrefs.GetString(BaseUrlPrefKey, "");
             if (!string.IsNullOrWhiteSpace(saved)) baseUrl = saved;       // server chosen in the app wins
+            Debug.Log($"[Beside] baseUrl={baseUrl} source={(string.IsNullOrWhiteSpace(saved) ? "scene" : "saved")}");
             api = new BesideApiClient(baseUrl);
             if (modelLoader == null) modelLoader = FindFirstObjectByType<RuntimeModelLoader>();
             if (metrics == null) metrics = FindFirstObjectByType<MetricsRecorder>();
