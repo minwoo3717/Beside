@@ -115,7 +115,9 @@ jobId,uploadMs,waitMs,downloadMs,loadMs,e2eMs,avgFps,minFps,memMB,device
 - `downloadMs`: 캐시에 유효한 GLB 가 있으면 내려받지 않고 0 이다.
 - `e2eMs`: 모델 준비 뒤 **첫 AR 배치**(`objectSpawned`) 때 끝난다. 사용자가 평면을 찾고 탭하기까지 기다린 시간이 들어간다.
 - `avgFps`·`minFps`·`memMB`·`device`: 배치 뒤 30초(`fpsSampleSeconds`)를 잰 다음 줄을 쓴다. 그 전에 앱이 종료되면 줄이 남지 않는다.
-- 이어서 기다리기(앱 재시작 뒤 저장된 jobId)와 retry 실행은 업로드가 없어 `uploadMs` 0 인 줄을 하나 더 쓴다('작업당 한 줄'과 다름, [review/2026-10-31-code-review.md](review/2026-10-31-code-review.md) 'Unity 트랙에 보고').
+- 작업당 한 줄: 파일에 이미 그 jobId 의 줄이 있으면 더 쓰지 않는다(`MetricsRecorder.HasRow`, 30초 FPS 도 재지 않는다). 같은 작업을 다시 배치하거나 이어서 기다리기·retry·캐시로 다시 열어도 그렇다. 실패한 흐름은 준비 완료까지 가지 않아 줄이 없다.
+- 이어서 기다리기(앱 재시작 뒤 저장된 jobId, `ResumeJob`)나 retry 로 **처음** 끝난 작업은 줄이 생긴다. 이때 `uploadMs` 는 같은 앱 실행에서 올린 작업이면 그 업로드 값(`JobManager.uploadMsByJob`), 앱 재시작 뒤면 0 이다. `e2eMs` 는 처음 업로드가 아니라 그 흐름(`Flow`)의 시작부터, `waitMs` 는 그 흐름에서 기다린 시간만 잰 값이라, 측정표의 e2e 에는 넣지 않는다([ops/RUNBOOK.md](ops/RUNBOOK.md) '기기 측정 세션' 4번). 업로드 실패 뒤 "다시 시도"는 같은 사진을 새로 올리는 새 흐름이라 보통 줄과 같다(실패한 첫 시도 시간은 빠진다).
+- 2026-10-31 리뷰([review/2026-10-31-code-review.md](review/2026-10-31-code-review.md) 'Unity 트랙에 보고')의 "`uploadMs` 0 인 줄을 하나 더 쓴다"는 그 뒤 `HasRow` 로 고쳐졌다(커밋 dc33108). 2026-11-29 이 절을 코드에 맞췄다(이름·열·정의 변경 없음).
 
 ### 3.1 서버로 가져오기와 e2e 결합표 (Backend, [구현됨] 2026-10-30, `ClientMetricsApiTest`)
 
