@@ -1,6 +1,6 @@
 # 발표 수치와 측정표 (2026-11-27)
 
-작성 2026-11-27, 브랜치 `wave/remaining-2026-11-27`(기준 `241ab5e`). [CHECKLIST](../CHECKLIST.md) 0절 M14 와 3절 5단계 '측정표 3종 + 환경'([PLAN](../PLAN.md) 5단계)의 산출물이다.
+작성 2026-11-27, 브랜치 `wave/remaining-2026-11-27`(기준 `241ab5e`). 2026-11-29 첫 기기 측정 세션 값으로 발표 수치 9번·측정표 3·환경·빈칸을 고쳤다(브랜치 `docs/device-session-2026-11-29`). [CHECKLIST](../CHECKLIST.md) 0절 M14 와 3절 5단계 '측정표 3종 + 환경'([PLAN](../PLAN.md) 5단계)의 산출물이다.
 
 - **목적**: 발표 수치 한 장과 측정표 3종(서버·추론·앱)을 한 문서에 모은다. 표마다 조건(사진, 실행 횟수, 동시성, 환경, 날짜)을 적는다.
 - **모든 수치는 출처 문서의 값을 옮긴 것이다. 새로 잰 것은 없다.** 값은 원문에 적힌 그대로 옮겼다. 반올림·단위 변환을 하지 않았다. 그래서 Prometheus 값(§5)도 원문대로 초로 두었다. METRICS 는 보고서 표에서 ms 로 바꾸라고 한다([docs/METRICS.md:179](../METRICS.md)).
@@ -24,7 +24,7 @@
 
 ## 발표 수치 한 장
 
-줄 앞에 발표 흐름(문제 → 구현 → 실험 → 결과 → 개선)의 어느 자리인지 적었다. 조건은 한 줄로 줄였다. 자세한 조건은 아래 표와 출처에 있다. 앱 `metrics.csv` 실기기 수치는 0건이라 이 장에 없다(측정표 3).
+줄 앞에 발표 흐름(문제 → 구현 → 실험 → 결과 → 개선)의 어느 자리인지 적었다. 조건은 한 줄로 줄였다. 자세한 조건은 아래 표와 출처에 있다. 앱 `metrics.csv` 실기기 수치는 9번이다(측정표 3).
 
 1. 결과 — **사진 한 장 추론 `inferMs` 중앙값 3,761 ms**(평균 3,989, p95 4,326, 최대 15,411). A40 Pod `yq8zyoibhf15l5`, c=1, 사진 1장 반복 539건, 배치 1, 리깅 없음, 2026-11-18. 2차 부하 시험 다섯 실행을 합친 값이다(G0r 31건은 대기열 없음, G1r·G3r 508건은 대기열 있음). [실험 결과] [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:8·59·63·64·67·72](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md), [docs/perf/load/2026-11-18_vm-2nd.md:13·61](../perf/load/2026-11-18_vm-2nd.md)
 2. 문제 → 개선 — **한 건 처리 `processingMs` 중앙값 8.09 s 중 전송 등이 3.64 s**(`inferMs` 3.64 s, `convertMs` 0.82 s, 모두 중앙값). 전송 등은 작업마다 `processingMs` − `inferMs` − `convertMs` 로 낸 값이다. 4차 `g0d4`, 사진 1장 반복, 30초마다 1건(대기열 없음), 15분, c=1, 31건, Pod `nsz73mtl802mvw`(keep-alive 75 s·스레드 8, backend JDK 유휴 60 s), 서울 VM ↔ 스웨덴 A40(Tailscale 직접), 2026-11-19 UTC. [실험 결과·계산] [docs/perf/load/2026-11-20_vm-4th.md:12·38·104·106·107·112·113·119-131](../perf/load/2026-11-20_vm-4th.md). 그 전 개선: 3차에서 Pod keep-alive 를 5 s → 75 s 로 늘려 처리 중앙값이 9.09 → 8.22 s(−9.6 %)로 줄었다 [계산]. 조건은 3차 `g0ka5` → `g0ka75`, 같은 Pod `4vh9x6broleb2z`, 30초마다 1건, 깨끗한 작업 26·28건, 2026-11-18 UTC 다. 4차의 8.09 s 는 다른 Pod 에서 keep-alive 75 s·스레드 8·JDK 60 s 로 잰 값이라 이 개선의 '뒤' 값이 아니다. [docs/perf/load/2026-11-19_vm-3rd.md:11·46·110·124·131](../perf/load/2026-11-19_vm-3rd.md), [docs/perf/load/2026-11-20_vm-4th.md:139](../perf/load/2026-11-20_vm-4th.md)
@@ -34,6 +34,7 @@
 6. 개선 — **장애 감지·자동 복구**: 실제 배포에서 장애 18가지를 재현했다. backend 멈춤(FD2): 대응 전에는 외부 응답 없음 189 s, 재시작 없음이었다(SIGSTOP 180 s 뒤 걸어 둔 SIGCONT 로만 풀림). VM 감시 배포 뒤에는 멈춘 지 112 s 에 컨테이너가 다시 시작됐다. 정상까지의 시간은 재지 못했다(약 2분 [계산]). 추론 토큰 불일치(FD17): 대응 전에는 GPU 상태 UP 그대로, 작업마다 실패 웹훅만 갔다. 대응 뒤에는 🔑 알림이 9.8 s 에 왔다(스텁 재시작 포함). 운영 VM 의 훈련 backend, 추론은 훈련 스텁, 각 1회, 2026-11-20 UTC. 189 s 와 112 s 는 원문에서 [계산]이다. [실험 결과·계산] [docs/ops/2026-11-20_failure-drills.md:1·37·68·70-89·111·116·118·123](../ops/2026-11-20_failure-drills.md)
 7. 개선 — **대기 VM 으로 계획 전환 끊김 65.0~68.1 s, 되돌리기 63.0~64.1 s, 표지 작업 RPO 0**. 범위는 여러 번 잰 값이 아니다. 1회 실행을 요청 보낸 시각과 응답 받은 시각 두 기준으로 잰 차이다. 바깥 탐침 1 s healthz(US-CA-2), GPU 없이 healthz 만, 방향마다 1회, 2026-11-26 UTC. 목표 ≤ 3분 [제안값]. [실험 결과] [docs/ops/2026-11-26_failover-drills.md:7·13-14·17·21-23·33·36·45-48·85](../ops/2026-11-26_failover-drills.md)
 8. 결과 — **운영 GLB 3종 gltf-validator 오류 0·경고 0**. 종류(정적·털 맵·리깅)마다 운영 VM 의 파일 1개를 검사했다. 리깅 + 털 맵 + 클립 5개 GLB(`35b357d7`)는 `glbBytes` 2,100,924 B, `outputTriangles` 7,774 다(GLB_SPEC 상한 10 MB·20,000 은 [제안값]). 이 파일의 입력 사진은 `dog.jpg` 1장이고, 정적·털 맵 파일의 입력 사진은 [미확인]이다. gltf-validator 2.0.0-dev.3.10, 2026-11-27 KST(2026-11-26 UTC). [실험 결과] [generation/experiments/2026-11-27_glb-validator.md:5·9·21-25·33·36·43·46](../../generation/experiments/2026-11-27_glb-validator.md), [docs/ops/data/2026-11-26_pod-log-check/README.md:19·44](../ops/data/2026-11-26_pod-log-check/README.md)
+9. 결과 — **실기기에서 업로드부터 첫 AR 배치까지 `e2eMs` 중앙값 21,121 ms**(18,633~23,660). 그중 서버 생성을 기다린 `waitMs` 가 12,561 ms(몫 중앙값 60.3 % [계산])이고, 앱 쪽 `uploadMs` 537.5·`downloadMs` 130·`loadMs` 71 ms 는 모두 1 s 미만이다. `e2eMs` 에는 평면 찾기·탭 대기(나머지 중앙값 7,570 ms [계산])가 들어 있다. `avgFps` 는 8회 모두 30.0 이고, 이 값은 기기 성능이 아니라 프레임 상한으로 본다 [가설]. Samsung SM-S947N 1대, 측정 8회(목표 10회, 녹화 회차 2회 제외), AI 생성 사진, 운영 VM + A40 Pod `7isolved60wfds`(리깅 + 털 맵 GLB), 2026-11-29 KST. [실험 결과] [docs/ops/data/2026-11-29_device-session/README.md:9-17·37-44·50-56](../ops/data/2026-11-29_device-session/README.md)
 
 ## 측정표 1 — 서버(API·대기열)
 
@@ -183,25 +184,27 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 
 ## 측정표 3 — 앱(기기)
 
-**METRICS §3 앱 실기기 측정값(`metrics.csv`)은 0건이다.** 털 렌더링 FurLab 의 실기기 측정은 3.1 에 따로 있다(S11 결정 전). 앱 `metrics.csv` 기록 코드는 [구현됨]이지만 실기기에서 모은 줄이 리포에 없다([docs/METRICS.md:96](../METRICS.md)). 이유는 셋이다.
+**METRICS §3 앱 실기기 측정값(`metrics.csv`)은 2026-11-29 세션의 8회다(목표 10회).** 털 렌더링 FurLab 의 실기기 측정은 3.1 에 따로 있다(S11 결정 전). 조건·원자료·빠진 것은 [기기 세션 기록](../ops/data/2026-11-29_device-session/README.md)에 있다.
 
-- main 을 Unity 6 에디터에서 컴파일·Play 하고 APK 를 만드는 일(M6)이 아직이다. 모든 앱 측정의 선행 조건이다([docs/CHECKLIST.md:29](../CHECKLIST.md)).
-- 기기 확인(M7~M9, C9)은 Android 기기가 있어야 하는 일이다([docs/CHECKLIST.md:30-32·68](../CHECKLIST.md)). 2026-11-27 현재 작업자 주변에 Android 기기가 없다(사용자 확인).
-- 에디터 FPS 는 기기와 다르므로 측정표는 기기 값으로 만든다([unity/README.md:295](../../unity/README.md)). 그래서 에디터 값으로 이 표를 채우지 않는다.
+- 공통 조건: Samsung SM-S947N 1대, Unity 6 에디터 빌드(PR #44 반영, 빌드 커밋 해시는 기록에 없다), 운영 VM(`prod,real`, VM 리포 `e222ec1`) + A40 Pod `7isolved60wfds`(`codeCommit` `d11c32c`, 리깅 + 털 맵 GLB), AI 생성 사진(견종마다 1장), 폰 망은 기록에 없다. 2026-11-29 17:22~17:44 KST([README:9-17](../ops/data/2026-11-29_device-session/README.md)).
+- 1~2회차는 화면 녹화를 켜고 해서 뺐다(녹화가 FPS 를 낮출 수 있다는 [가설]). 그 두 줄을 넣은 10줄 요약도 기록 폴더에 있다.
+- n = 8 이라 p95 는 내지 않는다. 값은 중앙값(최소~최대)이다.
+- 에디터 FPS 는 기기와 다르므로 측정표는 기기 값으로만 만든다([unity/README.md:295](../../unity/README.md)).
 
 | 지표(METRICS 이름) | 값 | 조건(정의) | 상태 | 출처 |
 |---|---|---|---|---|
-| `uploadMs` (앱) | 미측정 [계획] | `POST` 요청 시작 → 202 수신. 서버 `uploadMs` 와 다른 값이다(e2e.csv 의 서버 것은 `serverUploadMs`) | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:104·130](../METRICS.md) |
-| `waitMs` | 미측정 [계획] | 202 수신 → COMPLETED/FAILED 를 처음 봄 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:105](../METRICS.md) |
-| `downloadMs` | 미측정 [계획] | asset `GET` 시작 → 저장 완료. 지금 코드는 캐시 적중 시 0 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:106·115](../METRICS.md) |
-| `loadMs` | 미측정 [계획] | glTFast `Load()` 시작 → 씬 인스턴스화 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:107](../METRICS.md) |
-| `e2eMs` | 미측정 [계획] | 업로드 시작 → 모델이 보임. 지금 코드는 첫 AR 배치 때 끝나 평면 찾기·탭 대기가 들어간다 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:108·116](../METRICS.md) |
-| `avgFps`, `minFps` | 미측정 [계획]. 목표 `avgFps` ≥ 30 은 [제안값] | 배치 후 30초. 30초 전에 앱이 끝나면 줄이 남지 않는다 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:109·117](../METRICS.md), [docs/PLAN.md:96](../PLAN.md) |
-| `memMB` | 미측정 [계획] | 배치 후 `Profiler.GetTotalAllocatedMemoryLong()` 을 MB 로 | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:110](../METRICS.md) |
-| `device` | 미측정 [계획]. 기기 2종 이상 요구 | `SystemInfo.deviceModel` | 기록 코드 [구현됨], 측정 0건 | [docs/METRICS.md:111](../METRICS.md), [docs/CHECKLIST.md:141](../CHECKLIST.md) |
-| e2e 결합표 (`GET /api/v1/admin/e2e?format=csv`) | 실제 폰 파일로 돌린 적 없음 [계획] | 앱 한 행 + 그 jobId 의 마지막 COMPLETED `job_runs` | [구현됨] (`ClientMetricsApiTest`) | [docs/METRICS.md:7·120·130](../METRICS.md) |
-| 제품 이벤트 (§6, `model_ready` 의 `loadMs`·`waitMs` 등) | 에디터·기기에서 보낸 실제 이벤트 0건 [계획] | 서버 수집은 운영 배포됨. Unity 는 Roslyn 컴파일만 했다 | [구현됨], 기기 확인 [계획] | [docs/METRICS.md:328](../METRICS.md), [docs/api/CHANGELOG.md:97](../api/CHANGELOG.md) |
-| 실기기 전체 흐름 영상·logcat | 0개 [계획] | VM + Pod | — | [docs/CHECKLIST.md:31](../CHECKLIST.md) |
+| `uploadMs` (앱) | 537.5 ms (475~592) | `POST` 요청 시작 → 202 수신. 서버 `uploadMs` 와 다른 값이다(e2e.csv 의 서버 것은 `serverUploadMs`) | [실험 결과] 8회 | [README:37](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:104·130](../METRICS.md) |
+| `waitMs` | 12,561 ms (12,491~14,658) | 202 수신 → COMPLETED/FAILED 를 처음 봄 | [실험 결과] 8회 | [README:38](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:105](../METRICS.md) |
+| `downloadMs` | 130 ms (129~164) | asset `GET` 시작 → 저장 완료. 지금 코드는 캐시 적중 시 0(이번 8회는 모두 새 작업) | [실험 결과] 8회 | [README:39](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:106·115](../METRICS.md) |
+| `loadMs` | 71 ms (57~86) | glTFast `Load()` 시작 → 씬 인스턴스화 | [실험 결과] 8회 | [README:40](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:107](../METRICS.md) |
+| `e2eMs` | 21,121 ms (18,633~23,660) | 업로드 시작 → 모델이 보임. 지금 코드는 첫 AR 배치 때 끝나 평면 찾기·탭 대기가 들어간다 | [실험 결과] 8회 | [README:41](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:108·116](../METRICS.md) |
+| `e2eMs` 중 네 구간 밖의 시간 (METRICS 밖) | 7,570 ms (5,191~10,408) | `e2eMs` − (`uploadMs` + `waitMs` + `downloadMs` + `loadMs`). 평면 찾기·탭 대기·사람 조작 | [계산] | [README:50](../ops/data/2026-11-29_device-session/README.md) |
+| `avgFps`, `minFps` | `avgFps` 8회 모두 30.0 / `minFps` 20.0 (19.8~29.2). 목표 `avgFps` ≥ 30 은 [제안값] | 배치 후 30초. 30.0 은 Android 기본 프레임 상한으로 본다 — 앱 코드에 `targetFrameRate` 설정이 없다. 그래서 여유는 알 수 없다 | [실험 결과] 8회, 상한 해석은 [가설] | [README:42-43·52·56](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:109·117](../METRICS.md), [docs/PLAN.md:96](../PLAN.md) |
+| `memMB` | 216 (210~219) | 배치 후 `Profiler.GetTotalAllocatedMemoryLong()` 을 MB 로 | [실험 결과] 8회 | [README:44](../ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:110](../METRICS.md) |
+| `device` | Samsung SM-S947N 1종. 2종 이상 요구는 [계획] | `SystemInfo.deviceModel` | [실험 결과] 1종 | [README:10](../ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:141](../CHECKLIST.md) |
+| e2e 결합표 (`GET /api/v1/admin/e2e?format=csv`) | 실제 폰 파일로 돌린 적 없음 [계획]. 이번 파일은 아직 `/admin` 에 올리지 않았다 | 앱 한 행 + 그 jobId 의 마지막 COMPLETED `job_runs` | [구현됨] (`ClientMetricsApiTest`) | [docs/METRICS.md:7·120·130](../METRICS.md), [README:73](../ops/data/2026-11-29_device-session/README.md) |
+| 제품 이벤트 (§6, `model_ready` 의 `loadMs`·`waitMs` 등) | 이 세션에서는 보지 않았다 [계획] | 서버 수집은 운영 배포됨 | [구현됨], 기기 확인 [계획] | [docs/METRICS.md:328](../METRICS.md), [docs/api/CHANGELOG.md:97](../api/CHANGELOG.md) |
+| 실기기 전체 흐름 영상·logcat | logcat 1개(리포 밖 보관, `[BesideMetric]` 70줄, Unity 오류 줄 0). 영상 0개 — 1~2회차를 녹화했지만 파일을 받지 못했다 [계획] | 운영 VM + A40 Pod | logcat [실험 결과], 영상 [계획] | [README:29·71](../ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:31](../CHECKLIST.md) |
 
 ### 3.1 참고: 털 렌더링 측정 (FurLab, S11 결정 전)
 
@@ -258,12 +261,13 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 | 앞단 | Caddy 2.11.7(TLS) → backend | [docs/perf/load/2026-11-18_vm-1st.md:36](../perf/load/2026-11-18_vm-1st.md) |
 | GPU | Runpod A40 48GB, Secure, EU-SE-1, 드라이버 595.112.07(호스트 CUDA 13.2), 이미지 `runpod/pytorch:2.4.0-py3.11-cuda12.4.1-devel-ubuntu22.04`, torch 2.4.0+cu124, 배치 1, `/workspace` 는 네트워크 볼륨 | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:8](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md) |
 | 모델 | AnimalLift `5d364cf`, 체크포인트 `latest.pt`(2,317,900,684 B), `modelVersion` `animallift-baseline@5d364cf:latest`(리깅이 성공한 실행은 끝에 `+rig`) | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:7](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md), [docs/perf/load/2026-11-18_vm-2nd.md:63](../perf/load/2026-11-18_vm-2nd.md), [docs/METRICS.md:9](../METRICS.md) |
-| Pod (실행별) | exp-01 `pzcls7d82ffens`, 2차 `yq8zyoibhf15l5`, 3차 `4vh9x6broleb2z`, 4차 `nsz73mtl802mvw`, 장애 훈련 1차·2차 `03rnszh20mywif`(`beside-gpu5`), 5차 `jvytgcpcgahd1t`, 리허설 `j0g1iqr40i0gxk`, 로그 확인 `ul0b0fi6fgb7i6` | [docs/perf/load/2026-11-18_vm-2nd.md:62·64](../perf/load/2026-11-18_vm-2nd.md), [docs/perf/load/2026-11-19_vm-3rd.md:110](../perf/load/2026-11-19_vm-3rd.md), [docs/perf/load/2026-11-20_vm-4th.md:107](../perf/load/2026-11-20_vm-4th.md), [docs/ops/2026-11-20_failure-drills.md:54·111](../ops/2026-11-20_failure-drills.md), [docs/perf/load/2026-11-21_vm-5th.md:82](../perf/load/2026-11-21_vm-5th.md), [docs/ops/data/2026-11-25_demo-gpu-rehearsal/README.md:8](../ops/data/2026-11-25_demo-gpu-rehearsal/README.md), [docs/ops/data/2026-11-26_pod-log-check/README.md:13](../ops/data/2026-11-26_pod-log-check/README.md) |
+| Pod (실행별) | exp-01 `pzcls7d82ffens`, 2차 `yq8zyoibhf15l5`, 3차 `4vh9x6broleb2z`, 4차 `nsz73mtl802mvw`, 장애 훈련 1차·2차 `03rnszh20mywif`(`beside-gpu5`), 5차 `jvytgcpcgahd1t`, 리허설 `j0g1iqr40i0gxk`, 로그 확인 `ul0b0fi6fgb7i6`, 기기 세션 `7isolved60wfds`(2026-11-29, [README:14](../ops/data/2026-11-29_device-session/README.md)) | [docs/perf/load/2026-11-18_vm-2nd.md:62·64](../perf/load/2026-11-18_vm-2nd.md), [docs/perf/load/2026-11-19_vm-3rd.md:110](../perf/load/2026-11-19_vm-3rd.md), [docs/perf/load/2026-11-20_vm-4th.md:107](../perf/load/2026-11-20_vm-4th.md), [docs/ops/2026-11-20_failure-drills.md:54·111](../ops/2026-11-20_failure-drills.md), [docs/perf/load/2026-11-21_vm-5th.md:82](../perf/load/2026-11-21_vm-5th.md), [docs/ops/data/2026-11-25_demo-gpu-rehearsal/README.md:8](../ops/data/2026-11-25_demo-gpu-rehearsal/README.md), [docs/ops/data/2026-11-26_pod-log-check/README.md:13](../ops/data/2026-11-26_pod-log-check/README.md) |
 | VM ↔ Pod 경로 | Tailscale. exp-01 은 DERP 중계(헬싱키, 왕복 약 300 ms). 2~5차는 직접 연결(`tailscale ping` 263~269 ms: 2차 268~269, 3차 263~264, 4차 269, 5차 267). 2026-11-26 은 직접 264 ms | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:16](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md), [docs/perf/load/2026-11-18_vm-2nd.md:65](../perf/load/2026-11-18_vm-2nd.md), [docs/perf/load/2026-11-19_vm-3rd.md:115](../perf/load/2026-11-19_vm-3rd.md), [docs/perf/load/2026-11-20_vm-4th.md:112](../perf/load/2026-11-20_vm-4th.md), [docs/perf/load/2026-11-21_vm-5th.md:85](../perf/load/2026-11-21_vm-5th.md), [docs/ops/data/2026-11-26_pod-log-check/README.md:18](../ops/data/2026-11-26_pod-log-check/README.md) |
 | 부하 발생기 | Runpod CPU Pod `cpu3g`, US-CA-2, k6 v2.3.0. 1차 8 vCPU(RTT_base 153.6 ms), 2~5차 4 vCPU | [docs/perf/load/2026-11-18_vm-1st.md:40-41](../perf/load/2026-11-18_vm-1st.md), [docs/perf/load/2026-11-18_vm-2nd.md:67](../perf/load/2026-11-18_vm-2nd.md), [docs/perf/load/2026-11-19_vm-3rd.md:117](../perf/load/2026-11-19_vm-3rd.md), [docs/perf/load/2026-11-20_vm-4th.md:114](../perf/load/2026-11-20_vm-4th.md), [docs/perf/load/2026-11-21_vm-5th.md:87](../perf/load/2026-11-21_vm-5th.md) |
 | 스테이징 훈련 | 대상 `beside-staging` e2-standard-2, 부하 발생기 `beside-loadgen` e2-standard-4, 같은 zone asia-northeast3-b, 왕복 4.49 ms | [docs/ops/2026-11-26_staging-drills.md:8-9](../ops/2026-11-26_staging-drills.md) |
 | 장애·전환 탐침 | Runpod CPU Pod(US-CA-2), `drill_client.py`, 1초마다 healthz, 5 s 시간 초과. 장애 훈련은 블록 1 15 s·블록 2 20 s 마다 사진 작업도 보냈고, 전환 훈련은 healthz 만 보냈다(`--no-jobs`) | [docs/ops/2026-11-20_failure-drills.md:55](../ops/2026-11-20_failure-drills.md), [docs/ops/2026-11-26_failover-drills.md:13-14](../ops/2026-11-26_failover-drills.md) |
 | 사진 | `dog.jpg` 169,451 B(CC0, 1마리). exp-01 은 `dog-single-black.jpg` 205,402 B, `dog-single-edge.jpg` 193,464 B 도 썼다 | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:9](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md), [docs/perf/load/2026-11-18_vm-2nd.md:66](../perf/load/2026-11-18_vm-2nd.md) |
+| 앱 측정 기기 | Samsung SM-S947N 1대, Unity 6 에디터 빌드(PR #44 반영), 폰 망 기록 없음. 사진은 AI 생성 13장(Figma `generate_image`, gpt-image-2.5-flare) | [docs/ops/data/2026-11-29_device-session/README.md:10-12·16](../ops/data/2026-11-29_device-session/README.md) |
 | 털 측정 기기 | Samsung SM-S947N(Xclipse 960), OpenGLES3(ANGLE on Vulkan), Unity 6000.6.0f1 | [unity/experiments/2026-11-03_fur-benchmark.md:9·30](../../unity/experiments/2026-11-03_fur-benchmark.md) |
 | 모델 비교 GPU | RTX 4060 Ti 8GB, WSL2 Ubuntu | [generation/experiments/2026-11-04_model-comparison.md:7](../../generation/experiments/2026-11-04_model-comparison.md) |
 
@@ -283,14 +287,16 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 | GPU 리허설, 스테이징 S1·S2 | 2026-11-25 (UTC) | [docs/ops/data/2026-11-25_demo-gpu-rehearsal/README.md](../ops/data/2026-11-25_demo-gpu-rehearsal/README.md), [docs/ops/2026-11-26_staging-drills.md](../ops/2026-11-26_staging-drills.md) |
 | Pod 로그 확인, 계획 전환 D-1·D-3 | 2026-11-26 UTC(D-1·D-3 은 KST 11-27 00:43~01:06) | [docs/ops/data/2026-11-26_pod-log-check/README.md](../ops/data/2026-11-26_pod-log-check/README.md), [docs/ops/2026-11-26_failover-drills.md](../ops/2026-11-26_failover-drills.md) |
 | GLB gltf-validator | 2026-11-27 KST(UTC 11-26 17:4x) | [generation/experiments/2026-11-27_glb-validator.md](../../generation/experiments/2026-11-27_glb-validator.md) |
+| 기기 측정 세션(앱 `metrics.csv`) | 2026-11-29 17:22~17:44 KST(08:22~08:44 UTC) | [docs/ops/data/2026-11-29_device-session/README.md](../ops/data/2026-11-29_device-session/README.md) |
 
 ## 빈칸과 다음 측정 [계획]
 
 앱(기기):
-- 앱 `metrics.csv` 0건. 순서는 M6(에디터 컴파일·Play·APK) → M9(10회 → `/admin` 올리기) → C9(기기 2종 FPS)다([docs/CHECKLIST.md:29·32·68](../CHECKLIST.md)).
+- 앱 `metrics.csv` 는 8회(목표 10회), 기기 1종이다. 남은 것은 2회 더, `/admin` 올리기, 기기 2종(C9), 폰 망 기록이다. FPS 여유를 보려면 프레임 상한을 풀고 재야 한다(측정표 3 은 상한 30 에서 잰 값)([docs/ops/data/2026-11-29_device-session/README.md:54-56·68-74](../ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:32·68](../CHECKLIST.md)).
+- 실기기 전체 흐름 영상(M8): 2026-11-29 에 녹화했지만 파일을 받지 못했다.
 - e2e 결합표를 실제 폰 파일로 돌리기([docs/METRICS.md:7](../METRICS.md)).
 - 제품 이벤트의 실제 수치 0건([docs/METRICS.md:328](../METRICS.md)). 기기 없이 문서에 적힌 길은 둘이다: Unity 에디터 Play 도 platform `android` 로 보내고, 공유 뷰어 `/s/{token}` 는 platform `web` 으로 보낸다([docs/METRICS.md:276](../METRICS.md)). 에디터에서 `metrics.csv` 가 써지는지는 METRICS 에 적혀 있지 않다. 에디터 값은 기기 측정표에 쓰지 않는다.
-- 서버 GLB(리깅 + 털 맵)를 기기에서 보고 `BESIDE_EMBED_HAIR` 정하기(M7), Unity glTFast 로드 확인([docs/CHECKLIST.md:30](../CHECKLIST.md), [generation/experiments/2026-11-27_glb-validator.md:55](../../generation/experiments/2026-11-27_glb-validator.md)).
+- 서버 GLB(리깅 + 털 맵)를 기기에서 보고 `BESIDE_EMBED_HAIR` 정하기(M7. 2026-11-29 세션에서 관찰 메모를 받지 못했다), Unity glTFast 로드 확인([docs/CHECKLIST.md:30](../CHECKLIST.md), [generation/experiments/2026-11-27_glb-validator.md:55](../../generation/experiments/2026-11-27_glb-validator.md)).
 - 털 성능을 main 코드로 다시 재기, 중저가 기기, 털 화질 블라인드 평가([docs/CHECKLIST.md:68](../CHECKLIST.md), [unity/experiments/2026-11-03_fur-benchmark.md:121·123](../../unity/experiments/2026-11-03_fur-benchmark.md)). 털 수치를 인용하려면 S11 결정이 먼저다.
 
 추론:
