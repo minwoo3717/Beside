@@ -1,8 +1,12 @@
 """앱 metrics.csv(docs/METRICS.md §3) 여러 개를 device 별 markdown 표로 요약한다.
 
-    python -I scripts/metrics_summary.py scripts/out/device/<세션>/metrics.csv [더 많은 파일] --out summary.md
+    python -I scripts/metrics_summary.py scripts/out/device/<세션>/metrics.csv [더 많은 파일] \
+        [--exclude scripts/out/device/<세션>/metrics.before.csv] --out summary.md
 
 - 첫 줄이 METRICS §3 헤더와 정확히 같아야 한다(아니면 종료 2). 빈 파일·없는 파일도 종료 2.
+- --exclude <csv>(여러 번 가능): 그 파일에 있는 jobId 의 줄은 요약에서 뺀다. 폰의 metrics.csv 는 누적이라,
+  세션 시작 때 받아 둔 기준 파일(device_session.ps1 logcat-start 의 metrics.before.csv)을 주면 이번 세션 줄만 남는다.
+  기준 파일도 헤더 검사는 같고(아니면 종료 2), 쓰는 것은 jobId 칸뿐이다.
 - 줄 검사는 서버 가져오기(ClientMetricService)와 같다: 칸 10개, jobId 는 UUID, ms·memMB 는 0 이상 정수,
   FPS 는 0 이상 소수('.'). 잘못된 줄만 건너뛰고(stderr 에 이유) 나머지로 요약한다.
 - 같은 (jobId, device, e2eMs) 줄은 한 번만 센다(폰의 metrics.csv 는 누적이라 세션마다 받으면 앞 줄이 겹친다).
@@ -57,8 +61,8 @@ def parse_line(cells):
     return row
 
 
-def read_file(path, warn):
-    """Rows of one metrics.csv. Bad lines go to warn(text) and are skipped. Returns (rows, skipped)."""
+def _data_records(path):
+    """(line_no, cells) of the non-blank data lines after a METRICS §3 header, or InputError."""
     if not os.path.isfile(path):
         raise InputError("%s: 파일이 없다" % path)
     with open(path, encoding="utf-8-sig", newline="") as f:
@@ -69,14 +73,33 @@ def read_file(path, warn):
     if first != COLUMNS:
         raise InputError("%s: 첫 줄(헤더)이 METRICS §3 과 다르다. 기대 '%s', 실제 '%s'"
                          % (path, ",".join(COLUMNS), ",".join(first)[:200]))
+    return records[1:]
+
+
+def read_file(path, warn):
+    """Rows of one metrics.csv. Bad lines go to warn(text) and are skipped. Returns (rows, skipped)."""
     rows, skipped = [], 0
-    for line_no, cells in records[1:]:
+    for line_no, cells in _data_records(path):
         try:
             rows.append(parse_line(cells))
         except ValueError as e:
             skipped += 1
             warn("%s:%d: %s, 건너뜀" % (path, line_no, e))
     return rows, skipped
+
+
+def read_job_ids(path, warn):
+    """jobIds of a base file (--exclude). Only the jobId cell is used: a line cut short after it still counts.
+    Returns (data lines, set of lower-case jobIds)."""
+    records = _data_records(path)
+    ids = set()
+    for line_no, cells in records:
+        job = cells[0].strip() if cells else ""
+        if JOB_ID.fullmatch(job):
+            ids.add(job.lower())
+        else:
+            warn("%s:%d: jobId 가 작업 id(UUID)가 아니다: %r, 제외 목록에 넣지 않음" % (path, line_no, job[:40]))
+    return len(records), ids
 
 
 def _records(f):
@@ -107,11 +130,18 @@ def summarize(rows, name):
     return [name, str(n), fmt(name, statistics.median(values)), tail, fmt(name, values[0]), fmt(name, values[-1])]
 
 
-def render(paths, rows, skipped, duplicates):
+def render(paths, rows, skipped, duplicates, excluded=None):
+    """excluded: None without --exclude, else (base files, base lines, base jobIds, input lines dropped)."""
     out = [
         "# metrics.csv 요약",
         "",
         "- 입력 파일 %d개: %s" % (len(paths), ", ".join(paths)),
+    ]
+    if excluded is not None:
+        files, base_lines, job_ids, dropped = excluded
+        out.append("- 제외: 기준 파일 %d줄의 jobId %d개, 입력에서 뺀 줄 %d (%s)"
+                   % (base_lines, job_ids, dropped, ", ".join(files)))
+    out += [
         "- 줄 %d, 건너뛴 줄 %d, 중복 %d" % (len(rows), skipped, duplicates),
         "- 기준 docs/METRICS.md §3. 같은 (jobId, device, e2eMs) 줄은 한 번만 센다. "
         "p95 는 최근접 순위이고 n < %d 이면 \"(n 작음)\" 이다." % MIN_N_FOR_P95,
@@ -131,17 +161,27 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="앱 metrics.csv 를 device 별 markdown 표로 요약한다")
     ap.add_argument("csv", nargs="+", help="폰에서 받은 metrics.csv (여러 개 가능)")
     ap.add_argument("--out", help="markdown 을 쓸 파일(없으면 표준 출력)")
+    ap.add_argument("--exclude", action="append", default=[], metavar="CSV",
+                    help="이 metrics.csv 에 있는 jobId 의 줄은 뺀다(세션 시작 때 받은 기준 파일, 여러 번 가능)")
     args = ap.parse_args(argv)
 
     def warn(text):
         print("metrics_summary: " + text, file=sys.stderr)
 
     rows, skipped, duplicates, seen = [], 0, 0, set()
+    base_lines, base_ids, dropped = 0, set(), 0
     try:
+        for path in args.exclude:
+            lines, ids = read_job_ids(path, warn)
+            base_lines += lines
+            base_ids |= ids
         for path in args.csv:
             file_rows, file_skipped = read_file(path, warn)
             skipped += file_skipped
             for r in file_rows:
+                if r["jobId"].lower() in base_ids:
+                    dropped += 1
+                    continue
                 key = (r["jobId"], r["device"], r["e2eMs"])
                 if key in seen:
                     duplicates += 1
@@ -152,11 +192,13 @@ def main(argv=None):
         warn(str(e))
         return 2
 
-    text = render(args.csv, rows, skipped, duplicates)
+    excluded = (args.exclude, base_lines, len(base_ids), dropped) if args.exclude else None
+    text = render(args.csv, rows, skipped, duplicates, excluded)
     if args.out:
         with open(args.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
-        print("%s 에 썼다 (줄 %d, 건너뛴 줄 %d, 중복 %d)" % (args.out, len(rows), skipped, duplicates))
+        tail = ", 제외 %d" % dropped if args.exclude else ""
+        print("%s 에 썼다 (줄 %d, 건너뛴 줄 %d, 중복 %d%s)" % (args.out, len(rows), skipped, duplicates, tail))
     else:
         # Windows pipes use the locale code page; a device name outside it must not crash the summary.
         if hasattr(sys.stdout, "reconfigure"):

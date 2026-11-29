@@ -112,6 +112,45 @@ class MetricsSummaryTest(unittest.TestCase):
         self.assertEqual(self.row_of(text, "uploadMs")[1], "4")
         self.assertIn("중복 3", text)
 
+    def test_exclude_keeps_only_this_session_lines(self):
+        before = self.write("metrics.before.csv", HEADER + "\n" + "\n".join(line(i) for i in range(1, 4)) + "\n")
+        after = self.write("metrics.csv", HEADER + "\n" + "\n".join(line(i) for i in range(1, 14)) + "\n")
+        code, text, err = self.run_main(after)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.row_of(text, "uploadMs")[1], "13")
+        self.assertNotIn("제외", text)
+
+        code, text, err = self.run_main(after, "--exclude", before)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.row_of(text, "uploadMs"), ["uploadMs", "10", "1008.5", "(n 작음)", "1004", "1013"])
+        self.assertIn("제외: 기준 파일 3줄의 jobId 3개", text)
+        self.assertLess(text.index("제외:"), text.index("## device: "))
+
+    def test_exclude_file_with_other_header_is_an_error(self):
+        before = self.write("metrics.before.csv", "jobId,uploadMs\n" + job_id(1) + ",1\n")
+        after = self.write("metrics.csv", HEADER + "\n" + line(1) + "\n")
+        code, text, err = self.run_main(after, "--exclude", before)
+        self.assertEqual(code, 2)
+        self.assertIn("헤더", err)
+        self.assertEqual(text, "")
+
+    def test_missing_exclude_file_is_an_error(self):
+        after = self.write("metrics.csv", HEADER + "\n" + line(1) + "\n")
+        code, text, err = self.run_main(after, "--exclude", os.path.join(self.tmp.name, "none.csv"))
+        self.assertEqual(code, 2)
+        self.assertIn("파일이 없다", err)
+        self.assertEqual(text, "")
+
+    def test_exclude_twice_drops_jobs_of_both_files(self):
+        a = self.write("a.before.csv", HEADER + "\n" + "\n".join(line(i) for i in range(1, 4)) + "\n")
+        b = self.write("b.before.csv", HEADER + "\r\n" + "\r\n".join(line(i) for i in range(4, 6)) + "\r\n")
+        after = self.write("metrics.csv", HEADER + "\n" + "\n".join(line(i) for i in range(1, 16)) + "\n")
+        code, text, err = self.run_main(after, "--exclude", a, "--exclude", b)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(self.row_of(text, "uploadMs")[1], "10")
+        self.assertEqual(self.row_of(text, "uploadMs")[4:], ["1006", "1015"])
+        self.assertIn("제외: 기준 파일 5줄의 jobId 5개", text)
+
 
 if __name__ == "__main__":
     unittest.main()
