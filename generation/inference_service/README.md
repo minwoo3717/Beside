@@ -285,10 +285,10 @@ timing POST /infer/upload 200 client=127.0.0.1:53120 in=169811 body_ms=310.2 sta
 ### `GET /healthz`
 
 ```json
-{ "status": "ok", "device": "cuda", "modelLoaded": false, "passthrough": false, "tokenOk": null, "busyForMs": 0, "loadError": null, "instanceId": "3f9c0a1b2d4e", "modelVersion": null }
+{ "status": "ok", "device": "cuda", "modelLoaded": false, "passthrough": false, "tokenOk": null, "busyForMs": 0, "loadError": null, "instanceId": "3f9c0a1b2d4e", "modelVersion": null, "codeCommit": "e222ec1f28771747f27c035034512b71e6b1a925" }
 ```
 
-토큰 없이 열려 있고, 서비스가 응답하는 한 늘 200 이다. `tokenOk`·`busyForMs`·`loadError`·`instanceId` 는 2026-11-20 에 더한 필드다 **[구현됨]**(`test_app.py` 의 `HealthzTokenTest`·`BusyClockTest`·`HealthzBusyModelTest`·`HealthzLoadErrorTest`, `PassthroughKnobTest` 의 busy 시험). 모르는 필드를 무시하는 옛 Spring 에는 영향이 없다.
+토큰 없이 열려 있고, 서비스가 응답하는 한 늘 200 이다. `tokenOk`·`busyForMs`·`loadError`·`instanceId` 는 2026-11-20 에 더한 필드다 **[구현됨]**(`test_app.py` 의 `HealthzTokenTest`·`BusyClockTest`·`HealthzBusyModelTest`·`HealthzLoadErrorTest`, `PassthroughKnobTest` 의 busy 시험). `codeCommit` 은 2026-11-28 에 더했다 **[구현됨]**(`HealthzCodeCommitTest`). 모르는 필드를 무시하는 옛 Spring 에는 영향이 없다.
 
 - `tokenOk`: 요청에 `X-Inference-Token` 헤더가 있을 때만 `true`/`false` 다. `/infer` 가 그 값을 받아들일지를 말한다(위 '인증' 과 같은 상수 시간 비교. 서비스에 `BESIDE_INFERENCE_TOKEN` 이 없으면 검사하지 않으므로 `true`). 헤더가 없으면 `null`. `false` 여도 `/healthz` 는 401 이 아니라 200 이다. 토큰 값은 응답·로그에 남기지 않는다.
 - `busyForMs`: 아직 돌고 있는 `MODEL.predict` 호출 또는 패스스루 모의 생성(`BESIDE_PASSTHROUGH_*` 의 잠자기) 가운데 가장 오래된 것이 시작한 뒤 지난 ms. 돌고 있는 것이 없으면 0. `MODEL_LOCK`·패스스루 슬롯을 기다리는 시간, 사진 저장·변환·리깅은 넣지 않는다. Spring 이 포기한(DELETE 로 취소된) 실행도 `predict` 가 끝날 때까지는 GPU 를 쥐고 있으므로 센다.
@@ -298,6 +298,14 @@ timing POST /infer/upload 200 client=127.0.0.1:53120 in=169811 body_ms=310.2 sta
 Spring 의 `InferenceHealthMonitor` 는 `inference.token` 이 있으면 이 헤더를 붙여 15초마다(`inference.health-poll-ms`) 부른다. `tokenOk=false`(장애 FD17: 모든 작업이 바로 `INFERENCE_UNAVAILABLE`)와 `busyForMs` 가 `inference.stuck-alert-ms`(기본 120000)를 넘는 것(FD13: healthz 는 UP 인데 추론만 멈춤), `loadError` 가 생긴 것(FD18: LOADING 이 끝나지 않음. 메시지에는 예외 이름만, 🧩)을 Discord 로 시작할 때 한 번, 풀릴 때 한 번 알린다 **[구현됨]**(`InferenceHealthMonitorTest`·`WebhookNotifierTest`·`InferenceAlertIntegrationTest`). 필드가 없거나(옛 서비스) 응답이 없으면 모름으로 보고 알리지 않는다. 작업을 보낼지 정하는 UP/LOADING/DOWN 판정은 이 세 필드를 보지 않는다(모델을 불러오지 못한 서비스에도 작업은 지금처럼 `inference.offline-wait-ms` 까지 PENDING 으로 기다린다). 2026-11-20 장애 훈련 2차 확인에서 받았다 **[실험 결과]**: 🔑·🐢 는 VM 의 훈련 스텁(패스스루)으로, 🧩 는 실제 A40 Pod 를 틀린 `BESIDE_ANIMALLIFT_CKPT` 로 띄워([docs/ops/2026-11-20_failure-drills.md](../../docs/ops/2026-11-20_failure-drills.md) '2차 확인'). 실제 모델이 멈춘 경우의 🐢 는 **[계획]**. 운영 대응은 [deploy/README.md](../../deploy/README.md) '문제 해결'.
 
 - `modelVersion`: 로드된 모델의 버전(예 `animallift@3f2a1c9:latest`), 모델이 없으면(불러오는 중·실패·패스스루·미설정) null 이다. 선택 필드로 검토 브랜치 `review/api-v1.1`(2026-10-30)에서 더했고 API v1.2 병합(2026-11-21)에 들어왔다 **[구현됨]**(`RiggedResultTest.test_healthz_model_version_never_carries_rig`). `+rig` 는 붙이지 않는다: `+rig` 는 `/infer` 가 **그 작업의 리깅이 성공했을 때만** 붙인다(REVIEW_CHECKLIST #18 결정, 2026-11-21). Spring 은 이 값을 기억했다가 모델이 돌다 실패한 실행(서비스가 직접 답한 실패·결과 형식 오류·시간 초과)의 `job_runs.model_version` 에 남긴다 — 실패도 그 모델의 성공률에 들어간다. 그래서 같은 모델의 실패와 리깅 없는 성공은 같은 이름으로, 리깅이 성공한 실행만 `+rig` 로 따로 집계된다.
+
+- `codeCommit`: 이 서비스 프로세스가 뜬 git 커밋(소문자 16진)이다. 2026-11-28 에 더했다 **[구현됨]**(`HealthzCodeCommitTest` 7개). 시연 Pod 의 시작 명령은 fetch 뒤 고정 태그를 checkout 한다. fetch 가 실패하면 볼륨에 있던 옛 커밋으로 아무 말 없이 뜬다([RUNBOOK](../../docs/ops/RUNBOOK.md) 'GPU Pod 다시 세우기'). 그래서 VM 에서 `/healthz` 만 보고 어느 커밋인지 알 수 있게 했다.
+  - 값은 프로세스를 띄울 때 한 번 정한다. 환경 변수 `BESIDE_CODE_COMMIT` 이 7~40자 16진이면 그 값을 소문자로 쓴다. 없거나 형식이 다르면 무시한다.
+  - 그때는 `app.py` 가 있는 체크아웃에서 `git rev-parse HEAD`(제한 2 s)를 쓴다. Pod 는 리포 체크아웃 안에서 서비스를 띄운다(`deploy/runpod/start_pod.sh`).
+  - git 이 없거나, 체크아웃이 아니거나, 시간이 넘으면 `null` 이다. 응답과 다른 필드는 그대로다.
+  - 시작 로그는 한 줄이다. 알면 INFO `code commit <커밋> (BESIDE_CODE_COMMIT)` 또는 `(git rev-parse HEAD)`, 모르면 WARNING `code commit unknown (git rev-parse HEAD: <이유>)`. 경로와 무시한 값은 남기지 않는다.
+  - 커밋하지 않은 변경은 나타내지 않는다. 서비스가 도는 동안 checkout 을 바꿔도 뜬 때의 커밋이 남는다.
+  - Spring 은 이 필드를 읽지 않는다(`InferenceHealthMonitor` 는 아는 필드만 꺼낸다). Pod 에서 실제 값을 본 것과 VM 에서 시연 태그와 맞춰 보는 점검은 [계획]이다.
 
 ## 가정과 열린 결정 (계약 회의 안건)
 

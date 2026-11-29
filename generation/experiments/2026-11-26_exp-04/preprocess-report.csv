@@ -1,0 +1,13 @@
+file,width,height,decision,detail,animals,mainClass,mainScore,mainLongSidePx,brightnessP90,sharpness,bestOtherClass,bestOtherScore,decodeMs,detectMs,checkMs,cutout,cutoutMs,segmentMs,foreground,cropPad
+dog-single-black.jpg,800,1200,PASS,"dog 0.92, brightness 186, sharpness 1566.8",1,dog,0.922,1015,186,1566.848,,0.000,61,188,261,APPLIED,1545,1333,0.359,APPLIED
+dog-single-edge.jpg,1200,675,PASS,"dog 0.69, brightness 160, sharpness 1952.8",1,dog,0.688,551,160,1952.849,,0.000,14,187,206,APPLIED,1466,1294,0.435,APPLIED
+dog.jpg,800,1200,PASS,"dog 0.93, brightness 166, sharpness 835.2",1,dog,0.928,898,166,835.212,,0.000,14,219,236,APPLIED,1513,1290,0.395,APPLIED
+madsen_1.jpg,3000,4000,PASS,"dog 0.93, brightness 171, sharpness 1448.9",1,dog,0.929,3412,171,1448.909,potted plant,0.713,203,178,388,APPLIED,1426,1212,0.321,APPLIED
+madsen_2.jpg,4000,1800,PASS,"dog 0.91, brightness 207, sharpness 627.6",1,dog,0.909,2828,207,627.631,,0.000,2199,184,2391,APPLIED,1456,1244,0.297,APPLIED
+madsen_3.jpg,4000,3000,PASS,"dog 0.87, brightness 207, sharpness 261.6",1,dog,0.873,3464,207,261.609,,0.000,187,183,385,APPLIED,1541,1304,0.420,APPLIED
+skinna_2.jpg,2000,1536,PASS,"dog 0.94, brightness 202, sharpness 488.8",1,dog,0.942,1249,202,488.787,,0.000,117,180,302,APPLIED,1501,1282,0.380,APPLIED
+skinna_3.jpg,2000,1500,PASS,"dog 0.93, brightness 174, sharpness 75.5",1,dog,0.927,1413,174,75.549,,0.000,101,181,294,APPLIED,1481,1275,0.376,APPLIED
+skinna_4.jpg,2000,1500,PASS,"dog 0.79, brightness 179, sharpness 4650.9",1,dog,0.794,1156,179,4650.854,,0.000,111,180,296,APPLIED,1453,1240,0.232,APPLIED
+taro_1.jpg,1828,1309,PASS,"dog 0.93, brightness 154, sharpness 109.7",1,dog,0.930,1078,154,109.728,,0.000,57,185,246,APPLIED,1446,1233,0.352,APPLIED
+taro_2.jpg,2048,1536,PASS,"dog 0.94, brightness 162, sharpness 651.5",1,dog,0.939,867,162,651.539,,0.000,78,222,305,APPLIED,1368,1166,0.266,APPLIED
+taro_3.jpg,720,960,PASS,"dog 0.92, brightness 152, sharpness 399.4",1,dog,0.916,751,152,399.417,bench,0.831,10,177,191,APPLIED,1373,1180,0.341,APPLIED

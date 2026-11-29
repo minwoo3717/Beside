@@ -191,7 +191,7 @@
 |---|---|---|---|
 | G-a 당일 절차와 리허설 1회 | Pod 1대를 일찍 켜고, 실패하면 같은 볼륨으로 새 Pod, 대체 녹화 영상 준비(사용자 결정). 당일 절차는 [RUNBOOK '발표 당일 GPU 절차'](RUNBOOK.md) 에 적었다(2026-11-25). 리허설 1회 **[실험 결과]**: 새 Pod 생성 → VM 의 UP 89.6 s, 첫 작업 e2e 22.1 s, 9건 모두 COMPLETED([기록](data/2026-11-25_demo-gpu-rehearsal/README.md)). 실패 때 새 Pod 를 다시 세우는 시간은 재지 않았다 [계획] | 리허설에서 Pod 기동 → healthz UP 시간, 실패 때 새 Pod 를 세우는 시간(FD16a 98 s 와 비교) | 2시간 + 리허설 안. 리허설은 Pod 약 5분, 약 $0.05 [계산] |
 | G-b 시연 Pod 코드 고정 | Runpod Pod 시작 명령(리포 밖, RUNBOOK 'GPU Pod 다시 세우기' 2번)의 `checkout -B main origin/main` 을 태그(예: `demo-1204`)로. 리뷰 브랜치 병합(7c52918 이 리깅 도구 확인을 바꿈)부터 Pod 동작이 바뀌기 때문 | 시작 뒤 `/workspace/beside-logs/autostart-git.log` 의 커밋 | 30분(시작 명령 수정은 사람) |
-| G-c 같은 볼륨 예비 Pod B | **고르지 않음**(2026-11-25 사용자 결정). 참고: `start_pod.sh:49·53` 의 `TS_DIR`·`LOG_DIR` 을 바꿀 수 있게 하고 시연 시간에만 Pod B 를 켜는 안 | — | 0.5일 + $0.59/h × 4 h ≈ $2.4 [계산] |
+| G-c 같은 볼륨 예비 Pod B | **고르지 않음**(2026-11-25 사용자 결정). 참고: `start_pod.sh:63·67`(2026-11-29 기준) 의 `TS_DIR`·`LOG_DIR` 을 바꿀 수 있게 하고 시연 시간에만 Pod B 를 켜는 안 | — | 0.5일 + $0.59/h × 4 h ≈ $2.4 [계산] |
 
 - **DoD**: 리허설에서 Pod 기동부터 짧은 작업 1건 COMPLETED 까지 잰 값, 대체 녹화 영상 1개.
 - **비용**: 위 표. A40 Pod $0.59/h(2026-11-25 `get-gpu-type`). 재고는 EU-SE-1·CA-MTL-1 모두 LOW 라 리허설에서 실제로 Pod 를 켜 본다.

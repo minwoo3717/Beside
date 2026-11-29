@@ -360,6 +360,21 @@ docker compose -f deploy/docker-compose.yml --env-file deploy/.env logs -f --tai
 - `deploy/Caddyfile` 은 파일 하나를 마운트하므로 `git pull` 로 바뀌어도 **caddy 를 재시작해야** 반영된다(`... restart caddy`). `deploy_vm.sh` 는 이것을 알아서 한다: 이번 pull 의 변경이 아니라 실행 중인 컨테이너의 `/etc/caddy/Caddyfile` 과 비교하므로, 앞선 실행이 pull 뒤 빌드에서 실패했거나 VM 에서 손으로 pull 한 경우에도 재시작한다.
 - 오래된 이미지 정리: `docker image prune -f`. 디스크 확인: `docker system df`, `df -h`.
 
+### 배포 동결 — 가드 **[구현됨]**(2026-11-28, `scripts/test_deploy_vm.sh`), 선언 **[계획]**
+
+발표(12/04) 전 동결(2026-12-01) 뒤에 실수로 운영 VM 에 배포하지 않게 막는다.
+
+- 동작: `scripts/deploy_vm.sh` 는 인자를 확인한 바로 뒤, ssh 전에 자기가 있는 체크아웃의 `deploy/FREEZE`(`$(dirname "$0")/../deploy/FREEZE`)를 본다. 파일이 있으면 VM 에 접속하지 않고 종료 코드 3 으로 끝난다. stderr 에는 FREEZE 첫 줄과 긴급 배포 방법이 나온다.
+- 첫 줄 형식: `<태그> <날짜> <이유>`. 예: `demo-1204 2026-12-01 발표 전 동결`. 둘째 줄부터는 자유롭게 쓰고, 출력하지 않는다.
+- 선언: `deploy/FREEZE` 를 main 에 커밋한다. 가드는 **배포하는 개발 PC 의 체크아웃**을 본다. 그래서 그 커밋을 받은 체크아웃에서만 걸리고, 동결 커밋 전에 갈라진 브랜치에서 돌리면 막지 않는다. VM 의 체크아웃은 보지 않는다.
+- 해제: 파일을 지우는 커밋.
+- 동결 당일 순서 [계획]: 병합 → `deploy/FREEZE` 커밋 → 그 커밋에 태그 `demo-1204` → main·태그 push → `scripts/demo_check.sh --freeze-only demo-1204`([RUNBOOK](../docs/ops/RUNBOOK.md) '발표 당일 GPU 절차').
+  - VM 은 다시 배포하지 않는다. `demo_check.sh` 는 VM 이 돌리는 부분(`backend/`, `runpod/`·`gcp/`(Cloud Shell·개발 PC 에서 실행)·`FREEZE`·`*.md` 를 뺀 `deploy/`)만 태그와 비교한다.
+  - FREEZE 는 VM 이 아니라 태그에 있는지 본다.
+- 긴급 배포: `BESIDE_ALLOW_FROZEN=1 scripts/deploy_vm.sh beside-gcp`. 값이 정확히 `1` 일 때만 통과한다(`0`·`yes` 는 막는다). 경고 한 줄을 출력하고 평소대로 배포한다.
+- 가드는 `deploy_vm.sh` 에만 있다. `scripts/failover_vm.sh` 는 가드 대상이 아니다(FREEZE 를 보지 않는다).
+- 시험: CI(backend-ci)가 `scripts/test_deploy_vm.sh` 를 돌린다. 시험은 스크립트 사본과 임시 폴더의 FREEZE 를 쓰므로, 리포에 FREEZE 가 커밋돼도 그대로 돈다.
+
 ### 백업
 
 볼륨 `beside-storage` 에 H2 DB·업로드 사진·결과 GLB·`events.jsonl` 이 모두 있다. H2 파일은 서버가 쓰는 중에 복사하면 깨질 수 있으므로 **backend 를 잠깐 멈추고** 묶는다(멈춘 동안 진행 중 작업은 위와 같이 FAILED).
@@ -393,7 +408,7 @@ VM 에서 k6 부하를 걸 때는 운영 backend 를 내리고 [docker-compose.l
 |---|---|---|---|
 | R1 VM 밖 백업 | DB·사진·GLB 가 VM 디스크에만 있다(FD5 DB 유실, FD6 VM 유실) | prod H2 백업(compose `STORAGE_BACKUP_*`, 기본 매시 5분·48개, 운영 `.env` 5분·288개), [backup/offsite_backup.sh](backup/offsite_backup.sh) + `beside-backup.service`·`.timer`(5분마다, `FORCE_FILES=1`·`DB_STALE_MIN=20`), [backup/block-metadata.sh](backup/block-metadata.sh) + `beside-block-metadata.service`, [gcp/backup_bucket.sh](gcp/backup_bucket.sh) | 파일 [구현됨] · 버킷 `beside-514511-backups`·계정·VM 에 붙이기·VM 설치(차단·타이머) [구현됨: 적용] 2026-11-20 · 매시 H2 백업의 VM 반영(1번) [구현됨: 적용] 2026-11-20 05:33 · 5분 백업(compose·`.env`·타이머·단위 값) [구현됨: 적용] 2026-11-25 17:16~17:21 UTC(배포 창 1, 아래 '5분 백업으로 바꾸기') |
 | R2 스냅샷 일정 | VM·zone 통째 유실(FD6) | [gcp/snapshot_schedule.sh](gcp/snapshot_schedule.sh): 하루 1번 19:00 UTC(04:00 KST), 7일 보관, 서울 | 파일 [구현됨] · 일정 `beside-daily-snapshot` [구현됨: 적용] 2026-11-20 · 일정이 만든 스냅샷 READY 5개(2026-11-20~24 매일 19:14 UTC. 2026-11-25 `gcloud compute snapshots list` 확인) |
-| R3 외부 가동 확인 | backend·Caddy·VM 이 죽어도 알림이 없다(FD1·FD2·FD3·FD6·FD7) | [gcp/uptime_check.sh](gcp/uptime_check.sh): `/api/v1/healthz` 1분 간격, `"status":"ok"`, 2개 지역 이상 2분 실패 → 메일 | 파일 [구현됨] · 적용 [계획] |
+| R3 외부 가동 확인 | backend·Caddy·VM 이 죽어도 알림이 없다(FD1·FD2·FD3·FD6·FD7) | [gcp/uptime_check.sh](gcp/uptime_check.sh): `/api/v1/healthz` 1분 간격, `"status":"ok"`, 2개 지역 이상 2분 실패 → 메일. 채널은 `channel <팀 메일>` → 출력된 이름으로 `create <이름>`(메일 주소는 리포에 적지 않는다) | 파일 [구현됨] · `channel` 은 가짜 gcloud 시험만 [구현됨] 2026-11-28 · 적용(사람) [계획] |
 | R4 VM 감시 | 멈춘 backend 가 다시 시작되지 않는다(FD2), 디스크가 차도 모른다(FD4), VM 밖 백업(R1)이 멈춰도 모른다, DB 파일이 없어 backend 가 시작하지 않는다(FD5, 재시작 반복 알림 🧱 — PR #22), backend·caddy 가 OOM 등으로 한 번 죽고 Docker 가 다시 띄워도 모른다, caddy 가 멈춰도 모른다 | [watchdog/beside-watchdog.sh](watchdog/beside-watchdog.sh) + `.service`·`.timer`(30초마다) | 파일 [구현됨] · 적용 [구현됨: 적용] 2026-11-20 05:34, 🧱 가 든 판으로 15:53 다시 설치 · ♻️·🧠·🚪 와 5분 백업 기준(`BACKUP_STALE_S=1800`) [구현됨: 적용] 배포 창 1(감시 다시 설치) · FD2 재현에서 멈춘 backend 를 112 s 뒤 재시작 **[실험 결과]** · FD5 재현(2026-11-21 5차 부하 시험): 시작 거부, 🧱 44.6 s 뒤 **[실험 결과]** — 훈련 backend 와 따로 띄운 감시 인스턴스로 했고 알림은 VM 안 훈련 수집기로만 갔다 |
 | R5 Caddy 메모리 상한 | A1 에서 한도 없는 Caddy 가 2.2 GiB | `docker-compose.yml` caddy `mem_limit: 2g`, `GOMEMLIMIT: 1638MiB`(위 '메모리') | compose 값 [구현됨] · CI 확인은 PR CI 통과 뒤 · VM 반영 [구현됨: 적용] 2026-11-20 05:33 |
 
@@ -488,7 +503,7 @@ journalctl -u beside-backup --since '15 min ago' --no-pager | grep -E 'db: |file
 
 **5. 스냅샷 일정(R2, gcloud)** — 2026-11-20 적용함 **[구현됨: 적용]**(위 '적용 기록'): `bash deploy/gcp/snapshot_schedule.sh`(다시 실행해도 있는 일정과 이미 붙인 디스크는 그대로 둔다). 다음 19:00 UTC 뒤 `gcloud compute snapshots list --filter="sourceDisk~/disks/beside-vm$"` 로 스냅샷을 확인한다(2026-11-25 확인: 2026-11-20 적용분이 만든 READY 5개, 2026-11-20~24 매일 19:14 UTC). 스냅샷은 전원을 내린 것과 같은 상태라, 복구한 VM 에서 H2 파일이 열리지 않으면 `storage/backup` 의 최신 zip 으로 되돌린다.
 
-**6. 외부 가동 확인(R3, gcloud)**: 콘솔 Monitoring → Alerting → Edit notification channels 에서 메일 채널을 만든 뒤 `gcloud beta monitoring channels list --format='table(name.basename(),type,displayName)'` 로 id 를 보고 `bash deploy/gcp/uptime_check.sh create <id>`. 부하 시험·장애 훈련 동안은 `bash deploy/gcp/uptime_check.sh pause`, 끝나면 `resume`(가동 확인 자체는 계속 돌고 기록된다).
+**6. 외부 가동 확인(R3, gcloud)** [계획, 사람이 실행]: `bash deploy/gcp/uptime_check.sh channel <팀 메일>` 이 메일 알림 채널 `beside-r3` 을 만들고(같은 이름이 있으면 그것을 쓴다) `projects/<p>/notificationChannels/<id>` 를 출력한다. 출력의 메일 주소는 가려진다(`t***@example.com`). 메일 주소는 리포·문서·커밋에 적지 않는다. 이어서 출력된 이름으로 `bash deploy/gcp/uptime_check.sh create <이름>`. `channel` 은 `gcloud beta` 를 쓴다(Cloud Shell 에는 있다). 미리 보려면 `DRY_RUN=1` 을 붙인다. 콘솔(Monitoring → Alerting → Edit notification channels)에서 만든 채널이면 `gcloud beta monitoring channels list --format='table(name.basename(),type,displayName)'` 로 id 를 보고 `create <id>`. 부하 시험·장애 훈련 동안은 `bash deploy/gcp/uptime_check.sh pause`, 끝나면 `resume`(가동 확인 자체는 계속 돌고 기록된다).
 
 **7. VM 감시(R4, VM)** — 2026-11-20 05:34 UTC 적용함, 15:53 UTC 에 🧱 가 든 판으로 다시 설치함 **[구현됨: 적용]**(위 '적용 기록'). 다시 할 일은 VM 을 빈 디스크로 새로 만들 때와 리포의 스크립트가 바뀌었을 때(`install` 줄)뿐이다:
 
