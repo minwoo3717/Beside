@@ -60,7 +60,8 @@
    - **2026-11-28 했다**: [metrics/](2026-11-26_exp-04/metrics/summary.md)(`metrics.csv`·`summary.csv`·`summary.md`).
 4. (11/28) `eval_board.py build` → 평가자 2~3명이 따로 채점한다. 서로 상의하지 않고, `key.csv` 는 채점이 끝날 때까지 닫아 둔다. → `eval_board.py score`.
    - 2026-11-28 보드를 만들었다(48개 = 12장 × 4안, 리포 밖). 사람 채점은 **[계획]**. 같은 날 사용자 요청으로 Claude 가 먼저 블라인드 채점했다(4.3.1, 사람 점수 칸에는 넣지 않는다).
-5. 렌더 캡처: 대표 사진 2장 × 4안을 나란히(`2026-11-26_exp-04/compare-*.png`, 가로 ≤ 1024 px). **[계획]**
+5. 렌더 캡처: 대표 사진 2장 × 4안을 나란히(`2026-11-26_exp-04/compare-*.png`, 가로 ≤ 1024 px).
+   - **2026-11-29 했다**: `generation/tools/render_compare.py --photo madsen_1 --photo taro_2 --view front|side`(Edge 헤드리스, model-viewer 3.5.0, 1024×451). 웹 뷰어 렌더라 앱의 셸 털은 없다.
 
 ### 4.2 미리 정한 주 지표와 판정
 
@@ -142,7 +143,8 @@
 - 사진마다 4개를 나란히 봤다. 같은 predict 인 pad 짝은 모양이 같아 눈으로 짝을 알아볼 수 있었다. pad 짝의 `textureArtifacts` 외 5항목이 모두 같은 점수인 것도 그 때문이다.
 - 렌더는 서 있는 기본 자세다. `bodyProportion` 은 안 사이에서 거의 구별하지 못했다(모든 안 3.25). 그래서 가설 A(늘림이 체형을 바꾼다)를 판정하는 데는 쓸 수 없다.
 
-렌더 비교: `2026-11-26_exp-04/compare-front.png`, `compare-side.png` (baseline | off | keep | remove+pad).
+렌더 비교: [compare-front.png](2026-11-26_exp-04/compare-front.png), [compare-side.png](2026-11-26_exp-04/compare-side.png) (baseline | off | keep | remove+pad, 행 madsen_1·taro_2). 눈으로 본 것(채점 아님): taro_2 는 off 가 입력보다 훨씬 어둡고 keep 은 붉은 기가 돌며, remove·remove+pad 가 입력 색에 가장 가깝다. madsen_1 은 off·keep 의 몸통 뒤쪽이 흰색으로 넓게 번졌다.
+그림의 입력 사진 칸은 원본을 줄여 실은 것이다(사진 파일 자체는 리포에 넣지 않는다): madsen_1 = [Madsen-dog-001](https://commons.wikimedia.org/wiki/File:Madsen-dog-001.jpg), Kent Madsen, CC0 1.0 / taro_2 = [Taro the Shiba Inu at Shorebreaks Patio Pet-a-Potty](https://commons.wikimedia.org/wiki/File:Taro_the_Shiba_Inu_at_Shorebreaks_Patio_Pet-a-Potty.jpg), Taro the Shiba Inu (Flickr), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/), 줄이고 3D 렌더와 나란히 놓음.
 
 GLB_SPEC 검사: 변환기의 상한 검사(삼각형·텍스처·파일 크기)는 `eval_arms.py` 가 부르는 `convert()` 안에서 그대로 돈다. gltf-validator 는 이 세션 범위 밖이다 **[계획]**.
 
