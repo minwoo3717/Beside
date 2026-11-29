@@ -215,6 +215,34 @@
   - 같은 볼륨으로 Pod 하나 더 켜기
   - `.env` 의 `INFERENCE_BASE_URL` 바꾸기
 
+### 기기 측정 세션 — 도구 [구현됨], 기기 세션 [계획]
+
+실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인, 실기기는 아직)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다. 이 절차로 기기 세션을 돈 적은 아직 없다 [계획].
+
+- 개발 PC(Windows)에서 리포 루트를 현재 폴더로 두고 한다. adb 는 `-Adb` → PATH → `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` 순서로 찾는다. 기기가 여러 대면 `-Serial`.
+- 출력은 `scripts/out/device/<시각>/`(gitignore)에 남는다. 새 폴더는 `logcat-start` 가 만들고, 다른 명령은 가장 최근 폴더를 쓴다(`-Session <시각>` 으로 고른다).
+- 폰의 `metrics.csv` 는 지우지 않고 계속 쌓인다. 그래서 세션 시작 때 받은 기준 파일 `metrics.before.csv` 의 jobId 를 요약에서 뺀다(`--exclude`).
+
+1. `.\scripts\device_session.ps1 check`: 기기·앱 설치·폰의 `metrics.csv` 줄 수를 본다. 파일을 만들지 않는다.
+2. `.\scripts\device_session.ps1 logcat-start`: 새 세션 폴더를 만들고, 폰에 `metrics.csv` 가 있으면 `metrics.before.csv`(기준 파일)로 받은 뒤 logcat 저장을 시작한다. 없으면 "기준 파일 없음(첫 세션)" 만 출력하고 계속한다. 같은 `-Session` 으로 다시 돌리면 있던 기준 파일을 덮어쓰지 않는다.
+3. 1회차 전에 다른 PowerShell 창에서 `.\scripts\device_session.ps1 record -Count <n>` 을 먼저 켠다. 한 번에 180 s(screenrecord 상한)이고, 끝나면 세션 폴더로 옮기고 폰에서 지운다.
+4. 앱으로 **새 사진** 을 10번 올린다. 매번 모델을 AR 에 배치하고 30 s 기다린다.
+   - 줄은 첫 AR 배치(`objectSpawned`) 뒤 30 s 동안 FPS 를 잰 다음 써진다(`MetricsRecorder.Complete`). 그 30 s 의 프레임이 `avgFps`·`minFps` 가 되므로 그동안 다른 조작을 하지 않는다. 30 s 전에 앱을 닫으면 줄이 남지 않는다.
+   - 실패한 작업은 줄이 없다(`JobManager.Flow` 가 준비 완료까지 가야 줄을 기다린다).
+   - 이미 줄이 있는 작업은 줄이 더 생기지 않는다(`MetricsRecorder.HasRow`, FPS 도 재지 않는다). 같은 작업을 다시 배치하거나 앱 재시작 뒤 캐시로 다시 열어도 그렇다.
+   - 실패 뒤 "다시 시도"(`POST /retry` 뒤 이어 기다리기, 업로드 실패 뒤 같은 사진 다시 올리기)나 앱 재시작 뒤 이어받기(`ResumeJob`)로 **처음** 끝난 작업은 줄이 생긴다. 그러나 `e2eMs` 가 처음 업로드가 아니라 그 흐름(`Flow`)의 시작부터 잰 값이라 10번에 세지 않는다. 이어받기·`/retry` 흐름의 `uploadMs` 는 같은 앱 실행에서 올린 작업이면 그때 값이고, 앱 재시작 뒤면 0 이다.
+   - 그런 작업이 생기면 jobId 를 적어 두고 새 사진으로 한 번 더 해 10번을 채운다. 요약에서 빼려면 세션 폴더에 헤더와 그 줄만 담은 `metrics.not-counted.csv` 를 만들어 6번 명령에 `--exclude` 를 하나 더 준다(여러 번 줄 수 있다).
+5. `.\scripts\device_session.ps1 logcat-stop`: logcat 을 멈추고 `[BesideMetric]`·`first_ar_display` 줄 수를 보인다. `first_ar_display` 는 첫 배치마다 찍힌다(이미 줄이 있는 작업도 찍힌다).
+6. `.\scripts\device_session.ps1 pull-metrics`: 폰의 `metrics.csv` 를 세션 폴더로 받고 요약 명령을 출력한다. 기준 파일이 있으면 `--exclude` 가 붙고, 없으면 빠진다.
+7. `.\scripts\device_session.ps1 upload-metrics -BaseUrl https://<서버> -User <관리 계정>`: 세션의 `metrics.csv` 를 `POST /api/v1/admin/client-metrics` 로 올린다.
+   - 비밀번호는 `Read-Host` 로만 받는다. 명령 인자·파일·로그에 남지 않는다(curl 에는 표준 입력 설정 `-K -` 로 넘긴다). https 주소만 받는다(localhost·127.0.0.1 은 http 허용).
+   - 폰 파일 전체가 올라간다. 서버는 같은 `(jobId, device, e2eMs)` 줄을 건너뛴다(METRICS §3.1). 응답은 세션 폴더의 `upload-response.json` 이다.
+8. 6번이 출력한 요약 명령을 돌린다:
+   `& "$env:TEMP\beside-venv\Scripts\python.exe" -I scripts/metrics_summary.py <세션>\metrics.csv --exclude <세션>\metrics.before.csv --out <세션>\summary.md`
+   - 표 위의 "제외: 기준 파일 n줄의 jobId m개" 와 device 표의 줄 수가 10 인지 본다.
+   - p95 는 n < 20 이면 "(n 작음)" 이다.
+9. `summary.md` 의 표를 [측정 보고](../report/2026-11-27_measurements.md) 3절에 옮긴다. 조건(기기, 망, 서버, 털 on/off)을 함께 적는다([unity/README.md](../../unity/README.md) '## metrics.csv').
+
 ## 남은 일 [계획]
 - 2026-11-25 확인으로 이 목록에서 뺀 것(끝난 일):
   - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05~07:08 UTC 배포)였고, 지금 VM 은 `a44b3ed`(배포 창 2, 2026-11-26 00:04~00:08 UTC)다. 두 커밋 모두 `application-real.properties:17` 이 `120000` 이다.

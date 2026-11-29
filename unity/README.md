@@ -313,6 +313,7 @@ real 프로파일은 Spring 과 Python 추론 서비스가 **같은 PC(팀원 GP
 - 회수: `adb pull /sdcard/Android/data/<패키지명>/files/metrics/metrics.csv .`
 - 구간별 로그는 Logcat 에서 `BesideMetric` 으로 검색(JSON 한 줄, `stage`: upload / status_wait / download / model_load / ready / first_ar_display).
 - 비교 실험 시 열을 늘리지 말고 조건(Wi-Fi / 터널, 리깅·털 on/off)을 jobId 별로 따로 기록한다.
+- 기기 측정 세션 절차(기준 파일로 이번 세션 줄만 요약): [RUNBOOK](../docs/ops/RUNBOOK.md) '기기 측정 세션'.
 
 ## 직접 할 일
 

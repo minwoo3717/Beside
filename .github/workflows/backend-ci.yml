@@ -49,6 +49,7 @@ jobs:
       - name: load-test tools (traffic model, collector, k6 scripts against stand-ins)
         run: |
           python3 -I -m unittest discover -s scripts/load -p "test_*.py"
+          python3 -I -m unittest discover -s scripts -p "test_metrics_summary.py"
           node --test scripts/load/*.test.mjs
 
       - name: VM operations scripts against stubs (watchdog, offsite backup, metadata block, GCP setup)
