@@ -4,6 +4,7 @@
 
 .DESCRIPTION
   절차는 docs/ops/RUNBOOK.md '기기 측정 세션'. 출력은 scripts/out/device/<세션 시각>/ (gitignore).
+  logcat-start 는 폰의 누적 metrics.csv 를 기준 파일 <세션>\metrics.before.csv 로 받아 두고, 요약은 그 jobId 줄을 뺀다(--exclude).
   새 세션 폴더는 logcat-start 가 만들고, 다른 명령은 가장 최근 세션 폴더를 쓴다(-Session 으로 지정).
 
     check           adb·기기·앱 설치·폰의 metrics.csv 확인(파일을 만들지 않음)
@@ -166,9 +167,9 @@ switch ($Command) {
             Fail "앱($Package)이 설치돼 있지 않다."
         }
         Write-Host "앱: $Package 설치됨"
-        $count = (Invoke-Adb shell "cat $remoteMetrics 2>/dev/null | wc -l" | Out-String).Trim()
-        if ($count -match "^\d+$" -and [int]$count -gt 0) {
-            Write-Host "폰의 metrics.csv: $count 줄(헤더 포함, 이전 세션 줄도 들어 있다)"
+        $lineCount = (Invoke-Adb shell "cat $remoteMetrics 2>/dev/null | wc -l" | Out-String).Trim()
+        if ($lineCount -match "^\d+$" -and [int]$lineCount -gt 0) {
+            Write-Host "폰의 metrics.csv: $lineCount 줄(헤더 포함, 이전 세션 줄도 들어 있다)"
         }
         else {
             Write-Host "폰의 metrics.csv: 아직 없다(배치 뒤 30 s 가 지나야 첫 줄이 써진다)"
@@ -178,6 +179,23 @@ switch ($Command) {
         $dir = Get-SessionDir $true
         $running = Get-LogcatProcess $dir
         if ($running) { Fail "이 세션의 logcat 이 이미 돌고 있다(PID $($running.Id))." }
+        # Base file: the phone's metrics.csv only grows, so the summary drops the jobIds already in it.
+        $before = Join-Path $dir "metrics.before.csv"
+        if (Test-Path $before) {
+            Write-Host "기준 파일이 이미 있다(덮어쓰지 않음): $before"
+        }
+        else {
+            $lineCount = (Invoke-Adb shell "cat $remoteMetrics 2>/dev/null | wc -l" | Out-String).Trim()
+            if ($lineCount -match "^\d+$" -and [int]$lineCount -gt 0) {
+                Invoke-Adb pull $remoteMetrics $before
+                if ($LASTEXITCODE -ne 0) { Fail "기준 metrics.csv 를 받지 못했다: $remoteMetrics" }
+                $baseRows = @(Get-Content $before -Encoding UTF8 | Where-Object { $_.Trim() }).Count - 1
+                Write-Host "기준 파일: $before (데이터 줄 $baseRows, 요약에서 뺀다)"
+            }
+            else {
+                Write-Host "기준 파일 없음(첫 세션)"
+            }
+        }
         $log = Join-Path $dir "logcat.txt"
         $argLine = "logcat -v threadtime -T 1 -s Unity:V AndroidRuntime:E"
         if ($Serial) { $argLine = "-s $Serial $argLine" }
@@ -222,7 +240,12 @@ switch ($Command) {
         }
         $rows = @(Get-Content $local -Encoding UTF8 | Where-Object { $_.Trim() }).Count - 1
         Write-Host "받음: $local (데이터 줄 $rows, 이전 세션 줄 포함)"
-        Write-Host "요약: python -I scripts\metrics_summary.py `"$local`" --out `"$(Join-Path $dir 'summary.md')`""
+        $before = Join-Path $dir "metrics.before.csv"
+        $exclude = ""
+        if (Test-Path $before) { $exclude = " --exclude `"$before`"" }
+        else { Write-Host "기준 파일 없음: 폰의 줄을 모두 요약한다(첫 세션이 아니면 이전 세션 줄이 섞인다)" }
+        Write-Host "요약(리포 루트에서):"
+        Write-Host "  & `"`$env:TEMP\beside-venv\Scripts\python.exe`" -I scripts/metrics_summary.py `"$local`"$exclude --out `"$(Join-Path $dir 'summary.md')`""
     }
 }
 exit 0
