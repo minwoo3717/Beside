@@ -1,6 +1,6 @@
 # tools — 에셋 변환 도구 (3D Generation 트랙)
 
-상태: `convert_asset.py`·`rig_transfer.py` 는 #1(2026-10-14)로 머지됐고 추론 서비스(`inference_service/app.py`)가 작업마다 부른다. 이 폴더의 시험 파일은 3D A/B 평가 도구의 `test_eval3d.py`(아래 'A/B 평가 도구' 절) 하나뿐이고, 두 도구의 시험은 모두 [`inference_service/test_app.py`](../inference_service/test_app.py) 에 있다(numpy·trimesh·pillow 가 없으면 건너뜀). 털 맵(2026-11-21, PR #25): `FurMapsInGlbTest` 가 `convert()` 를 직접 돌려 앱과 같은 방식으로 GLB 안 털 맵을 읽고(`hair.npz` 없음·읽지 못함·해상도 상한 포함), `RigTransferFurMapsTest` 가 `transfer()` 가 털 맵을 옮기고 템플릿 것은 버리는지 본다. 추론 서비스 시험 `RealConversionCancelTest`(2026-11-19)가 합성 출력으로 `convert()` 를 실제로 돌려 쓰기 위치와 `make_dirs=False`(출력 폴더를 만들지 않고, 없으면 `ConversionError`. 추론 서비스가 쓴다. CLI 는 지금처럼 만든다)를 본다. `rig_transfer.py` 의 정점 순서 확인은 `RigTransferVertexOrderTest`(합성 GLB 로 `transfer()`·CLI 종료 코드 2), 리깅 결과의 크기 상한·`base.metrics.json` 다시 쓰기는 `RiggedResultTest`·`OversizeRiggedResultTest`(가짜 `rig_transfer`)가 본다(2026-11-20). 브랜치 `Unity`(2d2e235)에서 옮긴 선택 기능(2026-11-21)은 `PadTextureTest`·`HairMetaTest`(변환기), `ConverterSwitchTest`·`PaddedTextureRigTest`·`RealEmbedHairOffTest`(추론 서비스)가 본다. convertMs·삼각형 수는 [exp-01](../experiments/2026-11-17_exp-01_baseline-runpod.md) 에 있다 [실험 결과]. gltf-validator 결과는 **[계획]** (exp-02).
+상태: `convert_asset.py`·`rig_transfer.py` 는 #1(2026-10-14)로 머지됐고 추론 서비스(`inference_service/app.py`)가 작업마다 부른다. 이 폴더의 시험 파일은 3D A/B 평가 도구의 `test_eval3d.py`(아래 'A/B 평가 도구' 절)와 평가 사진 받기의 `test_fetch_eval_photos.py`(0절 '공개 사진으로 입력 준비'), 나란히 렌더의 `test_render_compare.py`(4절)이고, 두 도구의 시험은 모두 [`inference_service/test_app.py`](../inference_service/test_app.py) 에 있다(numpy·trimesh·pillow 가 없으면 건너뜀). 털 맵(2026-11-21, PR #25): `FurMapsInGlbTest` 가 `convert()` 를 직접 돌려 앱과 같은 방식으로 GLB 안 털 맵을 읽고(`hair.npz` 없음·읽지 못함·해상도 상한 포함), `RigTransferFurMapsTest` 가 `transfer()` 가 털 맵을 옮기고 템플릿 것은 버리는지 본다. 추론 서비스 시험 `RealConversionCancelTest`(2026-11-19)가 합성 출력으로 `convert()` 를 실제로 돌려 쓰기 위치와 `make_dirs=False`(출력 폴더를 만들지 않고, 없으면 `ConversionError`. 추론 서비스가 쓴다. CLI 는 지금처럼 만든다)를 본다. `rig_transfer.py` 의 정점 순서 확인은 `RigTransferVertexOrderTest`(합성 GLB 로 `transfer()`·CLI 종료 코드 2), 리깅 결과의 크기 상한·`base.metrics.json` 다시 쓰기는 `RiggedResultTest`·`OversizeRiggedResultTest`(가짜 `rig_transfer`)가 본다(2026-11-20). 브랜치 `Unity`(2d2e235)에서 옮긴 선택 기능(2026-11-21)은 `PadTextureTest`·`HairMetaTest`(변환기), `ConverterSwitchTest`·`PaddedTextureRigTest`·`RealEmbedHairOffTest`(추론 서비스)가 본다. convertMs·삼각형 수는 [exp-01](../experiments/2026-11-17_exp-01_baseline-runpod.md) 에 있다 [실험 결과]. gltf-validator 결과는 **[계획]** (exp-02).
 
 의존성: [requirements.txt](requirements.txt) (numpy, pillow, trimesh, scipy). 추론 서비스와 같은 env 에 설치한다.
 
@@ -51,7 +51,7 @@ python tools/reorder_rig_template.py --template <리포 밖>/animallift_template
 
 ## 3D A/B 평가 도구 — `eval_arms.py`·`eval_metrics.py`·`eval_board.py` (2026-11-26)
 
-상태: 코드와 시험은 **[구현됨]**(`test_eval3d.py` 24개, torch·GPU 없이 돈다). Pod 실행(11/27)과 사람 채점(11/28)은 **[계획]**. 실험 계획은 [exp-04 기록](../experiments/2026-11-26_exp-04_ab-input-texture.md)이다.
+상태: 코드와 시험은 **[구현됨]**(`test_eval3d.py` 24개, torch·GPU 없이 돈다). ~~Pod 실행(11/27)과 사람 채점(11/28)은 **[계획]**.~~ → 2026-11-28 Pod 실행·자동 지표는 했다 **[실험 결과]**, 사람 채점은 **[계획]**. 실험 계획은 [exp-04 기록](../experiments/2026-11-26_exp-04_ab-input-texture.md)이다.
 
 흐름: PC `preprocessBatch` → Pod `eval_arms.py` → PC `eval_metrics.py` → PC `eval_board.py build` → 평가자 → `eval_board.py score`.
 
@@ -62,6 +62,8 @@ python tools/reorder_rig_template.py --template <리포 밖>/animallift_template
 - 백엔드 폴더 일괄 도구로 세 입력을 만든다: `.\gradlew.bat preprocessBatch --args="--in <사진 폴더> --out <pre 폴더>"`([backend/README.md](../../backend/README.md)). 사진마다 `NN_<이름>/` 에 `model_in_before.png`·`crop_pad.png`·`cutout.png`·`original.jpg` 가 생기고, 맨 위에 `report.csv` 가 생긴다.
 - 지금 코드로 다시 만든다. 2026-11-04 출력(`C:\beside\pre-out`)은 둘째 동물 기준(0.40)을 바꾸기 전이라 판정이 다르다.
 - `<pre 폴더>` 를 Pod 의 `/workspace/eval/pre` 로 올린다(scp 또는 `runpodctl send`).
+
+**공개 사진으로 입력 준비** (도구 [구현됨] 2026-11-28, 실제 내려받기는 사람 [계획]): 팀 사진 대신 공개 사진을 쓰면 매니페스트를 만든다. 열은 `file,dog,url,sourcePage,author,license,sha256` 이고(`role` 등 다른 열은 무시), exp-04 의 것은 [photos.csv](../experiments/2026-11-26_exp-04/photos.csv) 다. 먼저 `python -I generation/tools/fetch_eval_photos.py --manifest <photos.csv> --out <사진 폴더> --check-only` 로 행만 검사한다(요청·파일 쓰기 없음): 파일 이름(경로·`..`·드라이브·장치 이름 금지), 라이선스(CC0-1.0·PD·CC-BY-2.0/3.0/4.0·CC-BY-SA-3.0/4.0), `url`·`sourcePage` 가 http(s) 인지, sha256 형식. 이어서 `--check-only` 를 빼고 받는다. User-Agent 는 `beside-eval-fetch/1.0` 이고, 429 는 Retry-After 만큼 기다려 3번까지 다시 한다. sha256 이 다르거나 JPEG/PNG 가 아니거나 20 MB 를 넘는 사진은 남기지 않는다(종료 1). sha256 칸이 비면 계산한 값을 출력만 하고 매니페스트는 고치지 않는다. 이미 있고 해시가 같으면 건너뛴다. 끝에 `<사진 폴더>/ATTRIBUTION.md`(작가·라이선스·출처)가 생긴다. 사진과 `ATTRIBUTION.md` 는 리포에 넣지 않는다. 그다음 위 `preprocessBatch` 로 세 입력을 만든다.
 
 ### 1. `eval_arms.py` — Pod 에서 생성 (GPU)
 
@@ -121,6 +123,20 @@ python -I generation/tools/eval_board.py score --key <rating 폴더>/_private/ke
 - 점수는 코드마다 평가자 평균을 낸 뒤 안별로 평균한다. 평가자 일치는 평가자 쌍마다 정확히 같은 비율, ±1 안 비율, 이차 가중 kappa 다.
 - 로컬 확인: 실제 변환 GLB 1개를 넣은 보드를 `http.server` 로 열어 사진과 모델이 함께 뜨는 것을 봤다(2026-11-26).
 
+### 4. `render_compare.py` — 나란히 렌더 (PC, Edge 헤드리스)
+
+```powershell
+python -I generation/tools/render_compare.py --eval-dir <out> --photos-dir <pre 폴더> --photo madsen_1 --photo taro_2 `
+  --arms remove,off,keep,remove+pad --view front --out <exp-04 폴더>/compare-front.png
+# 옆모습은 --view side --out <exp-04 폴더>/compare-side.png
+```
+
+- exp-04 4.1 5번 그림(`2026-11-26_exp-04/compare-front.png`·`compare-side.png`, baseline | off | keep | remove+pad)을 손 캡처 없이 만든다. 행 = `--photo` 순서(2장까지), 열 = 입력 사진(`NN_<사진>/original.jpg`, 긴 변 ≤ 512 px, EXIF 없음) + `--arms` 순서의 `<out>/<안>/<사진>/base.glb` 다. 칸 위에 캡션을 쓰고 기준 안은 `remove (기준)` 이다. `front` 는 camera-orbit `0deg 80deg auto`(정면 +Z), `side` 는 `90deg 80deg auto` 이고 돌리지 않는다.
+- 임시 폴더에 `index.html` 과 복사본을 만들어 127.0.0.1 임의 포트로 열고, Edge 헤드리스(기본 `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`, 임시 폴더 안의 새 프로필)로 찍은 뒤 가로 ≤ 1024 px 로 줄인다. 끝나면 임시 폴더를 지운다(`--keep-html` 이면 남기고 경로를 출력).
+- model-viewer 3.5.0 을 jsDelivr 에서 읽는다(인터넷 필요). 웹 뷰어에는 앱의 셸 털이 없다. 모델 형태와 텍스처를 비교하는 그림이다.
+- 모델 칸(캡션 아래)이 거의 흰색(어느 채널이든 240 미만인 픽셀이 0.5 % 미만)이면 `모델이 안 뜬 칸: <안>` 경고와 함께 종료 1 이다(그림은 남긴다). Edge 가 없거나 실패해도 종료 1, 인자 문제(없는 안 폴더·`base.glb`·사진, `--photo` 3개 이상, 모르는 `--view`)는 종료 2 다.
+- 상태: 도구 **[구현됨]**(`test_render_compare.py`, Edge 자리에 가짜 실행기). 2026-11-29 실제 Edge 헤드리스로 exp-04 `compare-front.png`·`compare-side.png` 를 만들었다(모델 8칸 모두 뜸, 한 장 약 5 s).
+
 ### 시험
 
 ```powershell
@@ -128,6 +144,7 @@ python -I -m unittest discover -s generation/tools -p "test_eval3d.py"
 ```
 
 - 24개다. torch·GPU·trimesh 없이 돈다. numpy 가 필요하고, Pillow 가 없으면 이미지를 쓰는 5개를 건너뛴다.
+- `test_fetch_eval_photos.py` 14개는 표준 라이브러리만 쓴다(로컬 http.server, 인터넷 없음). `test_render_compare.py` 16개는 Pillow 를 쓰고 Edge·인터넷 없이 돈다(Edge 자리에 가짜 실행기, 127.0.0.1 서버). 이 폴더 시험은 모두 54개이고, 모두 돌리려면 `-p "test_*.py"` 다(CI 'evaluation tools' 단계).
 
 ## 검증 ([계획])
 

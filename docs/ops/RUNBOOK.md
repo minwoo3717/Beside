@@ -84,7 +84,7 @@
 | 장애 | 지금 | 대응 |
 |---|---|---|
 | 디스코드 웹훅 실패(FD9) | 작업은 안 막힘. 1차: 알림은 5 s 시간 초과로 하나씩 밀렸다(8분에 32건) [실험 결과] | GPU 상태·알림을 작업 결과보다 먼저 보낸다. 실패하면 5 s 에서 두 배씩(최대 5분) 쉬며 다시 해 본다(429 는 Retry-After). 실패한 GPU 알림은 다시 보내고(8번까지), 실패한 작업 결과는 버리고 세어 두었다가 다시 보내지면 📭 한 줄로 알린다. 3건 이상 밀린 작업 결과는 📦 한 메시지로 묶고, 1분 넘게 늦은 메시지에는 그 시각(⏱)을 붙인다 [구현됨: PR #22] [적용] 2026-11-20 15:53. 5차(2026-11-21, 훈련 backend·수집기 `docker pause` 240 s)에서 재현: 재시도 간격 5 → 160 s, 회복 뒤 GPU 메시지가 먼저, 그다음 📭·📦, GPU 메시지 손실 0, 작업 55건 모두 완료 [실험 결과]. `pause` 는 연결을 받아 둔 채 멈춰, 늦게 닿은 요청과 다시 보낸 것이 겹쳤다('적어도 한 번'). 연결 자체가 안 되는 진짜 블랙홀은 [계획]. VM 감시(R4)의 웹훅은 따로다 |
-| backend·VM 이 죽어 알림 자체가 없음 | backend 웹훅은 자기와 함께 멈춘다. backend 가 멈추면 VM 감시(R4)가 재시작하며 🔁 를 보낸다 [적용, 실험 결과 2차]. Docker 가 backend·Caddy 를 다시 띄우면 ♻️·🧠, Caddy 가 멈춰 있으면 🚪 를 R4 가 보낸다 [구현됨: 적용] 배포 창 1. VM 이 죽으면 알림이 없다 | R3 외부 가동 감시(1분, 2개 지역 2분 실패 → 메일) [계획: 사용자가 콘솔에서 알림 채널을 만든 뒤 `deploy/gcp/uptime_check.sh create <channel>`] |
+| backend·VM 이 죽어 알림 자체가 없음 | backend 웹훅은 자기와 함께 멈춘다. backend 가 멈추면 VM 감시(R4)가 재시작하며 🔁 를 보낸다 [적용, 실험 결과 2차]. Docker 가 backend·Caddy 를 다시 띄우면 ♻️·🧠, Caddy 가 멈춰 있으면 🚪 를 R4 가 보낸다 [구현됨: 적용] 배포 창 1. VM 이 죽으면 알림이 없다 | R3 외부 가동 감시(1분, 2개 지역 2분 실패 → 메일) [계획: 사람이 `deploy/gcp/uptime_check.sh channel <팀 메일>`(콘솔 없이 메일 채널) → 출력된 이름으로 `create <이름>`. 메일 주소는 리포에 적지 않는다] |
 
 ## 절차
 
@@ -176,7 +176,7 @@
    - 최근 Pod 들은 Pod 시작 명령이 이 두 일을 자동으로 한다. 이 시작 명령은 Runpod 의 Pod 설정에만 있고 리포에는 기록이 없다. 2026-11-25 확인(Runpod `list-pods`): `beside-gpu7`(`3sqqt04ftkf5gi`)·`beside-gpu5`(`03rnszh20mywif`)·`beside-gpu2`(`yq8zyoibhf15l5`)의 시작 명령이 `timeout 90 git … fetch` + `checkout -q -B main origin/main`(결과는 `/workspace/beside-logs/autostart-git.log`)을 하고 `nohup bash /workspace/beside-bootstrap.sh … &` 를 띄운다. fetch 가 실패하면 checkout 은 건너뛰고 볼륨에 있던 커밋으로 띄운다. 나머지 5대(`beside-gpu-qc` 등)는 시작 명령이 없어 이 단계를 손으로 한다. 그래서 위 세 Pod 는 start 하는 순간의 `origin/main` 으로 뜬다. 커밋을 고정하려면(아래 ②) Runpod 에서 시작 명령을 바꾸거나, 자동으로 뜬 서비스를 내린 뒤 다시 띄운다.
    - 털 맵 주의(PR #25, main 병합 2026-11-21): 이 단계로 main 을 받으면 변환기가 `base.glb` 안에 털 맵을 넣고, 이미 깔린 앱도 새 작업마다 셸 20겹 털을 GLB 의 `furLength` 로 그린다(리포의 AnimalLift 출력 1건을 로컬 변환한 값 약 0.070 — 지금까지 기기에서 쓴 `Dog_Fur_Mat` 는 0.025). 기기 확인([GLB_SPEC §4.1](../asset/GLB_SPEC.md) '알려진 점') 전에 피하는 방법은 둘이다. ① 추론 서비스의 털 맵 끄기 `BESIDE_EMBED_HAIR=0` **[구현됨]**(브랜치 Unity 포트, 2026-11-21 — PR #29 로 2026-11-22 main 에 들어갔다, `app.py:82`): 시작 명령 앞에 붙인다, `BESIDE_EMBED_HAIR=0 nohup bash /workspace/beside-bootstrap.sh > /workspace/beside-logs/start.log 2>&1 &`. 시작 스크립트는 볼륨에만 있고 리포에 없지만, 같은 식으로 앞에 붙인 `BESIDE_REQUEST_TIMING=1` 은 서비스의 `/proc/<pid>/environ` 까지 갔다([4차 부하 시험](../perf/load/2026-11-20_vm-4th.md) '추론 서비스 설정'). 서비스는 이 값을 시작할 때 한 번 읽는다. 이 스위치로 Pod 를 켠 적은 아직 없다 [계획] — 켜면 새 작업 폴더에 `hair_maps.json` 사본이 생기지 않는지(꺼지면 털 맵도 사본도 쓰지 않는다) 본다. ② `origin/main` 대신 병합 전 main 커밋에 고정한다: `git -C /workspace/Beside fetch -q origin && git -C /workspace/Beside checkout -q -B main 24bce92`(2026-11-21 기준 병합 전 main, 털 맵도 스위치도 없다). Pod 를 켤 때마다 이 단계에서 다시 고른다. 기기 확인이 끝나면 위 원래 명령으로 돌아간다.
 3. 볼륨의 Tailscale 상태로 같은 `100.83.86.62` 에 붙는다. VM `.env` 는 바꾸지 않는다. 같은 볼륨의 Pod 를 둘 켜지 않는다.
-   - 이유: Runpod 은 같은 데이터센터의 여러 Pod 가 한 네트워크 볼륨을 함께 붙이는 것을 허용한다. 다만 둘 이상이 동시에 쓰면 데이터가 깨질 수 있다(2026-11-25 Runpod `lookup-concept network-volume` 확인, 출처 docs.runpod.io/storage/network-volumes). 그래서 "둘 켜지 않는다" 는 Runpod 의 제한이 아니라 우리 규칙이다. 실제로 막는 것은 `deploy/runpod/start_pod.sh:49` `TS_DIR="$WS/tailscale"` 와 `:53` `LOG_DIR="$WS/beside-logs"` 가 고정값이라는 점이다. 두 Pod 가 같은 Tailscale 상태(노드 키)를 써 tailnet 에서 서로 밀어내고, 같은 로그 파일에 쓴다. `:146-153` 은 마지막 Pod id 가 다르면 경고만 하고 막지는 않는다.
+   - 이유: Runpod 은 같은 데이터센터의 여러 Pod 가 한 네트워크 볼륨을 함께 붙이는 것을 허용한다. 다만 둘 이상이 동시에 쓰면 데이터가 깨질 수 있다(2026-11-25 Runpod `lookup-concept network-volume` 확인, 출처 docs.runpod.io/storage/network-volumes). 그래서 "둘 켜지 않는다" 는 Runpod 의 제한이 아니라 우리 규칙이다. 실제로 막는 것은 `deploy/runpod/start_pod.sh:63` `TS_DIR="$WS/tailscale"` 와 `:67` `LOG_DIR="$WS/beside-logs"` 가 고정값이라는 점이다(줄 번호 2026-11-29 기준). 두 Pod 가 같은 Tailscale 상태(노드 키)를 써 tailnet 에서 서로 밀어내고, 같은 로그 파일에 쓴다. `:195-202` 는 마지막 Pod id 가 다르면 경고만 하고 막지는 않는다.
 4. 1차 훈련 때는 정지 직후 보낸 작업이 최대 600 s 동안 슬롯을 잡았다(FD16b). 이제는 내려받기가 60 s 동안 멈추면 끊기고, 새 서비스의 `instanceId` 를 본 뒤에는 그 전 요청을 바로 포기한다(backend [적용] 2026-11-20 15:53, PR #22). 2단계로 main 을 받아 켠 서비스는 `instanceId` 를 낸다. 5차(2026-11-21, 훈련 backend)에서는 같은 Pod 를 다시 켜자 약 50 s 만에 새 `instanceId` 가 보여 끊긴 요청이 52 s 에 끝났다 [실험 결과]. 옛 서비스(`instanceId` 없음)면 60 s 제한만 동작하고 POST 중이던 요청은 `inference.timeout-ms`(120 s, 2026-11-21 #7 — 운영 VM 은 2026-11-21 `fe10683` 배포부터 120 s, 2026-11-25 확인)까지 기다리므로, 급할 때 backend 를 재시작해 대기열을 넘긴다. 이때 PENDING 은 `INTERNAL_ERROR` 가 되므로 앱에서 다시 시도해야 한다.
 
 ### 발표 당일 GPU 절차 (2026-11-25 정함, 리허설 1회)
@@ -187,6 +187,9 @@
    - 그날 main 에 태그 `demo-1204` 를 단다. 태그는 사용자가 정한다.
    - 시연 주간에 만드는 Pod 의 시작 명령은 `checkout -q -B main origin/main` 대신 `checkout -q -B main demo-1204` 를 쓴다. 나머지는 위 2번의 자동 시작 명령과 같다.
    - 위 2번의 세 Pod 처럼 `origin/main` 을 받는 시작 명령으로 켜면, 동결 뒤 병합된 코드가 시연 Pod 에 들어간다.
+   - 태그와 `deploy/FREEZE`([deploy/README.md](../../deploy/README.md) '배포 동결')를 올린 뒤, 개발 PC 에서 `BESIDE_VM=beside-gcp scripts/demo_check.sh --freeze-only demo-1204` 를 돌린다. 태그(로컬과 origin)·wave3 포함·VM 커밋·태그의 FREEZE 를 한 줄씩 본다.
+   - VM 커밋은 VM 이 돌리는 부분만 태그와 비교한다(`backend/`, `runpod/`·`gcp/`(Cloud Shell·개발 PC 에서 실행)·`FREEZE`·`*.md` 를 뺀 `deploy/`). 그래서 동결 커밋을 VM 에 다시 배포하지 않아도 된다. `generation/`·`deploy/runpod/` 는 Pod 의 `codeCommit` 으로 본다.
+   - Pod 가 아직 없으면 Pod 단계는 WARN 이다. 스크립트와 가짜 시험(`scripts/test_demo_check.sh`)은 [구현됨], 실제 실행은 [계획].
 2. **T-2h: 새 Pod 를 만든다**
    - 멈춘 Pod 의 start 는 같은 호스트 GPU 를 못 받는 일이 잦았다(위 1번, 2~4차). 그래서 처음부터 새 Pod 로 만든다.
    - 설정은 A40 SECURE, EU-SE-1, 볼륨 `z4kgw4v5zi` → `/workspace` 다.
@@ -200,6 +203,7 @@
    - VM backend 로그에 `inference service LOADING -> UP` 이 찍히는지 본다.
    - VM 에서 `curl -s 100.83.86.62:8002/healthz` 로 `instanceId`·`modelLoaded:true` 를 본다.
    - 앱이나 `scripts/e2e_mock.sh https://beside-team.duckdns.org <사진>` 으로 1건을 끝까지 돌린다.
+   - 위 healthz·1건과 커밋 확인을 한 번에 하려면 `BESIDE_VM=beside-gcp scripts/demo_check.sh demo-1204 <사진>` 을 돌린다. Pod `/healthz` 의 `codeCommit` 이 태그 커밋과 같은지(fetch 가 실패해 옛 커밋으로 뜨지 않았는지)도 본다. 한 줄씩 PASS/WARN/FAIL/SKIP 로 나오고 근거에 `e2eMs` 가 있다. FAIL 이 있으면 종료 코드 1 이다. 결과는 `scripts/out/demo-check-<UTC>.txt` 에 남는다. 스크립트와 가짜 시험은 [구현됨], 실제 실행은 [계획].
    - 리허설의 첫 작업은 e2e 22.1 s 였다(모델을 올린 뒤 첫 추론이라 느림). 그다음 작업들의 `processingMs` 는 8.6~11.9 s 였다 [실험 결과].
 4. **실패하면**
    - 재고 오류("not enough free GPUs" 등)면 같은 설정으로 다시 만든다. 다른 데이터센터는 볼륨이 묶여 있어 바로 쓸 수 없다.
@@ -211,6 +215,34 @@
   - 같은 볼륨으로 Pod 하나 더 켜기
   - `.env` 의 `INFERENCE_BASE_URL` 바꾸기
 
+### 기기 측정 세션 — 도구 [구현됨], 기기 세션 [계획]
+
+실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인, 실기기는 아직)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다. 이 절차로 기기 세션을 돈 적은 아직 없다 [계획].
+
+- 개발 PC(Windows)에서 리포 루트를 현재 폴더로 두고 한다. adb 는 `-Adb` → PATH → `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` 순서로 찾는다. 기기가 여러 대면 `-Serial`.
+- 출력은 `scripts/out/device/<시각>/`(gitignore)에 남는다. 새 폴더는 `logcat-start` 가 만들고, 다른 명령은 가장 최근 폴더를 쓴다(`-Session <시각>` 으로 고른다).
+- 폰의 `metrics.csv` 는 지우지 않고 계속 쌓인다. 그래서 세션 시작 때 받은 기준 파일 `metrics.before.csv` 의 jobId 를 요약에서 뺀다(`--exclude`).
+
+1. `.\scripts\device_session.ps1 check`: 기기·앱 설치·폰의 `metrics.csv` 줄 수를 본다. 파일을 만들지 않는다.
+2. `.\scripts\device_session.ps1 logcat-start`: 새 세션 폴더를 만들고, 폰에 `metrics.csv` 가 있으면 `metrics.before.csv`(기준 파일)로 받은 뒤 logcat 저장을 시작한다. 없으면 "기준 파일 없음(첫 세션)" 만 출력하고 계속한다. 같은 `-Session` 으로 다시 돌리면 있던 기준 파일을 덮어쓰지 않는다.
+3. 1회차 전에 다른 PowerShell 창에서 `.\scripts\device_session.ps1 record -Count <n>` 을 먼저 켠다. 한 번에 180 s(screenrecord 상한)이고, 끝나면 세션 폴더로 옮기고 폰에서 지운다.
+4. 앱으로 **새 사진** 을 10번 올린다. 매번 모델을 AR 에 배치하고 30 s 기다린다.
+   - 줄은 첫 AR 배치(`objectSpawned`) 뒤 30 s 동안 FPS 를 잰 다음 써진다(`MetricsRecorder.Complete`). 그 30 s 의 프레임이 `avgFps`·`minFps` 가 되므로 그동안 다른 조작을 하지 않는다. 30 s 전에 앱을 닫으면 줄이 남지 않는다.
+   - 실패한 작업은 줄이 없다(`JobManager.Flow` 가 준비 완료까지 가야 줄을 기다린다).
+   - 이미 줄이 있는 작업은 줄이 더 생기지 않는다(`MetricsRecorder.HasRow`, FPS 도 재지 않는다). 같은 작업을 다시 배치하거나 앱 재시작 뒤 캐시로 다시 열어도 그렇다.
+   - 실패 뒤 "다시 시도"(`POST /retry` 뒤 이어 기다리기, 업로드 실패 뒤 같은 사진 다시 올리기)나 앱 재시작 뒤 이어받기(`ResumeJob`)로 **처음** 끝난 작업은 줄이 생긴다. 그러나 `e2eMs` 가 처음 업로드가 아니라 그 흐름(`Flow`)의 시작부터 잰 값이라 10번에 세지 않는다. 이어받기·`/retry` 흐름의 `uploadMs` 는 같은 앱 실행에서 올린 작업이면 그때 값이고, 앱 재시작 뒤면 0 이다.
+   - 그런 작업이 생기면 jobId 를 적어 두고 새 사진으로 한 번 더 해 10번을 채운다. 요약에서 빼려면 세션 폴더에 헤더와 그 줄만 담은 `metrics.not-counted.csv` 를 만들어 6번 명령에 `--exclude` 를 하나 더 준다(여러 번 줄 수 있다).
+5. `.\scripts\device_session.ps1 logcat-stop`: logcat 을 멈추고 `[BesideMetric]`·`first_ar_display` 줄 수를 보인다. `first_ar_display` 는 첫 배치마다 찍힌다(이미 줄이 있는 작업도 찍힌다).
+6. `.\scripts\device_session.ps1 pull-metrics`: 폰의 `metrics.csv` 를 세션 폴더로 받고 요약 명령을 출력한다. 기준 파일이 있으면 `--exclude` 가 붙고, 없으면 빠진다.
+7. `.\scripts\device_session.ps1 upload-metrics -BaseUrl https://<서버> -User <관리 계정>`: 세션의 `metrics.csv` 를 `POST /api/v1/admin/client-metrics` 로 올린다.
+   - 비밀번호는 `Read-Host` 로만 받는다. 명령 인자·파일·로그에 남지 않는다(curl 에는 표준 입력 설정 `-K -` 로 넘긴다). https 주소만 받는다(localhost·127.0.0.1 은 http 허용).
+   - 폰 파일 전체가 올라간다. 서버는 같은 `(jobId, device, e2eMs)` 줄을 건너뛴다(METRICS §3.1). 응답은 세션 폴더의 `upload-response.json` 이다.
+8. 6번이 출력한 요약 명령을 돌린다:
+   `& "$env:TEMP\beside-venv\Scripts\python.exe" -I scripts/metrics_summary.py <세션>\metrics.csv --exclude <세션>\metrics.before.csv --out <세션>\summary.md`
+   - 표 위의 "제외: 기준 파일 n줄의 jobId m개" 와 device 표의 줄 수가 10 인지 본다.
+   - p95 는 n < 20 이면 "(n 작음)" 이다.
+9. `summary.md` 의 표를 [측정 보고](../report/2026-11-27_measurements.md) 3절에 옮긴다. 조건(기기, 망, 서버, 털 on/off)을 함께 적는다([unity/README.md](../../unity/README.md) '## metrics.csv').
+
 ## 남은 일 [계획]
 - 2026-11-25 확인으로 이 목록에서 뺀 것(끝난 일):
   - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05~07:08 UTC 배포)였고, 지금 VM 은 `a44b3ed`(배포 창 2, 2026-11-26 00:04~00:08 UTC)다. 두 커밋 모두 `application-real.properties:17` 이 `120000` 이다.
@@ -220,5 +252,5 @@
 - FD9 의 `docker pause` 에서 본 중복('적어도 한 번')을 받아들일지 정한다.
 - 5차 때 볼륨에 남은 작업 폴더(`207d1dce`)를 정리한다([5차](../perf/load/2026-11-21_vm-5th.md) 11절 4번).
 - FD4 는 계약에 있는 `INTERNAL_ERROR` 를 쓴다(뜻이 "서버 오류"라 맞고, 앱 문구도 "서버에 문제가 생겼어요"). 디스크 부족 전용 코드는 만들지 않았다. 필요하면 계약 회의 안건으로 낸다.
-- R3: 알림 채널을 만든 뒤 가동 확인과 알림 정책을 켠다. 부하 시험 때는 `uptime_check.sh pause`.
+- R3: `uptime_check.sh channel <팀 메일>`(메일 채널, 스크립트 [구현됨] 2026-11-28 — 가짜 gcloud 시험만) → 출력된 이름으로 `create <이름>` 을 돌려 가동 확인과 알림 정책을 켠다(사람). 메일 주소는 리포에 적지 않는다. 부하 시험 때는 `uptime_check.sh pause`.
 - 실제 모델이 멈춘 경우의 🐢 와 R4 의 디스크·백업 알림을 재현한다. FD2·FD13·FD17·FD18·R7 은 2026-11-20 2차 확인에서 다시 재현했다([결과](2026-11-20_failure-drills.md) '2차 확인').

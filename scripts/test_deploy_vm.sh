@@ -3,7 +3,8 @@
 # as the remote. Checks that caddy is restarted whenever the running container reads another Caddyfile than the
 # checkout, also when this run's pull changed nothing (an earlier run pulled the change and failed at the build), and
 # that the preprocessing models are fetched into the folder compose mounts unless deploy/.env turns preprocessing off,
-# and that deploy/.env values are read the way compose reads them (' #' comment, quotes) for the models and the domain.
+# and that deploy/.env values are read the way compose reads them (' #' comment, quotes) for the models and the domain,
+# and that a deploy/FREEZE next to the script stops the deploy before ssh unless BESIDE_ALLOW_FROZEN=1.
 #   bash scripts/test_deploy_vm.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -11,9 +12,14 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 mkdir -p "$WORK/bin" "$WORK/state"
+# deploy_vm.sh looks for deploy/FREEZE next to itself: the tests run a copy, so a FREEZE committed in this repo (the
+# demo freeze) changes nothing here, and the freeze cases at the end create theirs in this temp folder only.
+mkdir -p "$WORK/tool/scripts" "$WORK/tool/deploy"
+cp "$HERE/deploy_vm.sh" "$WORK/tool/scripts/deploy_vm.sh"
 cat > "$WORK/bin/ssh" <<'FAKE'
 #!/usr/bin/env bash
 # fake ssh <target> "bash -s -- <repo>": run the remote script here, in the fake VM checkout
+echo "$1" >> "$FAKE_STATE/ssh"
 shift
 eval "$@"
 FAKE
@@ -35,6 +41,7 @@ echo '{"status":"UP"}'
 FAKE
 chmod +x "$WORK/bin/"*
 export PATH="$WORK/bin:$PATH" FAKE_STATE="$WORK/state"
+unset BESIDE_ALLOW_FROZEN
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.autocrlf GIT_CONFIG_VALUE_0=false  # the fake repos: no CRLF warnings
 
 # the remote (GitHub) and the VM checkout
@@ -50,9 +57,9 @@ git clone -q -b main "$WORK/origin.git" "$WORK/vm" 2>/dev/null
 cp "$WORK/vm/deploy/.env.example" "$WORK/vm/deploy/.env"
 cp "$WORK/vm/deploy/Caddyfile" "$WORK/state/live-Caddyfile"   # caddy started on v1
 
-deploy() { bash "$HERE/deploy_vm.sh" user@vm "$WORK/vm" > "$WORK/state/out.txt" 2>&1; }
+deploy() { bash "$WORK/tool/scripts/deploy_vm.sh" user@vm "$WORK/vm" > "$WORK/state/out.txt" 2>&1; }
 restarts() { [[ -f "$WORK/state/restarts" ]] && wc -l < "$WORK/state/restarts" | tr -d ' ' || echo 0; }
-fail() { echo "FAIL: $*"; cat "$WORK/state/out.txt"; exit 1; }
+fail() { echo "FAIL: $*"; cat "$WORK/state/out.txt"; [[ -f "$WORK/state/err.txt" ]] && cat "$WORK/state/err.txt"; exit 1; }
 
 deploy || fail "deploy without changes"
 [[ "$(restarts)" == 0 ]] || fail "caddy restarted although its Caddyfile is current"
@@ -93,4 +100,26 @@ printf 'PREPROCESS_CHECK_ENABLED=false\nPREPROCESS_CUTOUT_ENABLED=false\n' >> "$
 rm "$WORK/state/fetched"
 deploy || fail "deploy with preprocessing off"
 [[ ! -f "$WORK/state/fetched" ]] || fail "models fetched although preprocessing is off"
-echo "deploy_vm.sh: caddy restart and model checks ok"
+
+# deploy freeze (deploy/README.md '배포 동결'): a deploy/FREEZE next to the script stops it before ssh with exit 3, its
+# first line and the way out on stderr. BESIDE_ALLOW_FROZEN=1, and no other value, deploys anyway with one warning line.
+printf 'demo-1204 2026-12-01 발표 전 동결\r\nsecond line: details\r\n' > "$WORK/tool/deploy/FREEZE"   # committed from Windows: CRLF
+frozen() { env "$@" bash "$WORK/tool/scripts/deploy_vm.sh" user@vm "$WORK/vm" > "$WORK/state/out.txt" 2> "$WORK/state/err.txt"; }
+for allow in "" BESIDE_ALLOW_FROZEN=0 BESIDE_ALLOW_FROZEN=yes; do
+  rm -f "$WORK/state/ssh"
+  rc=0
+  frozen $allow || rc=$?
+  [[ "$rc" == 3 ]] || fail "frozen deploy (${allow:-no override}) ended with exit $rc, not 3"
+  [[ ! -e "$WORK/state/ssh" ]] || fail "frozen deploy (${allow:-no override}) called ssh"
+  grep -qF 'demo-1204 2026-12-01 발표 전 동결' "$WORK/state/err.txt" || fail "the first line of FREEZE is not on stderr"
+  grep -qF '긴급 배포는 BESIDE_ALLOW_FROZEN=1' "$WORK/state/err.txt" || fail "no hint at BESIDE_ALLOW_FROZEN=1"
+  ! grep -qF 'second line' "$WORK/state/err.txt" || fail "more than the first line of FREEZE on stderr"
+  ! grep -q $'\r' "$WORK/state/err.txt" || fail "carriage return of FREEZE on stderr"
+done
+rm -f "$WORK/state/ssh"
+frozen BESIDE_ALLOW_FROZEN=1 || fail "BESIDE_ALLOW_FROZEN=1 did not deploy"
+[[ "$(wc -l < "$WORK/state/ssh")" -eq 1 ]] || fail "BESIDE_ALLOW_FROZEN=1 did not ssh once"
+grep -qF '[4/4]' "$WORK/state/out.txt" || fail "BESIDE_ALLOW_FROZEN=1 did not reach the healthz step"
+[[ "$(grep -c 'BESIDE_ALLOW_FROZEN=1' "$WORK/state/err.txt")" == 1 ]] || fail "not one warning line with BESIDE_ALLOW_FROZEN=1"
+grep -F 'BESIDE_ALLOW_FROZEN=1' "$WORK/state/err.txt" | grep -qF 'demo-1204' || fail "the warning does not name the freeze"
+echo "deploy_vm.sh: caddy restart, model and freeze checks ok"

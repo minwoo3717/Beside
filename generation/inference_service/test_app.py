@@ -9,6 +9,7 @@ import logging
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -496,6 +497,103 @@ class HealthzTokenTest(unittest.TestCase):
                 mock.patch.object(service.hmac, "compare_digest", wraps=service.hmac.compare_digest) as compare:
             self.healthz("secrex")
         compare.assert_called_once_with(b"secrex", b"secret")
+
+
+@unittest.skipIf(TestClient is None, "fastapi/httpx not installed")
+class HealthzCodeCommitTest(unittest.TestCase):
+    """codeCommit (2026-11-28): the git commit this process started from. The demo Pod's start command fetches, then
+    checks out the frozen tag; when the fetch fails it starts from the volume's older commit without a word (RUNBOOK
+    'GPU Pod 다시 세우기'). /healthz names that commit so the VM can check it. BESIDE_CODE_COMMIT (7-40 hex) wins,
+    else git rev-parse HEAD in the folder of app.py (2 s timeout), looked up once at startup; any failure gives null."""
+
+    SHA = "0123456789abcdef0123456789abcdef01234567"
+
+    def setUp(self):
+        patches = [mock.patch.dict(os.environ), mock.patch.object(service, "CODE_COMMIT", None),
+                   mock.patch.object(service, "ANIMALLIFT_DIR", None)]   # startup below loads no model
+        for patcher in patches:
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        for name in ("BESIDE_CODE_COMMIT", "BESIDE_WORK_SWEEP_MINUTES"):
+            os.environ.pop(name, None)
+
+    @staticmethod
+    def git(stdout="", returncode=0, raises=None):
+        """subprocess.run as git rev-parse HEAD would answer: stdout and exit code, or an exception."""
+        def run(args, **kwargs):
+            if raises is not None:
+                raise raises
+            return subprocess.CompletedProcess(args, returncode, stdout=stdout, stderr="")
+        return mock.patch("subprocess.run", side_effect=run)
+
+    def started_healthz(self, times=1):
+        """/healthz answers of a service whose startup ran (the with block runs it, as uvicorn does)."""
+        with TestClient(service.app) as client:
+            answers = [client.get("/healthz") for _ in range(times)]
+        for answer in answers:
+            self.assertEqual((answer.status_code, answer.json()["status"]), (200, "ok"))
+        return [answer.json()["codeCommit"] for answer in answers]
+
+    def test_a_hex_variable_is_answered_in_lowercase_without_asking_git(self):
+        for given, expected in (("ABCDEF1", "abcdef1"), (self.SHA.upper(), self.SHA), (" 89abcde\n", "89abcde")):
+            os.environ["BESIDE_CODE_COMMIT"] = given
+            with self.git(stdout="f" * 40 + "\n") as run:
+                self.assertEqual(service._code_commit(), expected, given)
+            run.assert_not_called()
+
+    def test_a_variable_that_is_not_7_to_40_hex_is_ignored_for_git(self):
+        for given in ("not-a-sha", "abc12", "g" * 7, "a" * 41, "abcdef1 abcdef1", ""):
+            os.environ["BESIDE_CODE_COMMIT"] = given
+            with self.git(stdout=self.SHA + "\n") as run:
+                self.assertEqual(service._code_commit(), self.SHA, given)
+            run.assert_called_once()
+
+    def test_without_the_variable_git_rev_parse_head_runs_in_the_folder_of_app_py(self):
+        with self.git(stdout=self.SHA + "\n") as run:
+            self.assertEqual(service._code_commit(), self.SHA)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], ["git", "rev-parse", "HEAD"])
+        self.assertEqual(Path(kwargs["cwd"]).resolve(), HERE)
+        self.assertEqual(kwargs["timeout"], 2)
+
+    @unittest.skipUnless(shutil.which("git"), "git not installed")
+    def test_the_real_git_gives_the_head_of_this_checkout(self):
+        head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(HERE), capture_output=True, text=True, timeout=30)
+        if head.returncode != 0:
+            self.skipTest("not a git checkout")
+        self.assertEqual(service._code_commit(), head.stdout.strip())
+
+    def test_no_git_no_checkout_or_a_timeout_gives_null_and_the_service_answers(self):
+        failures = {
+            "git not installed": dict(raises=FileNotFoundError(errno.ENOENT, "No such file or directory", "git")),
+            "not a checkout": dict(returncode=128),
+            "timeout": dict(raises=subprocess.TimeoutExpired(["git", "rev-parse", "HEAD"], 2)),
+            "not a commit id": dict(stdout="HEAD\n"),
+        }
+        for name, answer in failures.items():
+            with self.git(**answer):
+                self.assertEqual(self.started_healthz(), [None], name)
+
+    def test_the_commit_is_looked_up_once_at_startup(self):
+        with self.git(stdout=self.SHA + "\n") as run:
+            self.assertEqual(self.started_healthz(times=3), [self.SHA] * 3)
+        self.assertEqual(run.call_count, 1)
+
+    def test_one_log_line_names_the_commit_and_its_source_without_a_path(self):
+        os.environ["BESIDE_CODE_COMMIT"] = "ABCDEF1"
+        with self.assertLogs(service.log, "INFO") as known:
+            service._code_commit()
+        os.environ["BESIDE_CODE_COMMIT"] = "not-a-sha"
+        with self.git(returncode=128), self.assertLogs(service.log, "INFO") as unknown:
+            service._code_commit()
+        self.assertEqual(len(known.output), 1)
+        self.assertIn("code commit abcdef1 (BESIDE_CODE_COMMIT)", known.output[0])
+        self.assertEqual(len(unknown.output), 1)
+        self.assertTrue(unknown.output[0].startswith("WARNING:"), unknown.output[0])
+        self.assertIn("code commit unknown (git rev-parse HEAD: exit 128", unknown.output[0])
+        for line in known.output + unknown.output:
+            self.assertNotIn(str(HERE), line)
+            self.assertNotIn("not-a-sha", line)   # an ignored value is not echoed
 
 
 @unittest.skipIf(TestClient is None, "fastapi/httpx not installed")

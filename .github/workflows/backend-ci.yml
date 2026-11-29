@@ -49,10 +49,13 @@ jobs:
       - name: load-test tools (traffic model, collector, k6 scripts against stand-ins)
         run: |
           python3 -I -m unittest discover -s scripts/load -p "test_*.py"
+          python3 -I -m unittest discover -s scripts -p "test_metrics_summary.py"
           node --test scripts/load/*.test.mjs
 
       - name: VM operations scripts against stubs (watchdog, offsite backup, metadata block, GCP setup)
         run: |
+          bash scripts/test_deploy_vm.sh
+          bash scripts/test_demo_check.sh
           bash scripts/test_watchdog.sh
           bash scripts/test_offsite_backup.sh
           bash scripts/test_block_metadata.sh
@@ -95,6 +98,11 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -q fastapi httpx python-multipart
           python -I -m unittest discover -s generation/inference_service -p test_app.py
+
+      - name: evaluation tools (generation/tools, numpy·Pillow, no network)
+        run: |
+          python -m pip install --disable-pip-version-check -q numpy pillow
+          python -I -m unittest discover -s generation/tools -p "test_*.py"
 
   docker:
     name: docker build + compose/Caddy config

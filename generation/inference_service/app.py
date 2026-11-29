@@ -37,7 +37,9 @@ Two transfer modes (README '전송 모드', docs/CONTRACT.md 6.1):
   GET /healthz also answers tokenOk (only when X-Inference-Token is sent: would /infer take it) and busyForMs (age
          of the oldest predict / simulated generation still running, 0 when idle) for Spring's monitor alerts, and
          loadError (why the model failed to load, one short line without paths; null while loading or loaded),
-         and instanceId (random per process start: a new value means this service restarted, failure drill FD16b).
+         and instanceId (random per process start: a new value means this service restarted, failure drill FD16b),
+         and codeCommit (2026-11-28: the git commit this process started from, BESIDE_CODE_COMMIT or git rev-parse
+         HEAD at startup, null when unknown; the demo Pod silently starts an older commit when its fetch fails).
   DELETE /artifacts/{jobId} also cancels a run of that job still on this machine (Spring gave up on it): the run
          stops at its next step and removes whatever it wrote after the DELETE (README 'DELETE /artifacts/{jobId}').
   BESIDE_WORK_SWEEP_MINUTES=<N> (default unset = off): at startup and every min(N, 10) minutes, remove
@@ -68,6 +70,7 @@ import pathlib
 import random
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -136,6 +139,11 @@ MODEL_LOCK = threading.Lock()  # one GPU job at a time (Spring also limits to in
 # /healthz instanceId: new at every process start. Spring gives up on a request still in flight to an earlier
 # instance (a stopped and restarted Pod never answers it, failure drill FD16b) instead of waiting out its timeout.
 INSTANCE_ID = uuid.uuid4().hex[:12]
+# /healthz codeCommit (2026-11-28): the commit this process started from, set once at startup (_code_commit). The demo
+# Pod's start command fetches, then checks out the frozen tag; a failed fetch starts the volume's older commit silently.
+CODE_COMMIT_FORMAT = re.compile(r"[0-9a-fA-F]{7,40}")
+GIT_TIMEOUT_S = 2
+CODE_COMMIT: Optional[str] = None
 
 log = logging.getLogger("beside.inference")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "tools"))   # convert_asset.py
@@ -468,8 +476,35 @@ def _load_model() -> None:
         log.exception("model failed to load (%s)", RUNNER_SPEC)
 
 
+def _code_commit() -> Optional[str]:
+    """/healthz codeCommit, lowercase: BESIDE_CODE_COMMIT when it is 7-40 hex characters, else git rev-parse HEAD of
+    the checkout holding this file; None when that fails too. Logs one line, without paths and without an ignored value."""
+    given = (os.environ.get("BESIDE_CODE_COMMIT") or "").strip()
+    if CODE_COMMIT_FORMAT.fullmatch(given):
+        log.info("code commit %s (BESIDE_CODE_COMMIT)", given.lower())
+        return given.lower()
+    note = "; BESIDE_CODE_COMMIT ignored: not 7-40 hex characters" if given else ""
+    try:
+        done = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(pathlib.Path(__file__).resolve().parent),
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=GIT_TIMEOUT_S)
+    except subprocess.TimeoutExpired:
+        failure = f"timed out after {GIT_TIMEOUT_S} s"
+    except (OSError, subprocess.SubprocessError) as e:   # no git on PATH
+        failure = type(e).__name__
+    else:
+        head = (done.stdout or "").strip()
+        if done.returncode == 0 and CODE_COMMIT_FORMAT.fullmatch(head):
+            log.info("code commit %s (git rev-parse HEAD%s)", head.lower(), note)
+            return head.lower()
+        failure = f"exit {done.returncode}" if done.returncode else "not a commit id"
+    log.warning("code commit unknown (git rev-parse HEAD: %s%s)", failure, note)
+    return None
+
+
 @app.on_event("startup")
 def _startup() -> None:
+    global CODE_COMMIT
+    CODE_COMMIT = _code_commit()
     if otlp_spans.EXPORTER is not None:
         log.info("spans on: OTLP/JSON to %s (proxy %s, deployment.environment %s)", otlp_spans.EXPORTER.url,
                  otlp_spans.EXPORTER.proxy or "none", otlp_spans.EXPORTER.environment)
@@ -569,6 +604,13 @@ class HealthResponse(BaseModel):
         description="Version of the loaded model, as /infer reports it for a run whose rigging did not succeed: never "
         "+rig, which /infer adds only when that job's rigging succeeded (REVIEW_CHECKLIST #18). None while no model is "
         "loaded. Spring records it on failed runs so job_runs can tell which model a failure belongs to.",
+    )
+    # Addition of 2026-11-28 (demo freeze): which commit the service runs.
+    codeCommit: Optional[str] = Field(
+        default=None,
+        description="Git commit this service process started from, lowercase hex: BESIDE_CODE_COMMIT when it is 7-40 "
+        "hex characters, else git rev-parse HEAD of the checkout holding app.py, looked up once at startup (2 s "
+        "timeout). null when neither works (no git, not a checkout, timeout). Uncommitted changes do not show.",
     )
 
 
@@ -1093,6 +1135,7 @@ def healthz(request: Request) -> HealthResponse:
         instanceId=INSTANCE_ID,
         # No +rig: /infer adds it only when that job's rigging succeeded (REVIEW_CHECKLIST #18), which a failed run never did.
         modelVersion=MODEL.version[:128] if MODEL is not None else None,
+        codeCommit=CODE_COMMIT,
     )
 
 
