@@ -9,8 +9,9 @@
 #   1-tag        the tag in this checkout and on origin (git ls-remote) name the same commit
 #   2-wave3      the tag contains BESIDE_WAVE3_COMMIT (obs wave3 e222ec1: start_pod.sh telemetry, ship_logs.py)
 #   3-vm-head    the VM's checkout is on the tag, or differs from it only outside what the VM runs (VM_PATHS: backend/
-#                and deploy/ without deploy/runpod/, deploy/FREEZE and *.md). The VM is not redeployed for the freeze
-#                commit; generation/ and deploy/runpod/ are the GPU Pod's, which step 5 checks by its codeCommit.
+#                and deploy/ without deploy/runpod/, deploy/gcp/, deploy/FREEZE and *.md). The VM is not redeployed for
+#                the freeze commit; generation/ and deploy/runpod/ are the GPU Pod's, which step 5 checks by its
+#                codeCommit; deploy/gcp/ is run from Cloud Shell or the dev PC (gcloud), never on the VM.
 #   4-freeze     the tag commits deploy/FREEZE (deploy/README.md '배포 동결'; WARN when not). Read from the tag, not
 #                the VM: the guard in scripts/deploy_vm.sh keeps that commit off the VM.
 #   5-pod        the GPU service's /healthz, asked from the VM at deploy/.env INFERENCE_BASE_URL: modelLoaded true and
@@ -41,8 +42,8 @@ PUBLIC_URL="${PUBLIC_URL%/}"
 WAVE3="${BESIDE_WAVE3_COMMIT:-e222ec1f28771747f27c035034512b71e6b1a925}"
 # What the VM runs (step 3): docker compose builds backend/ and reads deploy/. Not deploy/runpod/ (the GPU Pod's start
 # scripts), deploy/FREEZE (the freeze marker) or documentation. '*' in a pathspec also matches '/'.
-VM_PATHS=(backend deploy ':(exclude)deploy/runpod' ':(exclude)deploy/FREEZE' ':(exclude)*.md')
-VM_PATHS_TEXT="backend/, deploy/ (not runpod/, FREEZE, *.md)"
+VM_PATHS=(backend deploy ':(exclude)deploy/runpod' ':(exclude)deploy/gcp' ':(exclude)deploy/FREEZE' ':(exclude)*.md')
+VM_PATHS_TEXT="backend/, deploy/ (not runpod/, gcp/, FREEZE, *.md)"
 
 mkdir -p "$HERE/out"
 RESULT="$HERE/out/demo-check-$(date -u +%Y%m%dT%H%M%SZ).txt"

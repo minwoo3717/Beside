@@ -40,19 +40,21 @@ unset BESIDE_VM BESIDE_VM_REPO BESIDE_PUBLIC_URL BESIDE_WAVE3_COMMIT
 
 # origin, the dev PC's checkout and the VM's checkout. As on the freeze day: wave3 stand-in, then the code the VM was
 # deployed with (VM_SHA), then the freeze commit that adds only what the VM does not run (the GPU service and its Pod
-# scripts, dev-PC scripts, docs, deploy/README.md and deploy/FREEZE) with the annotated tag on it.
+# scripts, dev-PC scripts, the Cloud Shell scripts deploy/gcp/, docs, deploy/README.md and deploy/FREEZE) with the
+# annotated tag on it. (2026-11-29: the branch for the demo changes deploy/gcp/uptime_check.sh after the VM's commit.)
 git init -q --bare "$WORK/origin.git"
 git clone -q "$WORK/origin.git" "$WORK/dev" 2>/dev/null
 cd "$WORK/dev"
 git config user.email t@example.com && git config user.name test
-mkdir -p backend deploy/runpod docs generation scripts
+mkdir -p backend deploy/runpod deploy/gcp docs generation scripts
 echo v1 > backend/app.txt && echo "services: {}" > deploy/docker-compose.yml && echo "# notes" > docs/x.md
+echo "#!/bin/sh" > deploy/gcp/uptime_check.sh
 git add -A && git commit -qm "obs wave3 stand-in"
 WAVE3="$(git rev-parse HEAD)"
 echo v2 > backend/app.txt && git commit -qam "demo code, deployed to the VM"
 VM_SHA="$(git rev-parse HEAD)"
 echo "codeCommit" > generation/app.py && echo "#!/bin/sh" > scripts/tool.sh && echo "start" > deploy/runpod/start_pod.sh
-echo "# deploy" > deploy/README.md && echo "# more notes" >> docs/x.md
+echo "# deploy" > deploy/README.md && echo "# more notes" >> docs/x.md && echo "# channel" >> deploy/gcp/uptime_check.sh
 printf 'demo-1204 2026-12-01 발표 전 동결\r\nsecond line\r\n' > deploy/FREEZE   # committed from Windows: CRLF
 git add -A && git commit -qm "freeze"
 git tag -a demo-1204 -m "demo freeze"
@@ -158,7 +160,8 @@ exit_code 1 "(c) modelLoaded false"
 expect 5-pod FAIL "modelLoaded false"
 
 # (d) the freeze day: the VM still runs the commit before the freeze, which differs from the tag only in what the VM
-# does not run (generation/, scripts/, deploy/runpod/, deploy/README.md, deploy/FREEZE, docs/): PASS without a redeploy.
+# does not run (generation/, scripts/, deploy/runpod/, deploy/gcp/, deploy/README.md, deploy/FREEZE, docs/): PASS without
+# a redeploy.
 # So is a VM on a later commit that changes docs/ only.
 reset
 git -C "$WORK/vm" checkout -q "$VM_SHA"

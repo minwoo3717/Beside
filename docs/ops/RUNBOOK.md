@@ -188,7 +188,7 @@
    - 시연 주간에 만드는 Pod 의 시작 명령은 `checkout -q -B main origin/main` 대신 `checkout -q -B main demo-1204` 를 쓴다. 나머지는 위 2번의 자동 시작 명령과 같다.
    - 위 2번의 세 Pod 처럼 `origin/main` 을 받는 시작 명령으로 켜면, 동결 뒤 병합된 코드가 시연 Pod 에 들어간다.
    - 태그와 `deploy/FREEZE`([deploy/README.md](../../deploy/README.md) '배포 동결')를 올린 뒤, 개발 PC 에서 `BESIDE_VM=beside-gcp scripts/demo_check.sh --freeze-only demo-1204` 를 돌린다. 태그(로컬과 origin)·wave3 포함·VM 커밋·태그의 FREEZE 를 한 줄씩 본다.
-   - VM 커밋은 VM 이 돌리는 부분만 태그와 비교한다(`backend/`, `runpod/`·`FREEZE`·`*.md` 를 뺀 `deploy/`). 그래서 동결 커밋을 VM 에 다시 배포하지 않아도 된다. `generation/`·`deploy/runpod/` 는 Pod 의 `codeCommit` 으로 본다.
+   - VM 커밋은 VM 이 돌리는 부분만 태그와 비교한다(`backend/`, `runpod/`·`gcp/`(Cloud Shell·개발 PC 에서 실행)·`FREEZE`·`*.md` 를 뺀 `deploy/`). 그래서 동결 커밋을 VM 에 다시 배포하지 않아도 된다. `generation/`·`deploy/runpod/` 는 Pod 의 `codeCommit` 으로 본다.
    - Pod 가 아직 없으면 Pod 단계는 WARN 이다. 스크립트와 가짜 시험(`scripts/test_demo_check.sh`)은 [구현됨], 실제 실행은 [계획].
 2. **T-2h: 새 Pod 를 만든다**
    - 멈춘 Pod 의 start 는 같은 호스트 GPU 를 못 받는 일이 잦았다(위 1번, 2~4차). 그래서 처음부터 새 Pod 로 만든다.
