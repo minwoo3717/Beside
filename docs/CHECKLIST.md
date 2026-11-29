@@ -23,20 +23,20 @@
 |---|---|---|---|
 | M1 | [전원·사람] | 보고서 제출일과 발표 형식을 확인한다. 배포 동결일·리허설일을 1절과 [PLAN 5단계](PLAN.md)에 적는다 | 1절(제출일이 리포에 없음) |
 | M2 | [전원·사람] | 리깅·애니메이션을 발표에서 어떻게 다룰지 정한다. 보고서 한계 문장(사진은 첫 1장만, 리깅은 템플릿이 있을 때만)을 넣는다 | 3절 5단계 '충돌', PR #30(`625c2a5`) |
-| M3 | [BE] | 리뷰 브랜치 PR 병합 → VM 배포 1번(백업 주기 단축 함께) → 배포 동결 선언. ~~2026-11-25 확인 때 main 보다 14커밋 앞(마지막 `e9358f6`, 14:17 KST), 병합 전~~ → 2026-11-26 확인: PR #33 으로 main 병합(`0e9440e`), 배포 창 1(2026-11-25 17:16~17:21 UTC, `d5f4a32`)에서 VM 배포·5분 백업 **[적용]**. 남은 것: 배포 동결 선언(12/01, 일정 [제안]) | `git log`(`0e9440e`), [deploy/README](../deploy/README.md) '코드' 행. 재시작하면 진행 중 작업이 `INTERNAL_ERROR` |
-| M4 | [BE·GEN·사람] | 시연 Pod 코드 고정: Pod 시작 명령의 `checkout -B main origin/main` 을 태그(예 `demo-1204`)로 바꾼다. Runpod 시작 명령 수정은 사람 | [RUNBOOK 'GPU Pod 다시 세우기'](ops/RUNBOOK.md). 리뷰 브랜치를 병합하면 Pod 코드도 바뀜 |
+| M3 | [BE] | 리뷰 브랜치 PR 병합 → VM 배포 1번(백업 주기 단축 함께) → 배포 동결 선언. ~~2026-11-25 확인 때 main 보다 14커밋 앞(마지막 `e9358f6`, 14:17 KST), 병합 전~~ → 2026-11-26 확인: PR #33 으로 main 병합(`0e9440e`), 배포 창 1(2026-11-25 17:16~17:21 UTC, `d5f4a32`)에서 VM 배포·5분 백업 **[적용]**. 남은 것: 배포 동결 선언(12/01, 일정 [제안]). → 2026-11-29: 동결 가드 `deploy/FREEZE`(`scripts/deploy_vm.sh`, 9fc8395)와 점검 `scripts/demo_check.sh`(9b29354·de48e71) **[구현됨]**(브랜치 `feat/demo-prep-2026-11-28`, 미병합). 동결 선언(병합 → FREEZE 커밋 → 태그 → push → `demo_check.sh --freeze-only`)은 12/01 [사람] | `git log`(`0e9440e`), [deploy/README](../deploy/README.md) '코드' 행. 재시작하면 진행 중 작업이 `INTERNAL_ERROR` |
+| M4 | [BE·GEN·사람] | 시연 Pod 코드 고정: Pod 시작 명령의 `checkout -B main origin/main` 을 태그(예 `demo-1204`)로 바꾼다. Runpod 시작 명령 수정은 사람. → 2026-11-29: 추론 `/healthz` 의 `codeCommit`(2b42f56, 계약 94b1ca3) **[구현됨]** — Pod 가 어느 커밋으로 떴는지 VM 에서 보고, `demo_check.sh` 5단계가 태그와 비교한다. 시작 명령을 태그로 바꾸기는 [사람] | [RUNBOOK 'GPU Pod 다시 세우기'](ops/RUNBOOK.md). 리뷰 브랜치를 병합하면 Pod 코드도 바뀜 |
 | M5 | [UN·사람] | Android 빌드 환경(Unity Hub Android Build Support·SDK·adb)을 갖추거나 Unity 담당 PC 를 쓴다 | 이 PC 에 AndroidPlayer·adb 없음(종합 [조사]) |
-| M6 | [UN] | main 을 Unity 6 에디터에서 컴파일·Play 하고 APK 를 만든다. 시연 설정: baseUrl `https://beside-team.duckdns.org`, FurBenchmark·FpsOverlay 끔 | `JobManager.cs:25` 가 `http://192.168.0.10:8080` |
+| M6 | [UN] | main 을 Unity 6 에디터에서 컴파일·Play 하고 APK 를 만든다. 시연 설정: baseUrl `https://beside-team.duckdns.org`, FurBenchmark·FpsOverlay 끔. → 2026-11-29: `BesideBuild`(d5e1fe1, 씬은 그대로 두고 빌드한 씬 사본에만 시연 주소, 디버그 컴포넌트가 켜져 있으면 빌드 실패)와 `scripts/build_demo_apk.ps1`(4b9035f, 절차 ab92f07) **[구현됨]**(에디터 컴파일. 이 PC 에서는 Android 모듈이 없어 안내 뒤 종료 1 로 끝남). APK 빌드는 [사람] (M5) | `JobManager.cs:25` 기본값 `http://192.168.0.10:8080`, `SampleScene.unity` 직렬화 값 `http://localhost:8080`(씬 값이 쓰임), 앱에서 고른 서버(PlayerPrefs `beside.baseUrl`)가 우선 |
 | M7 | [UN·GEN·사람: 기기] | 서버가 만든 GLB(리깅 + 털 맵)를 기기에서 보고 `BESIDE_EMBED_HAIR` 를 정한다 | [GLB_SPEC §4.1](asset/GLB_SPEC.md), 4절 Unity '서버 생성 모델의 털' |
-| M8 | [UN·사람: 기기] | 실기기에서 VM + Pod 전체 흐름 영상과 logcat. 4단계 DoD 이자 데모 영상, 시연 실패 때 대체 자료 | 3절 4단계 '실기기 실제 모델 AR'. 리포에 영상 0개 |
-| M9 | [UN→BE·사람: 기기] | 앱 `metrics.csv` 10회 → `/admin` 으로 올리기. M7·M8 과 같은 Pod 세션에서 | [METRICS.md](METRICS.md) 머리말 '0건' |
-| M10 | [GEN·전원·사람] | exp-02 품질 평가: 사진 3마리 이상, 6항목, 평가자 2명 이상. 팀 사진이 필요하다 | 3절 3단계 |
-| M11 | [BE·사람] | 운영 VM 에 Grafana 를 띄워 지표 5개 화면을 캡처한다(JVM 힙 패널 고침 포함). 2026-11-25: 운영 VM 에 띄움 **[적용]**(05:52 UTC, backend·caddy 그대로), 리허설 작업 9건으로 Prometheus 에 5개 값이 참 **[실험 결과]**, 'GC 뒤 힙 비율' 패널 고침은 이 브랜치 [구현됨](VM 에는 병합 뒤 `git pull` 로 → 2026-11-26: PR #32 로 병합, 배포 창 1(`d5f4a32`)부터 VM 리포에 있음). 남은 것: Grafana 로그인·캡처 [사람] | 5절 '찾은 개선', [리허설 기록](ops/data/2026-11-25_demo-gpu-rehearsal/README.md) |
+| M8 | [UN·사람: 기기] | 실기기에서 VM + Pod 전체 흐름 영상과 logcat. 4단계 DoD 이자 데모 영상, 시연 실패 때 대체 자료. → 2026-11-29: logcat·녹화는 `scripts/device_session.ps1`(8f10493·206f68d) **[구현됨]**([RUNBOOK '기기 측정 세션'](ops/RUNBOOK.md)). 기기 세션 [사람] | 3절 4단계 '실기기 실제 모델 AR'. 리포에 영상 0개 |
+| M9 | [UN→BE·사람: 기기] | 앱 `metrics.csv` 10회 → `/admin` 으로 올리기. M7·M8 과 같은 Pod 세션에서. → 2026-11-29: `scripts/device_session.ps1`(받기·`upload-metrics`, 가짜 adb 로 실행 확인 206f68d)와 `scripts/metrics_summary.py --exclude`(세션 시작 때 받은 기준 파일로 이번 세션 줄만, fef28cb, CI dad73f9) **[구현됨]**, 절차 [RUNBOOK '기기 측정 세션'](ops/RUNBOOK.md). 기기 세션 [사람] | [METRICS.md](METRICS.md) 머리말 '0건' |
+| M10 | [GEN·전원·사람] | exp-02 품질 평가: 사진 3마리 이상, 6항목, 평가자 2명 이상. ~~팀 사진이 필요하다~~ → 2026-11-29: 팀 사진이 없어 공개 사진 3마리 × 3장 + CC0 3장으로 바꿨다(사용자 결정, 받기 도구 `fetch_eval_photos.py` 56742df **[구현됨]**). [exp-04](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md)(exp-02~04 한 세션) 생성·자동 지표 **[실험 결과]**(e42c5a0), Claude 블라인드 채점 [실험 결과: 참고, 사람 평가 아님] (6dc0880), 나란히 렌더 `render_compare.py`(126074a) **[구현됨]**과 비교 그림 2장 **[실험 결과]**(3333479). 사람 채점 [계획][사람] | 3절 3단계 |
+| M11 | [BE·사람] | 운영 VM 에 Grafana 를 띄워 지표 5개 화면을 캡처한다(JVM 힙 패널 고침 포함). 2026-11-25: 운영 VM 에 띄움 **[적용]**(05:52 UTC, backend·caddy 그대로), 리허설 작업 9건으로 Prometheus 에 5개 값이 참 **[실험 결과]**, 'GC 뒤 힙 비율' 패널 고침은 이 브랜치 [구현됨](VM 에는 병합 뒤 `git pull` 로 → 2026-11-26: PR #32 로 병합, 배포 창 1(`d5f4a32`)부터 VM 리포에 있음). 남은 것: Grafana 로그인·캡처 [사람]. → 2026-11-29: 무엇을 언제 찍을지 [캡처 목록](report/2026-11-29_grafana-capture-list.md). 캡처 [사람] | 5절 '찾은 개선', [리허설 기록](ops/data/2026-11-25_demo-gpu-rehearsal/README.md) |
 | M12 | [BE·GEN] | 시연 당일 GPU 절차를 정하고 한 번 실제로 해 본다. **이 브랜치에서 함(GPU 리허설)**. 순서(2026-11-25 사용자 결정 '일찍 켜기 + 녹화', 스텁 폴백은 쓰지 않음): 동결일에 코드 고정 → T-2h 새 Pod → healthz·짧은 작업 1건 → 실패면 같은 설정으로 새 Pod → 그래도 안 되면 녹화 영상. 2026-11-25 리허설 1회: 생성 → UP 89.6 s, 첫 작업 e2e 22.1 s, 9건 모두 COMPLETED, Pod 는 지움 **[실험 결과]** | [RUNBOOK '발표 당일 GPU 절차'](ops/RUNBOOK.md), [리허설 기록](ops/data/2026-11-25_demo-gpu-rehearsal/README.md) |
-| M13 | [BE·사람] | R3 외부 가동 감시: 콘솔에서 메일 알림 채널을 만들고 `deploy/gcp/uptime_check.sh create <channel>`. 이중화 계획의 Phase 0-1 과 같은 일이다 | [RUNBOOK](ops/RUNBOOK.md) 'R3 [계획: 채널]'. 2026-11-25 GCP 가동 감시 0개 |
+| M13 | [BE·사람] | R3 외부 가동 감시: ~~콘솔에서 메일 알림 채널을 만들고~~ `deploy/gcp/uptime_check.sh create <channel>`. 이중화 계획의 Phase 0-1 과 같은 일이다. → 2026-11-29: 채널도 콘솔 없이 `uptime_check.sh channel <팀 메일>` → `create <이름>`(ef1272e·5abc8d7) **[구현됨]**. 메일 주소는 리포에 적지 않는다. 실행(Cloud Shell) [사람] | [RUNBOOK](ops/RUNBOOK.md) 'R3 [계획: 채널]'. 2026-11-25 GCP 가동 감시 0개 |
 | M14 | [BE·전원] | 발표 수치 한 장과 측정표 3종. 표마다 조건(사진 1장 반복, 1회 실행)을 적는다. → 2026-11-27 초안: [발표 수치와 측정표](report/2026-11-27_measurements.md)(발표 수치 8줄, 서버·추론 표는 기존 [실험 결과] 를 출처 줄과 함께 옮김, 앱(기기) 표는 0건 [계획]). 팀 검토 [사람] | 3절 5단계, [perf/load](perf/load/), [장애 훈련](ops/2026-11-20_failure-drills.md) |
 | M15 | [전원] | 슬라이드(문제 → 구현 → 실험 → 결과 → 개선). → 2026-11-27 장별 내용 초안 14장: [슬라이드 초안](report/2026-11-27_slides-outline.md)('왜' 를 넣은 흐름, 숫자는 측정표에서만). 같은 날 이 내용으로 claude.ai Slides 덱 초안 18장(11-06 발표 형식·이미지 위주, 리포 밖·비공개). 팀 공유·검토는 [사람] | 리포에는 내용 초안, 덱은 claude.ai(비공개) |
-| M16 | [전원·사람] | GPU 를 켠 리허설 1회(M12 포함) | 3절 5단계 '리허설' |
+| M16 | [전원·사람] | GPU 를 켠 리허설 1회(M12 포함). → 2026-11-29: 발표 당일 점검 `scripts/demo_check.sh <태그> <사진>`(T-2h, 작업 1건 포함, RUNBOOK aa55a53) **[구현됨]**. GPU 리허설 2회차 [사람] | 3절 5단계 '리허설' |
 | M17 | [BE·UN·GEN·사람] | 멘토링 '로깅·트레이싱·모니터링' 보강(obs-wave3, 계획 2026-11-27 승인): p50·부하 시험 구분·수집기 감시, 앱 → 서버 → 생성 서버 한 trace, 제품 지표 이탈·불러오기. → 2026-11-27 브랜치 `feat/obs-wave3` 에 **[구현됨]**(조각 C0·A1~A4·B1~B3·C1~C2·D1~D3·E1, backend 501·node·Python·셸·Unity 컴파일 통과, 로컬 확인 [기록](ops/data/2026-11-27_obs-wave3-local/README.md)). 2026-11-27 PR #42 병합(main `e222ec1`)·배포 창 3 **[적용]**(14:59~15:02 UTC), Pod 로그·한 trace 확인(E4) **[실험 결과]**([기록](ops/data/2026-11-27_obs-wave3-apply/README.md)). 남은 것: 에디터·기기에서 앱 이벤트·`traceparent` 확인(E2) [사람], Grafana 캡처 [사람], 시연 태그(M4)가 새 `start_pod.sh` 를 포함하는지 | [deploy/README.md](../deploy/README.md) '관측 보강 (2026-11-27)', [report/2026-11-25_mentoring-response.md](report/2026-11-25_mentoring-response.md) 6절 |
 
 ### should
@@ -89,12 +89,12 @@
 | 11/26(목) | M3 병합 + VM 배포 창(백업 주기 단축 포함), M4 Pod 코드 고정, M6 에디터 Play·APK |
 | 11/27(금) | Pod 세션 1(약 4 h): M7·M8·M9, Grafana 데이터 채우기와 캡처, exp-02 생성 |
 | 11/28(토) | M10 채점(2명) [사람], S5 |
-| 11/29(일) | M14 수치 한 장. ~~이중화 계획 전환 훈련(REDUNDANCY 조각 1-5: 훈련 D-1 넘기기·D-3 되돌리기)~~ → 2026-11-26 에 했다(GPU 부분만 남음) |
-| 11/30(월) | 슬라이드 초안, S1 나머지 |
-| 12/01(화) | **배포 동결.** 리허설 1(GPU 포함, M12·M16), 녹화 영상 확정 |
+| 11/29(일) | ~~M14 수치 한 장. 이중화 계획 전환 훈련(REDUNDANCY 조각 1-5: 훈련 D-1 넘기기·D-3 되돌리기) → 2026-11-26 에 했다(GPU 부분만 남음)~~ → 2026-11-29 다시 씀(11/27~28 의 기기·채점 줄이 밀렸고 M14 초안은 11/27 에 나옴): 브랜치 `feat/demo-prep-2026-11-28` push·PR·병합 [사람], M5·M6 APK 빌드 [사람] |
+| 11/30(월) | ~~슬라이드 초안, S1 나머지~~ → 기기 세션(M7·M8·M9, RUNBOOK '기기 측정 세션'), 직후 Grafana 캡처(M11, [캡처 목록](report/2026-11-29_grafana-capture-list.md)), 사람 채점(M10·S5), R3(M13), 슬라이드(M15) [사람] |
+| 12/01(화) | **배포 동결.** ~~리허설 1(GPU 포함, M12·M16), 녹화 영상 확정~~ → [deploy/README](../deploy/README.md) '배포 동결' 순서 그대로: 병합 → `deploy/FREEZE` 커밋 → 그 커밋에 태그 `demo-1204` → main·태그 push → `scripts/demo_check.sh --freeze-only demo-1204`(VM 은 다시 배포하지 않음). Runpod 시작 명령을 태그로(M4) [사람]. 리허설 1(GPU 포함, M12·M16), 녹화 영상 확정 |
 | 12/02(수) | 리허설 피드백 반영. 운영을 건드리는 훈련은 하지 않는다 |
 | 12/03(목) | Pod 기동 시험, R3·스냅샷 상태 확인, 슬라이드 확정 |
-| 12/04(금) | T-2h Pod 기동 → 발표 |
+| 12/04(금) | T-2h Pod 기동 → `scripts/demo_check.sh demo-1204 <사진>`(작업 1건 포함) → 발표 |
 
 Runpod 사용 예상: Pod 세션·리허설·발표 당일을 합쳐 약 15 h × $0.59 ≈ $9 [계산, A40 단가는 종합의 get-gpu-type 조회]. 잔액 $181.52 안이다.
 
