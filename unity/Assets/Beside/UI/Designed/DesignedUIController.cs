@@ -106,6 +106,7 @@ namespace Beside.UI.Designed
         bool instructionDismissed;
         string highlightedClip; float chipSyncHoldUntil;
         PetAnimationPlayer petAnim; readonly Dictionary<string, (Image bg, Text label)> animChips = new Dictionary<string, (Image, Text)>();
+        PetWalker petWalker;   // tap-to-walk (installs itself): found in Update, stopped when the AR page closes
         bool bottomHidden;
         UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.ObjectSpawner spawner;
 
@@ -151,6 +152,8 @@ namespace Beside.UI.Designed
 
         void OnDisable()
         {
+            if (petWalker != null) petWalker.WalkRejected -= OnWalkRejected;
+            petWalker = null;   // Update subscribes again when this is enabled again
             if (jobManager == null) return;
             jobManager.StateChanged -= OnStateChanged;
             jobManager.JobFailed -= OnJobFailed;
@@ -164,6 +167,8 @@ namespace Beside.UI.Designed
 
         void Update()
         {
+            if (petWalker == null && (petWalker = PetWalker.Instance) != null) petWalker.WalkRejected += OnWalkRejected;
+
             // the health check waits for Update: JobManager may not have run Awake when the home screen is first built
             if (healthWanted && home.gameObject.activeSelf) { healthWanted = false; RefreshServerStatus(false); }
 
@@ -289,8 +294,16 @@ namespace Beside.UI.Designed
             if (value)
             {
                 SetStatus("배치됨", DesignKit.Success);
-                SetHint("한 손가락으로 옮기고, 두 손가락으로 돌릴 수 있어요");
+                SetHint(petAnim != null && petAnim.HasClip("Walk")
+                    ? "바닥을 누르면 그쪽으로 걸어가요 · 한 손가락으로 옮기고, 두 손가락으로 돌려요"
+                    : "한 손가락으로 옮기고, 두 손가락으로 돌릴 수 있어요");
             }
+        }
+
+        /// <summary>A floor tap PetWalker did not walk to (another surface, too far): shown on the AR page only.</summary>
+        void OnWalkRejected(string text)
+        {
+            if (arOverlay != null && arOverlay.gameObject.activeSelf) ShowToast(text, 3f);
         }
 
         bool HasPlacedModel()
@@ -844,6 +857,7 @@ namespace Beside.UI.Designed
             library.gameObject.SetActive(p == Page.Library);
             cameraPage.gameObject.SetActive(p == Page.Camera);
             SetPetsHidden(p == Page.Camera);   // a pet placed in AR must not end up in the photo
+            if (p != Page.AR && petWalker != null) petWalker.Stop();   // no walking on while the AR page is closed
             CloseDialog();
 
             if (scanOnlyInAR && scanGate != null)

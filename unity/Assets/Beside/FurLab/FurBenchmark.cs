@@ -109,6 +109,7 @@ namespace Beside.FurLab
         float liveCoverage = -1, nextCoverageCheck;
 
         bool panel, running, stopRequested, wasFourDown, panelHiddenForShot, hasResults;
+        bool walkSuspended;   // last value given to PetWalker.Suspend
         float nextResultCheck;
         string status = "";
         string csvPath;
@@ -164,6 +165,14 @@ namespace Beside.FurLab
                 nextCoverageCheck = Time.unscaledTime + 0.5f;
                 var pet = FindPet();
                 liveCoverage = pet != null && Coverage(pet, out float cov, out _) ? cov : -1;
+            }
+            // the panel is IMGUI, which the EventSystem does not see: a tap on its buttons would read as a floor tap
+            bool noWalk = panel || running;
+            if (noWalk != walkSuspended)
+            {
+                walkSuspended = noWalk;
+                var w = PetWalker.Instance;
+                if (w != null) w.Suspend(noWalk);
             }
         }
 
