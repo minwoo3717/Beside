@@ -18,6 +18,7 @@
 - 배치는 템플릿 `ObjectSpawner` 경로로만 한다(바닥 터치, `CenterPlacer.PlaceAtCenter` → `TrySpawnObject`). 개수 제한(기본 1, 추가 터치 무시)과 바닥 전용(법선이 수직 ±25°) 규칙은 `SpawnLimiter` 한 곳에서 지킨다. 배치된 모델 지우기도 `SpawnLimiter.ClearAll`을 쓴다.
 - 바닥 인식은 `PlaneScanGate`가 켜고 끈다(디자인 UI의 `scanOnlyInAR`): AR 화면에서만 `ARPlaneManager`를 켜고, 배치된 모델이 없을 때 진입하면 `ARSession.Reset()`으로 처음부터 인식한다. 다른 코드에서 `ARPlaneManager.enabled`를 직접 바꾸지 않는다. 배치 후 바닥 점 숨김은 `PlaneVisibility`(렌더러만 끄고 인식은 유지).
 - 리깅 GLB의 클립 이름은 `Idle`, `Walk`, `Sit`, `TailWag`, `HeadTilt`(GLB_SPEC §3·§3.1 — 2026-11-21 결정으로 리깅은 선택 항목, 이름은 템플릿이 정하고 앱이 이 다섯 이름으로 찾는다). 재생은 `PetAnimationPlayer`만 한다(glTFast 레거시 `Animation`). 클립 이름이 바뀌면 `PetAnimationPlayer`와 디자인 UI 버튼만 고친다.
+- 걸어가기(탭한 바닥으로 이동)는 `Pet/PetWalker`만 한다. 실행 중 스스로 생기고(씬에 없음), 조정값은 코드 상수이며 끄는 것도 상수 `TapToWalk`다. 배치된 루트를 `Update`에서 옮긴다(`ShellFurRenderer.LateUpdate`가 그 이동으로 털을 눕힌다). 클립은 `PetAnimationPlayer.PlayOn`으로 튼다 — `Play`는 `ClipStarted` → 제품 이벤트 `animation_play`를 내므로 탭 걷기는 세지 않고, `ClipStarted`가 오면 사용자가 칩을 누른 것으로 보고 걷기를 멈춘다. 다른 코드는 배치된 루트를 옮기지 않는다(손가락 끌기는 템플릿 `ARTransformer`). 탭은 `ScreenSpaceSelectInput.tapStartPositionInput` 변화로 읽는다(select attempt 는 핀치·비틀기·끌기도 포함).
 - 셸 퍼는 `ShellFurRenderer`가 그린다. 리깅 메시는 프레임당 한 번만 `BakeMesh`하고 모든 껍질이 공유한다(껍질마다 굽지 않는다). 털 렌더러가 여럿이면 `FurPose.GetMesh`로 같은 굽기 결과를 쓰고, 렌더러가 지워질 때 `FurPose.Release`로 푼다.
 - `BakeMesh(useScale: false)` 결과는 이미 월드 크기다. 그릴 때는 `FurPose.DrawMatrix`(크기 1 TRS)와 `_FurUnitScale`을 쓴다. `localToWorldMatrix`로 그리면 털이 0.36배로 작아진다.
 - 서버 털 맵은 GLB `extras.beside`에서 읽는다(`RuntimeModelLoader.TryReadEmbeddedHair`, 작업 흐름만 — [GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md)). 털 결 맵은 TANGENT 기준이라 GLB에 TANGENT가 있으면 지우지 않는다. 없으면 셸 털 v2는 결 방향을 끈다(지금 main 변환기 GLB가 그렇다).
@@ -56,9 +57,10 @@
 ## 테스트
 
 - 에디터: Play 모드에서 `PhotoPicker.editorTestImagePaths`로 업로드 → 폴링 → 다운로드 → 미리보기 → XR Simulation 바닥 클릭 배치. 리깅 모델은 키보드 1~5(Idle/Walk/Sit/TailWag/HeadTilt).
+- 탭 걷기(에디터): 리깅 GLB(Test Glb Url, 씬은 저장하지 않음) 배치 뒤 강아지 옆 바닥 클릭 → Console `[PetWalker] stride v=…` 한 줄 → 걸어가 도착하면 Idle. 시나리오는 [README.md](README.md) "테스트 시나리오"의 '걸어가기' 줄.
 - 리깅 모델 털(로컬): 앱에서 "처음부터" → `ModelLoader`의 Test Glb Url + Test Hair Length/Flow Url → Play. 이 URL 경로(`LoadAndRegister(string …)`)는 GLB 안 털 맵(`extras.beside`, [GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md))과 `furLength` 를 읽지 않는다 — 털 맵 PNG 를 따로 줘야 털이 나오고 길이는 `Dog_Fur_Mat` 값(0.025)이다. 서버 GLB 안 털 맵은 작업 흐름(`JobManager` → `LoadAndRegister(byte[] …)` → `TryReadEmbeddedHair`)에서만 읽힌다.
 - 털 성능: 기기에서 펫 배치 → 네 손가락 탭 → 묶음·거리 선택 → 빠른 측정 → 정식 측정 → 전체 공유. 분석은 루트 `scripts/analyze_fur_bench.py`. 절차는 [Assets/Beside/FurLab/README.md](Assets/Beside/FurLab/README.md).
-- 기기: Android Logcat 패키지(`Window > Analysis > Android Logcat`) 또는 `adb logcat -s Unity`. 검색어 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate`.
+- 기기: Android Logcat 패키지(`Window > Analysis > Android Logcat`) 또는 `adb logcat -s Unity`. 검색어 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate`, `PetWalker`.
 - `metrics.csv` 회수: `adb pull /sdcard/Android/data/<패키지명>/files/metrics/metrics.csv .` (배치 후 30초가 지나야 한 줄이 써진다).
 - 시나리오 표(정상·바닥 인식 시점·배치 제한·벽 차단·바닥 점·애니메이션·서버 변경·실패+재시도·복원·캐시·서버 종료·AR 안내)는 [README.md](README.md) "테스트 시나리오", 털 v2·그림자 바닥면·FurLab 은 같은 문서 "브랜치 Unity 포트 다시 시험".
 - [계획] Unity Test Framework(EditMode)로 DTO 파싱(알 수 없는 enum → `Unknown`, 모르는 필드 무시), `ErrorMessages` 매핑 누락, `JobManager.NormalizeUrl`을 검증한다.
