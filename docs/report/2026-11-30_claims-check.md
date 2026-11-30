@@ -115,12 +115,12 @@
 
 ## 5. 문서끼리 어긋난 곳
 
-이 문서를 만들며 찾았다. 아직 고치지 않았다.
+이 문서를 만들며 찾았다. 2026-11-30 같은 PR 에서 고쳤다. 다만 v9 숫자 줄은 사람이 출처를 확인해야 해서 남겼다.
 
-| 곳 | 어긋남 | 맞는 값 |
-|---|---|---|
-| [최종보고서.md:230](최종보고서.md) 5절 한계 표 | '앱·기기 측정 0건' | 2026-11-29 기기 세션 8회([docs/ops/data/2026-11-29_device-session/README.md:31](../ops/data/2026-11-29_device-session/README.md)) |
-| [최종보고서.md:227](최종보고서.md) | `app.py:776` `image_paths[0]` | 지금은 [generation/inference_service/app.py:1036](../../generation/inference_service/app.py) |
-| [2026-11-27_slides-outline.md:131](2026-11-27_slides-outline.md) | v9 6장 메모의 '털색 0.96, 모양 0.65' | 기록은 털색 AUC 0.98, 모양 0.64([generation/experiments/2026-11-05_animallift-consistency.md:14](../../generation/experiments/2026-11-05_animallift-consistency.md)). 0.96 은 털색 '식별 96%' 일 수 있다([:37](../../generation/experiments/2026-11-05_animallift-consistency.md)) [가설] |
-| [2026-11-27_slides-outline.md:116·117·140](2026-11-27_slides-outline.md) | v9 숫자 '배경 제거 0.49 → 0.44', '상황 차이 0.33~0.62', '털 약 92,000 삼각형(12배)' | 리포에서 출처를 찾지 못했다. 출처를 찾기 전에는 화면에 쓰지 않는다 |
-| [2026-11-27_measurements.md](2026-11-27_measurements.md) 출처 줄 번호 | 2026-11-27 기준이라 그 뒤 고친 문서는 줄이 밀렸다(예: METRICS 의 품질 0건 줄 9 → 10) | 숫자는 같다. 줄 번호는 이 문서 기준을 쓴다 |
+| 곳 | 어긋남 | 맞는 값 | 처리 |
+|---|---|---|---|
+| [최종보고서.md](최종보고서.md) 5절 한계 표 | '앱·기기 측정 0건' | 2026-11-29 기기 세션 8회([docs/ops/data/2026-11-29_device-session/README.md:1·31](../ops/data/2026-11-29_device-session/README.md)) | 고침. 같은 이유로 3절 Unity 행의 '`metrics.csv` 가 리포에 없다' 와 6.4절 아래 M9 행도 고쳤다. 머리말에 '2026-11-30 고침' 줄을 넣었다 |
+| [최종보고서.md](최종보고서.md) 5절 한계 표 '사진은 첫 1장만' | `app.py:776` `image_paths[0]` | 지금은 [generation/inference_service/app.py:1036](../../generation/inference_service/app.py) | 고침 |
+| [2026-11-27_slides-outline.md:131](2026-11-27_slides-outline.md) | v9 6장 메모의 '털색 0.96, 모양 0.65' | 기록은 털색 AUC 0.98, 모양 0.64다([generation/experiments/2026-11-05_animallift-consistency.md:14](../../generation/experiments/2026-11-05_animallift-consistency.md)). 0.96 은 털색 '식별 96%' 일 수 있다([:37](../../generation/experiments/2026-11-05_animallift-consistency.md)) [가설] | 고침: 기록 값을 쓰라고 적었다 |
+| [2026-11-27_slides-outline.md:116·117·140](2026-11-27_slides-outline.md) | v9 숫자 '배경 제거 0.49 → 0.44', '상황 차이 0.33~0.62', '털 약 92,000 삼각형(12배)' | 리포에서 출처를 찾지 못했다. 출처를 찾기 전에는 화면에 쓰지 않는다 | 남김. 초안에 이미 '출처 확인 [사람]' 으로 적혀 있다 |
+| [2026-11-27_measurements.md](2026-11-27_measurements.md) 출처 줄 번호 | METRICS 상태 줄을 `METRICS.md:9` 로 인용한 6곳. 2026-11-29 에 [실험 결과] 줄이 하나 늘어 [계획] 줄이 10 으로 밀렸다 | `METRICS.md:10` | 고침. 표의 '값' 칸 숫자를 인용한 줄과 다시 대조했고, 남은 불일치는 '상한 19'·날짜 같은 이름뿐이다 |
