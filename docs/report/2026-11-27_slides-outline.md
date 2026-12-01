@@ -128,7 +128,7 @@ v9 의 5~6장(모델 비교)과 15~16장(시행착오)에 해당하는 자리다
 정할 것 [사람]:
 - 넣을 것. 후보:
   - 모델 선택: 같은 GPU(RTX 4060 Ti) 1장당 SF3D 0.67 s · TripoSR 1.63 s · AnimalLift 5.31 s 로 가장 느리지만, 고정 토폴로지(정점 4,310)와 털 정보를 주는 것은 AnimalLift 뿐 [실험 결과] (최종보고서 1절·3절, [model-comparison](../../generation/experiments/2026-11-04_model-comparison.md))
-  - 닮음: 개를 구분하는 건 거의 털색(털색 AUC 0.98, 털 길이 0.88, 모양 0.64) [실험 결과] ([consistency](../../generation/experiments/2026-11-05_animallift-consistency.md) 14줄). v9 6장 메모의 '모양 0.65, 털색 0.96'과 값이 달라 어느 쪽을 쓸지 정한다.
+  - 닮음: 개를 구분하는 건 거의 털색(털색 AUC 0.98, 털 길이 0.88, 모양 0.64) [실험 결과] ([consistency](../../generation/experiments/2026-11-05_animallift-consistency.md) 14줄). v9 6장 메모의 '모양 0.65, 털색 0.96' 은 기록과 다르므로 기록 값(털색 AUC 0.98, 모양 0.64)을 쓴다. 0.96 은 같은 기록의 털색 '식별 96%'(37줄)와 같은 숫자로 보이고 [가설], 0.65 는 기록에서 찾지 못했다(2026-11-30, [근거표](2026-11-30_claims-check.md) 5절).
   - v9 15~16장 시행착오와 '다음 실험'의 결과, 3D 품질 6항목 평가(지금 0건 [계획]), exp-04 A/B([exp-04](../../generation/experiments/2026-11-26_exp-04_ab-input-texture.md)), 서버 결과에 리깅·클립 5개(PR #30)
 - 경계 숫자를 어느 쪽이 말할지: `inferMs` 3,761 ms(A40, 출처 1), 운영 GLB 3종 gltf-validator 오류 0·경고 0, 리깅 + 털 맵 GLB 2,100,924 B·삼각형 7,774(출처 8). 두 번 말하지 않게 한쪽으로.
 - 8장(사진 실험)을 3D 파트로 옮길지.
