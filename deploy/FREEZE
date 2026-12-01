@@ -1,0 +1,3 @@
+demo-1204 2026-12-02 발표 전 동결
+PR #49 병합(main 8b39504) 뒤 동결. 운영 VM 재배포 없음(PR #49 는 backend/·deploy/ 를 바꾸지 않음).
+해제: 이 파일을 지우는 커밋. 긴급 배포: BESIDE_ALLOW_FROZEN=1 scripts/deploy_vm.sh beside-gcp (deploy/README.md '배포 동결').
