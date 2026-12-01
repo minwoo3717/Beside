@@ -2,6 +2,25 @@
 
 Unity 앱의 변경을 날짜순으로 적는다. 2026-10-29~11-17 작업은 연구용 프로젝트(Beside_Reserch)에서 하고 11-17에 이 폴더로 옮겼다. 앱에 영향을 주는 서버 쪽 변경은 "서버"로 표시했다. 그 전 내용은 git 기록을 본다.
 
+## 2026-12-01 (엎드리기, 상호작용 버튼, 짖기, 고개 따라보기)
+
+Unity 에디터 컴파일 `error CS` 0, 기기에서 사람이 확인 [검증됨]. 코드는 Claude Code 가 썼다.
+
+- 고개 따라보기(`Pet/Behaviour/PetRig`·`PetLookAt`·`PetBehaviours`, 11-30 작업을 이번에 처음 커밋): 팀원 리포(sangheon55/beside)의 `PetLookAt` 이식. 재생 중인 클립 위에 Neck 40 %·Head 60 % 를 카메라 쪽으로(좌우 ±60°, 위아래 ±30°, 평소엔 25 % 만). 15~30 s 마다 가끔 둘러보기, 폰이 가까이 오면 4 s 바라봄, 걷는 동안 끔. 로그 `[PetLookAt] turn …`
+- 엎드리기(`PetRest`·`PetLiePose`): 상호작용 없이 `Idle` 로 20 s 서 있으면 스핑크스 자세로 엎드린다. 엉덩이 먼저(중간 자세 `LieMid`, 0.7 s) → 앞다리를 앞으로(`Lie`, 0.8 s), 일어날 때는 반대로 앞부터. 엎드린 동안 `Idle` 의 목·머리·귀 움직임을 더한다(`LieHead`, additive 레이어 2). 아무 터치에나 일어나고, 깨우는 탭으로는 걷지 않는다(다음 탭부터 걸음). 자세는 로더가 강아지마다 정지 클립으로 만든다(Root 를 골반 높이 비율로 내림). 시험용 `PetRest.TestMode`(5 s). 로그 `[PetRest] lie down / lying / stand up`
+- 상호작용 버튼(`PetInteractions`·`DesignedUIController`·`LongPress`): AR 화면의 동작 칩 다섯 개를 "상호작용" 버튼 하나로 바꿨다. 누르면 부르기·앉아·쓰다듬기·이동 네 개가 펼쳐진다. 짧게 누르면 실행, 0.5 s 길게 누르면 위쪽 안내 카드에 설명 4 s. 켜진 버튼은 Accent, 동작 중인 버튼은 AccentSoft
+  - 부르기: 엎드려 있으면 일어난 뒤 `Walk` 클립으로 제자리에서 사용자 쪽으로 돌고(각도가 작아도 0.4 s 이상 걸어 돎) `HeadTilt`, 4 s 바라봄
+  - 앉아: 부르기처럼 사용자 쪽으로 돈 뒤 사용자를 보며 `Sit`
+  - 쓰다듬기(켜고 끔): 강아지를 누르는 동안 꼬리만 흔들고 사용자를 바라본다(둘러보기 없음). 떼면 한 번 짖고, 짖는 소리는 다시 눌러도 끊기지 않는다. 켜진 동안 손가락으로 옮기기·돌리기(`XRGrabInteractable`)는 꺼진다
+  - 이동(켜고 끔): 켜졌을 때만 바닥 탭으로 걸어간다(`PetWalker`). 쓰다듬기와 함께 켜지지 않고, AR 화면을 떠나거나 다시 배치하면 둘 다 꺼진다
+- 걷기 막기 `Pet/PetWalkGate`(새): 걷기를 막는 쪽(엎드리기·상호작용·FurLab)을 모아 하나라도 있으면 `PetWalker.Suspend(true)`. `FurBenchmark` 도 이것을 쓴다
+- 앉기·꼬리 흔들기 클립 교체(`RuntimeModelLoader.ReplaceSit`·`ReplaceTailWag`): GLB `Sit` 은 몸이 공중에 뜨고 발끝이 몸 쪽으로 올라가서, 엎드리기 중간 자세로 0.7 s 앉아 1.5 s 있다가 0.7 s 일어나는 클립(2.9 s)으로 바꿨다. GLB `TailWag` 은 상체까지 반대로 흔들려서 Tail1~7 만 좌우로 흔드는 클립(2 Hz, 뼈마다 위상 지연, 끝으로 갈수록 크게)으로 바꿨다. 로그 `Sit clip replaced`·`TailWag clip replaced`. 서버 템플릿의 클립(`rig_animallift.py`)은 그대로다
+- 짖기(`PetMouth`, `Pet/Resources/BesideSounds/bark.wav`): 머리 뼈에서 소리(spatialBlend 0.6)를 내고 Jaw 를 0.3 s 벌린다. 소리는 BigSoundBank "Barking dog #2"(ID 2954, CC0)의 4.98~5.75 s(0.77 s, 페이드, 피크 -1 dB, 48 kHz 모노). 출처는 같은 폴더 `SOURCES.txt`
+- 실패 화면 버튼 "다른 사진으로 다시 만들기" → "홈으로". 안내 카드 글이 바뀔 때 다른 글이 한 프레임 보이던 것 고침(`SetHint` 에서 바로 크기 맞춤)
+- 그림자 계단 현상(11-30, 기기에서 맞춘 값): 씬 조명 각도 50→60°, 그림자 바닥면 크기 1.6→2.2, `ShadowCatcher_Mat` 가장자리 흐림 0.35→0.25, `URP-Performant` 그림자 거리 3→2 m. 씬에 `FurBenchmark` 새 설정값도 저장됨
+- 측정: `animation_play` 는 '앉아'(`clip=Sit`)만 센다. 부르기·쓰다듬기·이동·엎드리기는 이벤트가 없다. 새 이벤트는 서버 쪽과 맞춘 뒤 [계획]
+- 한계: 엎드린 자세에서 접힌 엉덩이(허벅지 뒤) 일부가 털이 없는 것처럼 보인다. 접힌 곳에서 스키닝 삼각형이 뒤집혀 셸 털(Cull Back)이 그려지지 않기 때문이다. 관절을 더 펴면 자세가 부자연스러워져 모델 한계로 둔다
+
 ## 2026-11-30 (탭한 곳으로 걸어가기)
 
 batchmode 컴파일 `error CS` 0, 바꾼 파일의 새 경고 0 [구현됨]. 에디터 XR Simulation·기기 확인은 [계획]이다(기기는 Unity 팀원, 12/01 리허설 전에 확인되면 시연 APK 에 넣음). 코드는 Copilot 이 명세대로 쓰고 Claude Code 가 리뷰했다.

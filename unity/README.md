@@ -34,8 +34,13 @@ unity/
       │  ├─ FurNoise.cs           # 털 자리 노이즈 텍스처(256², 밉맵) 생성
       │  └─ ShadowCatcher.shader  # 그림자만 보이는 투명 바닥면 (+ ShadowCatcher_Mat)
       ├─ Pet/
-      │  ├─ PetAnimationPlayer.cs # 리깅 GLB 의 클립 재생 (Idle/Walk/Sit/TailWag/HeadTilt)
-      │  └─ PetWalker.cs          # 탭한 바닥으로 걸어가기 (Walk 클립 + 루트 이동, 보폭 속도 재기, 실행 중 스스로 생김)
+      │  ├─ PetAnimationPlayer.cs # 리깅 GLB 의 클립 재생 (Idle/Walk/Sit/TailWag/HeadTilt, Rest 레이어)
+      │  ├─ PetWalker.cs          # 탭한 바닥으로 걸어가기 (Walk 클립 + 루트 이동, 보폭 속도 재기, 실행 중 스스로 생김)
+      │  ├─ PetWalkGate.cs        # 걷기를 막는 쪽 모음 (엎드리기·상호작용·FurLab)
+      │  ├─ PetLiePose.cs         # 엎드린 자세·중간 자세 뼈 회전 (로더가 Lie·LieMid·Sit 클립으로 만듦)
+      │  ├─ Behaviour/            # 실행 중 스스로 붙는 행동: PetLookAt(고개 따라보기)·PetRest(엎드리기)·
+      │  │                        #   PetInteractions(상호작용 버튼)·PetMouth(짖기)·PetRig·PetBehaviours
+      │  └─ Resources/BesideSounds/ # bark.wav (CC0, 출처 SOURCES.txt)
       ├─ Metrics/
       │  ├─ MetricsRecorder.cs    # metrics.csv 기록, 구간별 JSON 로그, FPS·메모리 샘플링
       │  └─ FpsOverlay.cs         # 화면 FPS 표시 (세 손가락 탭으로 켜고 끔)
@@ -53,6 +58,7 @@ unity/
          ├─ ModelPreview.cs       # 배치 전 3D 미리보기 (RenderTexture)
          └─ Designed/
             ├─ DesignKit.cs       # 디자인 토큰, 둥근 위젯
+            ├─ LongPress.cs       # 버튼 길게 누르기(0.5 s) → 설명
             └─ DesignedUIController.cs # 시안 적용 UI: 홈·사진 확인·만드는 중·미리보기·AR·실패·서버 설정
 ```
 
@@ -64,8 +70,9 @@ unity/
 - **[구현됨]** 런타임 로더: 정면 보정(`modelFacing`, 머리 → +Z), 최장 축 0.6 m 정규화(기본), 발바닥 원점, BoxCollider, glTFast 머티리얼 → URP/Lit 교체(빌드 셰이더 누락 방지), 쉘 털 v2·그림자 바닥면(아래 [미검증] 줄). 새 모델이 0번 칸을 바꾸면 이전 모델(템플릿·import·머티리얼·털 지도)을 해제한다(배치된 복사본이 남아 있으면 둔다).
 - **[미검증]** 쉘 털 v2·그림자 바닥면(브랜치 `Unity` 4e6f190, 2026-11-21 main 에 옮김. main 에 합친 코드는 컴파일만 확인했고, 기기 확인은 연구용 프로젝트에서 브랜치 코드로 했다 — 아래 [검증됨] 줄): 그림자 바닥면은 배치 뒤 바닥 점을 숨겨도 펫 아래 그림자를 남긴다(템플릿 아래 Quad, `ShadowCatcher_Mat`, 콜라이더 없음). 쉘 털 v2 는 GLB 털 맵(`extras.beside`)으로 그 개의 털을 그린다. GLB 에 TANGENT 가 있으면 털이 결 방향으로 눕는다 — **main 의 변환기 GLB 에는 TANGENT 가 없어 지금은 털 결을 끄고 법선 쪽으로 세운다**([docs/FUR_RENDERING.md](docs/FUR_RENDERING.md) §1). 펫이 화면의 20%→60% 를 차지하면 쉘을 20겹→10겹으로 줄인다. 리깅 메시는 프레임당 한 번 `BakeMesh` 해 공유하고(`FurPose`), 크기 1 행렬 + `_FurUnitScale` 로 그려 리깅 모델 털이 약 0.36배로 작게 그려지던 문제를 고쳤다. 지워진 모델의 굽기 메시는 `OnDestroy` 에서 해제한다.
 - **[미검증]** 털 측정 도구 FurLab(측정 전용. main 에 합친 코드는 컴파일만 확인했고, 아래 [실험 결과] 는 연구용 프로젝트에서 브랜치 코드로 잰 것): 털 방식(없음·노멀맵·쉘·핀·가닥)과 최적화 조건을 바꿔 가며 펫 1마리당 GPU 시간(msPerPet)을 잰다. 네 손가락 탭(에디터 F9)으로 패널을 연다. FPS 표시(`FpsOverlay`)는 세 손가락 탭.
-- **[구현됨]** 리깅 GLB 애니메이션: glTFast 레거시 Animation 으로 클립 재생, AR 화면 동작 버튼(걷기/앉기/꼬리/갸웃/기본), 실제 재생 중인 클립에 맞춘 버튼 강조. 에디터 단축키 1~5.
-- **[미검증]** 탭한 곳으로 걸어가기(`PetWalker`, 2026-11-30. batchmode 컴파일만 확인, 에디터·기기 확인 [계획]): 리깅 강아지를 놓은 뒤 바닥을 짧게 탭하면 그쪽으로 몸을 돌려 `Walk` 로 걸어가고, 도착하면 `Idle`. `Walk` 는 제자리 클립이라 루트를 옮긴다. 속도는 강아지마다 처음 걸을 때 `Walk` 클립에서 발이 바닥에 닿은 채 뒤로 가는 속도로 잰다(값이 이상하면 몸 길이 × 0.7 /s). 강아지·버튼 위 탭, 끌기·핀치·비틀기는 걷기가 아니다. 인식된 면이 강아지 발보다 10 cm 넘게 높거나 낮거나 3 m 넘게 멀면 안내만 띄운다. 끄는 방법은 코드 상수 `PetWalker.TapToWalk` 뿐이다. 탭 걷기는 제품 이벤트 `animation_play` 로 세지 않는다. 한계: 바닥 인식이 수평 전용(씬 `m_DetectionMode: 1`)이라 벽을 탭하면 3 m 안일 때 벽 너머 쪽으로, 평면으로 인식되지 않은 탁자를 탭하면 탁자 아래 바닥 쪽으로 걸어간다(벽을 뚫고 지나간다).
+- **[구현됨]** 리깅 GLB 애니메이션: glTFast 레거시 Animation 으로 클립 재생, AR 화면 "상호작용" 버튼(2026-12-01, 아래 [검증됨] 줄 — 그 전의 동작 칩 다섯 개를 바꿈). 에디터 단축키 1~5.
+- **[미검증]** 탭한 곳으로 걸어가기(`PetWalker`, 2026-11-30. batchmode 컴파일만 확인, 에디터·기기 확인 [계획]): 리깅 강아지를 놓은 뒤 바닥을 짧게 탭하면 그쪽으로 몸을 돌려 `Walk` 로 걸어가고, 도착하면 `Idle`. `Walk` 는 제자리 클립이라 루트를 옮긴다. 속도는 강아지마다 처음 걸을 때 `Walk` 클립에서 발이 바닥에 닿은 채 뒤로 가는 속도로 잰다(값이 이상하면 몸 길이 × 0.7 /s). 강아지·버튼 위 탭, 끌기·핀치·비틀기는 걷기가 아니다. 인식된 면이 강아지 발보다 10 cm 넘게 높거나 낮거나 3 m 넘게 멀면 안내만 띄운다. 끄는 방법은 코드 상수 `PetWalker.TapToWalk` 뿐이다. 탭 걷기는 제품 이벤트 `animation_play` 로 세지 않는다. 한계: 바닥 인식이 수평 전용(씬 `m_DetectionMode: 1`)이라 벽을 탭하면 3 m 안일 때 벽 너머 쪽으로, 평면으로 인식되지 않은 탁자를 탭하면 탁자 아래 바닥 쪽으로 걸어간다(벽을 뚫고 지나간다). 2026-12-01부터 "상호작용 > 이동"을 켰을 때만 걷는다.
+- **[검증됨]** 상호작용·엎드리기·고개 따라보기(2026-12-01, 기기 확인. 자세한 내용은 [CHANGELOG.md](CHANGELOG.md) 2026-12-01): "상호작용" 버튼을 누르면 부르기(사용자 쪽으로 돌아 고개 갸웃)·앉아(사용자 쪽으로 돌아 앉음)·쓰다듬기(켜고 끔. 누르는 동안 꼬리 흔들기, 떼면 짖기)·이동(켜고 끔. 켜졌을 때만 바닥 탭으로 걸어감)이 펼쳐지고, 길게 누르면 위 안내 카드에 설명이 나온다. 상호작용 없이 20 s 서 있으면 엉덩이부터 엎드리고(스핑크스 자세), 아무 터치에나 앞부터 일어난다. 고개는 평소 사용자 쪽을 조금 따르고 가끔 둘러본다. 앱이 GLB 의 `Sit`·`TailWag` 을 자체 클립으로 바꾼다. 한계: 엎드린 자세에서 접힌 엉덩이 일부의 털이 빠져 보인다(모델 한계).
 - **[구현됨]** AR 배치 규칙: 1마리 제한(추가 터치 무시), 바닥에만 배치(벽·천장 차단), 배치 후 바닥 점 숨김, **"AR로 배치하기" 이후에만 바닥 인식**(다른 화면에서는 인식 중지, 진입 시 세션 리셋).
 - **[구현됨]** 측정: 구간별 JSON 로그(`[BesideMetric]`), `metrics.csv`(e2eMs 는 첫 AR 배치 시점), 배치 후 30초 FPS·메모리.
 - **[구현됨]** UI 두 종류: 기본 UI(`MainUIController`)와 디자인 UI(`DesignedUIController`). 둘 다 붙이고 하나만 켠다(화면은 `OnEnable` 에서 생성되므로 꺼진 쪽은 나타나지 않는다). 디자인 UI: 갤러리 선택, 사진 확인, 진행 단계, 미리보기, AR 3단계 안내, 상단 안내 닫기(×), 하단 버튼 숨기기/보기, 서버 설정 화면, 템플릿 UI 자동 숨김.
@@ -208,7 +215,7 @@ APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.a
 | 털이 결 없이 곧게 섬 | GLB 에 TANGENT 없음(지금 main 변환기) | 알려진 상태. [FUR_RENDERING.md](docs/FUR_RENDERING.md) §1 |
 | 바닥 점을 숨기면 그림자가 사라짐 | 그림자 받을 면 없음 | `ModelLoader` 의 Shadow Catcher Material 연결 |
 
-폰 로그는 Package Manager 의 **Android Logcat** 설치 후 `Window > Analysis > Android Logcat` 에서 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate` 로 검색한다.
+폰 로그는 Package Manager 의 **Android Logcat** 설치 후 `Window > Analysis > Android Logcat` 에서 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate`, `PetWalker`, `PetRest`, `PetLookAt` 로 검색한다.
 
 ## 테스트 시나리오
 
@@ -219,10 +226,17 @@ APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.a
 | 배치 제한 | 바닥을 여러 번 터치 | 1마리만 유지, 추가 터치 무시 |
 | 벽 차단 | 벽·천장 터치 / 가운데 놓기 | 생성 안 됨 |
 | 바닥 점 숨김 | 배치 → "다시 배치" | 배치 후 점 사라짐, 지우면 다시 표시 |
-| 애니메이션 | 리깅 GLB 배치 → 걷기/앉기/꼬리/갸웃/기본 | 동작 전환, 강조가 실제 동작을 따라감, 다시 배치하면 "기본" |
-| 걸어가기 — 바닥 탭 [계획] | 리깅 GLB 배치 → 강아지 옆 바닥을 짧게 탭 → 걷는 중 다른 곳 탭 | 몸을 돌려 걷기 동작으로 걸어가고 도착하면 기본 자세. 두 번째 탭은 목표만 바꿈. 로그 `[PetWalker] stride v=… fallback=…` 한 번(값을 기록), 탭 걷기로는 `[BesideEvent] animation_play` 가 나가지 않음, 칩 강조는 걷기 → 기본 |
+| 상호작용 펼치기 | 리깅 GLB 배치 → "상호작용" | 부르기·앉아·쓰다듬기·이동 네 버튼이 펼쳐짐. 다시 누르면 접힘 |
+| 상호작용 설명 | 네 버튼 중 하나를 0.5 s 넘게 누름 | 위쪽 안내 카드에 설명 4 s, 동작은 실행 안 됨 |
+| 부르기 | 강아지가 옆이나 뒤를 볼 때 "부르기" (작은 각도도) | 걷는 동작으로 제자리에서 사용자 쪽으로 돈 뒤 고개 갸웃, 잠시 바라봄. 도는 동안 버튼 강조 |
+| 앉아 | "앉아" | 사용자 쪽으로 돈 뒤 사용자를 보며 앉았다 일어남. 로그 `[BesideEvent] animation_play` (`clip=Sit`) |
+| 쓰다듬기 | "쓰다듬기" 켬 → 강아지를 누르고 있다가 뗌 → 짖는 중 다시 누름 | 누르는 동안 꼬리만 흔들고 사용자를 봄, 손가락으로 옮겨지지 않음 / 떼면 "멍" 한 번 / 소리가 끊기지 않음 |
+| 이동 | "이동" 켬 → 바닥 탭 / 끄고 바닥 탭 / 쓰다듬기 켬 | 걸어감 / 걷지 않음 / 이동이 꺼짐 |
+| 엎드리기 | 배치 뒤 20 s 아무것도 안 함 → 바닥 탭 → 다시 바닥 탭(이동 켬) | 엉덩이부터 엎드리고 고개는 계속 살짝 움직임 / 앞부터 일어남(걷지 않음) / 걸어감. 로그 `[PetRest] lie down …`·`stand up …` |
+| 엎드린 채 버튼 | 엎드린 상태에서 "부르기" 또는 "앉아" | 일어난 뒤 그 동작 |
+| 걸어가기 — 바닥 탭 [계획] | 리깅 GLB 배치 → "상호작용 > 이동" 켬 → 강아지 옆 바닥을 짧게 탭 → 걷는 중 다른 곳 탭 | 몸을 돌려 걷기 동작으로 걸어가고 도착하면 기본 자세. 두 번째 탭은 목표만 바꿈. 로그 `[PetWalker] stride v=… fallback=…` 한 번(값을 기록), 탭 걷기로는 `[BesideEvent] animation_play` 가 나가지 않음, 칩 강조는 걷기 → 기본 |
 | 걸어가기 — 강아지 탭 [계획] | 강아지 몸을 짧게 탭 | 걷지 않음 |
-| 걸어가기 — 버튼 [계획] | 동작 칩·버튼 위 탭 / 걷는 중 칩 누름 | 걷지 않음 / 멈추고 그 칩 동작, 강조도 그 칩 |
+| 걸어가기 — 버튼 [계획] | 상호작용 버튼 위 탭 / 걷는 중 "부르기"·"앉아" | 걷지 않음 / 멈추고 그 동작 |
 | 걸어가기 — 제스처 [계획] | 강아지 밖에서 시작한 끌기·핀치·비틀기, 1초 넘게 누르기 | 걷지 않음 |
 | 걸어가기 — 잡기 [계획] | 걷는 중 강아지를 한 손가락으로 끎 | 멈추고 기본 자세, 끄는 대로 옮겨짐 |
 | 걸어가기 — 거절 [계획] | 인식된 탁자 면(10 cm 넘게 높음) 탭 / 3 m 넘게 먼 바닥 탭 | 디자인 UI 토스트 3초 "강아지가 있는 바닥을 눌러 주세요" / "조금 더 가까운 바닥을 눌러 주세요" |
@@ -286,7 +300,7 @@ AnimalLift(SMAL 계열 canonical 메시) 출력에 SMAL 뼈대·웨이트를 입
 | 항목 | 값 |
 |---|---|
 | 뼈대 | 36개 (Root, Pelvis, Spine1~5, Chest, 네 다리 각 4, Neck, Head, Jaw, Tail1~7, Ear_L/R) |
-| 클립 | `Idle`(4 s, 반복) · `Walk`(1 s, 반복, 제자리) · `TailWag`(0.5 s, 반복) · `HeadTilt`(3 s, 1회 후 Idle) · `Sit`(3 s, 1회 후 Idle) |
+| 클립 | `Idle`(4 s, 반복) · `Walk`(1 s, 반복, 제자리) · `TailWag`(0.5 s, 반복) · `HeadTilt`(3 s, 1회 후 Idle) · `Sit`(3 s, 1회 후 Idle). 앱은 `Sit`·`TailWag` 을 자체 클립으로 바꾼다(2026-12-01, `RuntimeModelLoader.ReplaceSit`·`ReplaceTailWag`) |
 | 정점당 뼈 | 최대 4 (Unity 기본 Skin Weights 와 호환) |
 | 좌표 | 머리 +Z, 발바닥 y = 0, 최장 축 1 m (GLB_SPEC 정규화) → 앱 Model Facing PlusZ, LongestAxis 0.6 |
 | 텍스처 | 1장(`pet_body`), 기존 OBJ 와 같은 UV 라 털 지도 공용 |
