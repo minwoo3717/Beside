@@ -1,0 +1,4 @@
+jobId,uploadMs,waitMs,downloadMs,loadMs,e2eMs,avgFps,minFps,memMB,device
+bba1f4b0-24cf-4d12-88b7-7fa70395b673,91,11043,464,366,52761,30.0,28.9,213,"samsung SM-S947N"
+ec810326-e868-4844-bb23-a1ddf57ee0c3,875,8676,492,252,19821,30.0,27.5,213,"samsung SM-S947N"
+f5248fa2-82af-40f6-acdc-b1b8f5f32dcd,94,12832,432,83,23434,30.0,15.0,214,"samsung SM-S947N"

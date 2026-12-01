@@ -33,7 +33,14 @@ unity/
       │  ├─ ShellFurRenderer.cs   # 쉘 털 그리기, 화면 차지율에 따른 쉘 수 자동 조절, 스프링 물리
       │  ├─ FurNoise.cs           # 털 자리 노이즈 텍스처(256², 밉맵) 생성
       │  └─ ShadowCatcher.shader  # 그림자만 보이는 투명 바닥면 (+ ShadowCatcher_Mat)
-      ├─ Pet/PetAnimationPlayer.cs # 리깅 GLB 의 클립 재생 (Idle/Walk/Sit/TailWag/HeadTilt)
+      ├─ Pet/
+      │  ├─ PetAnimationPlayer.cs # 리깅 GLB 의 클립 재생 (Idle/Walk/Sit/TailWag/HeadTilt, Rest 레이어)
+      │  ├─ PetWalker.cs          # 탭한 바닥으로 걸어가기 (Walk 클립 + 루트 이동, 보폭 속도 재기, 실행 중 스스로 생김)
+      │  ├─ PetWalkGate.cs        # 걷기를 막는 쪽 모음 (엎드리기·상호작용·FurLab)
+      │  ├─ PetLiePose.cs         # 엎드린 자세·중간 자세 뼈 회전 (로더가 Lie·LieMid·Sit 클립으로 만듦)
+      │  ├─ Behaviour/            # 실행 중 스스로 붙는 행동: PetLookAt(고개 따라보기)·PetRest(엎드리기)·
+      │  │                        #   PetInteractions(상호작용 버튼)·PetMouth(짖기)·PetRig·PetBehaviours
+      │  └─ Resources/BesideSounds/ # bark.wav (CC0, 출처 SOURCES.txt)
       ├─ Metrics/
       │  ├─ MetricsRecorder.cs    # metrics.csv 기록, 구간별 JSON 로그, FPS·메모리 샘플링
       │  └─ FpsOverlay.cs         # 화면 FPS 표시 (세 손가락 탭으로 켜고 끔)
@@ -51,6 +58,7 @@ unity/
          ├─ ModelPreview.cs       # 배치 전 3D 미리보기 (RenderTexture)
          └─ Designed/
             ├─ DesignKit.cs       # 디자인 토큰, 둥근 위젯
+            ├─ LongPress.cs       # 버튼 길게 누르기(0.5 s) → 설명
             └─ DesignedUIController.cs # 시안 적용 UI: 홈·사진 확인·만드는 중·미리보기·AR·실패·서버 설정
 ```
 
@@ -62,7 +70,9 @@ unity/
 - **[구현됨]** 런타임 로더: 정면 보정(`modelFacing`, 머리 → +Z), 최장 축 0.6 m 정규화(기본), 발바닥 원점, BoxCollider, glTFast 머티리얼 → URP/Lit 교체(빌드 셰이더 누락 방지), 쉘 털 v2·그림자 바닥면(아래 [미검증] 줄). 새 모델이 0번 칸을 바꾸면 이전 모델(템플릿·import·머티리얼·털 지도)을 해제한다(배치된 복사본이 남아 있으면 둔다).
 - **[미검증]** 쉘 털 v2·그림자 바닥면(브랜치 `Unity` 4e6f190, 2026-11-21 main 에 옮김. main 에 합친 코드는 컴파일만 확인했고, 기기 확인은 연구용 프로젝트에서 브랜치 코드로 했다 — 아래 [검증됨] 줄): 그림자 바닥면은 배치 뒤 바닥 점을 숨겨도 펫 아래 그림자를 남긴다(템플릿 아래 Quad, `ShadowCatcher_Mat`, 콜라이더 없음). 쉘 털 v2 는 GLB 털 맵(`extras.beside`)으로 그 개의 털을 그린다. GLB 에 TANGENT 가 있으면 털이 결 방향으로 눕는다 — **main 의 변환기 GLB 에는 TANGENT 가 없어 지금은 털 결을 끄고 법선 쪽으로 세운다**([docs/FUR_RENDERING.md](docs/FUR_RENDERING.md) §1). 펫이 화면의 20%→60% 를 차지하면 쉘을 20겹→10겹으로 줄인다. 리깅 메시는 프레임당 한 번 `BakeMesh` 해 공유하고(`FurPose`), 크기 1 행렬 + `_FurUnitScale` 로 그려 리깅 모델 털이 약 0.36배로 작게 그려지던 문제를 고쳤다. 지워진 모델의 굽기 메시는 `OnDestroy` 에서 해제한다.
 - **[미검증]** 털 측정 도구 FurLab(측정 전용. main 에 합친 코드는 컴파일만 확인했고, 아래 [실험 결과] 는 연구용 프로젝트에서 브랜치 코드로 잰 것): 털 방식(없음·노멀맵·쉘·핀·가닥)과 최적화 조건을 바꿔 가며 펫 1마리당 GPU 시간(msPerPet)을 잰다. 네 손가락 탭(에디터 F9)으로 패널을 연다. FPS 표시(`FpsOverlay`)는 세 손가락 탭.
-- **[구현됨]** 리깅 GLB 애니메이션: glTFast 레거시 Animation 으로 클립 재생, AR 화면 동작 버튼(걷기/앉기/꼬리/갸웃/기본), 실제 재생 중인 클립에 맞춘 버튼 강조. 에디터 단축키 1~5.
+- **[구현됨]** 리깅 GLB 애니메이션: glTFast 레거시 Animation 으로 클립 재생, AR 화면 "상호작용" 버튼(2026-12-01, 아래 [검증됨] 줄 — 그 전의 동작 칩 다섯 개를 바꿈). 에디터 단축키 1~5.
+- **[검증됨]** 탭한 곳으로 걸어가기(`PetWalker`, 2026-11-30. 2026-12-01 기기에서 '이동'을 켜고 바닥 탭으로 걸어가기 확인. 거절 안내 같은 세부 경우는 아래 테스트 시나리오의 [계획] 줄): 리깅 강아지를 놓은 뒤 바닥을 짧게 탭하면 그쪽으로 몸을 돌려 `Walk` 로 걸어가고, 도착하면 `Idle`. `Walk` 는 제자리 클립이라 루트를 옮긴다. 속도는 강아지마다 처음 걸을 때 `Walk` 클립에서 발이 바닥에 닿은 채 뒤로 가는 속도로 잰다(값이 이상하면 몸 길이 × 0.7 /s). 강아지·버튼 위 탭, 끌기·핀치·비틀기는 걷기가 아니다. 인식된 면이 강아지 발보다 10 cm 넘게 높거나 낮거나 3 m 넘게 멀면 안내만 띄운다. 끄는 방법은 코드 상수 `PetWalker.TapToWalk` 뿐이다. 탭 걷기는 제품 이벤트 `animation_play` 로 세지 않는다. 한계: 바닥 인식이 수평 전용(씬 `m_DetectionMode: 1`)이라 벽을 탭하면 3 m 안일 때 벽 너머 쪽으로, 평면으로 인식되지 않은 탁자를 탭하면 탁자 아래 바닥 쪽으로 걸어간다(벽을 뚫고 지나간다). 2026-12-01부터 "상호작용 > 이동"을 켰을 때만 걷는다.
+- **[검증됨]** 상호작용·엎드리기·고개 따라보기(2026-12-01, 기기 확인. 자세한 내용은 [CHANGELOG.md](CHANGELOG.md) 2026-12-01): "상호작용" 버튼을 누르면 부르기(사용자 쪽으로 돌아 고개 갸웃)·앉아(사용자 쪽으로 돌아 앉음)·쓰다듬기(켜고 끔. 누르는 동안 꼬리 흔들기, 떼면 짖기)·이동(켜고 끔. 켜졌을 때만 바닥 탭으로 걸어감)이 펼쳐지고, 길게 누르면 위 안내 카드에 설명이 나온다. 상호작용 없이 20 s 서 있으면 엉덩이부터 엎드리고(스핑크스 자세), 아무 터치에나 앞부터 일어난다. 고개는 평소 사용자 쪽을 조금 따르고 가끔 둘러본다. 앱이 GLB 의 `Sit`·`TailWag` 을 자체 클립으로 바꾼다. 한계: 엎드린 자세에서 접힌 엉덩이 일부의 털이 빠져 보인다(모델 한계).
 - **[구현됨]** AR 배치 규칙: 1마리 제한(추가 터치 무시), 바닥에만 배치(벽·천장 차단), 배치 후 바닥 점 숨김, **"AR로 배치하기" 이후에만 바닥 인식**(다른 화면에서는 인식 중지, 진입 시 세션 리셋).
 - **[구현됨]** 측정: 구간별 JSON 로그(`[BesideMetric]`), `metrics.csv`(e2eMs 는 첫 AR 배치 시점), 배치 후 30초 FPS·메모리.
 - **[구현됨]** UI 두 종류: 기본 UI(`MainUIController`)와 디자인 UI(`DesignedUIController`). 둘 다 붙이고 하나만 켠다(화면은 `OnEnable` 에서 생성되므로 꺼진 쪽은 나타나지 않는다). 디자인 UI: 갤러리 선택, 사진 확인, 진행 단계, 미리보기, AR 3단계 안내, 상단 안내 닫기(×), 하단 버튼 숨기기/보기, 서버 설정 화면, 템플릿 UI 자동 숨김.
@@ -76,7 +86,7 @@ unity/
 - **[미검증]** 2026-11-20 코드 리뷰 수정(다운로드 오류 응답 처리, 업로드 실패 재시도, 취소한 로드 버림, 이전 모델·확인 화면 썸네일 해제, 기본 UI "새로 만들기" 의 배치 모델 지우기)은 Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다(오류 0, 경고는 main 과 같은 36개). 에디터 Play·기기 확인 전이다.
 - **[미검증]** 대기열 상한(503 `QUEUE_FULL` + `Retry-After`, 안건 #21 2026-11-21 결정·`api-v1.1`, 운영 서버는 이 대응이 든 새 빌드를 깐 뒤에 켠다 — [ERROR_CODES.md](../docs/api/ERROR_CODES.md) '대기열 상한') 대응: 문구, 다시 시도 대상, `Retry-After`(양의 정수 초) 동안 "다시 시도" 와 새 사진 생성("처음부터" 뒤) 잠금과 남은 시간 표시, 자동 재전송 없음. 거절된 생성은 같은 사진·같은 `Idempotency-Key` 로, 거절된 `/retry` 는 `/retry` 로 다시 보낸다. Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다: 오류 0, 경고 39줄(CS0618 36 + UAC1001 3), 같은 방법으로 컴파일한 main 과 같음(줄 번호만 다름). 에디터 Play·기기 확인은 [계획](아래 "대기열 상한" 시나리오).
 - **[미검증]** main 병합 코드의 리깅 모델 털·쉘 털 v2·서버 GLB 털 맵(기기), 중저가 기기 FPS, Cloudflare 터널 경유 전체 흐름, 실패 시나리오(fail.jpg, 서버 종료, 생성 중 앱 종료), 기기 `metrics.csv` 회수. [PLAN.md](../docs/PLAN.md) 3·4단계.
-- **[계획]** 화질 옵션(낮음: 노멀맵 / 중간: 쉘 8겹 / 높음: 쉘 20겹 + 자동 조절, 3차 멘토링 제안), 털 색 보존·귀 가장자리 초록 번짐(서버 `--pad-texture` 선택 기능을 켤지 결정), 털 결용 TANGENT(서버 또는 앱)와 결 맵 G 부호 결정, 부위별 털(꼬리·귀만 가닥), 블라인드 화질 평가. 리깅 다음 단계(아래 "리깅 GLB" 참고): 바닥 위 걷기, 실제 사진 E2E 측정, 자세 따라하기. 그 밖에 터치 상호작용, 분류 모델(Jev) 연동, 크래시 수집(Sentry/Crashlytics).
+- **[계획]** 화질 옵션(낮음: 노멀맵 / 중간: 쉘 8겹 / 높음: 쉘 20겹 + 자동 조절, 3차 멘토링 제안), 털 색 보존·귀 가장자리 초록 번짐(서버 `--pad-texture` 선택 기능을 켤지 결정), 털 결용 TANGENT(서버 또는 앱)와 결 맵 G 부호 결정, 부위별 털(꼬리·귀만 가닥), 블라인드 화질 평가. 리깅 다음 단계(아래 "리깅 GLB" 참고): 실제 사진 E2E 측정, 자세 따라하기. 그 밖에 터치 상호작용, 분류 모델(Jev) 연동, 크래시 수집(Sentry/Crashlytics).
 
 ## 환경 (실제 프로젝트 값)
 
@@ -205,7 +215,7 @@ APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.a
 | 털이 결 없이 곧게 섬 | GLB 에 TANGENT 없음(지금 main 변환기) | 알려진 상태. [FUR_RENDERING.md](docs/FUR_RENDERING.md) §1 |
 | 바닥 점을 숨기면 그림자가 사라짐 | 그림자 받을 면 없음 | `ModelLoader` 의 Shadow Catcher Material 연결 |
 
-폰 로그는 Package Manager 의 **Android Logcat** 설치 후 `Window > Analysis > Android Logcat` 에서 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate` 로 검색한다.
+폰 로그는 Package Manager 의 **Android Logcat** 설치 후 `Window > Analysis > Android Logcat` 에서 `BesideMetric`, `RuntimeModelLoader`, `JobManager`, `SpawnLimiter`, `PlaneScanGate`, `PetWalker`, `PetRest`, `PetLookAt` 로 검색한다.
 
 ## 테스트 시나리오
 
@@ -216,7 +226,23 @@ APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.a
 | 배치 제한 | 바닥을 여러 번 터치 | 1마리만 유지, 추가 터치 무시 |
 | 벽 차단 | 벽·천장 터치 / 가운데 놓기 | 생성 안 됨 |
 | 바닥 점 숨김 | 배치 → "다시 배치" | 배치 후 점 사라짐, 지우면 다시 표시 |
-| 애니메이션 | 리깅 GLB 배치 → 걷기/앉기/꼬리/갸웃/기본 | 동작 전환, 강조가 실제 동작을 따라감, 다시 배치하면 "기본" |
+| 상호작용 펼치기 | 리깅 GLB 배치 → "상호작용" | 부르기·앉아·쓰다듬기·이동 네 버튼이 펼쳐짐. 다시 누르면 접힘 |
+| 상호작용 설명 | 네 버튼 중 하나를 0.5 s 넘게 누름 | 위쪽 안내 카드에 설명 4 s, 동작은 실행 안 됨 |
+| 부르기 | 강아지가 옆이나 뒤를 볼 때 "부르기" (작은 각도도) | 걷는 동작으로 제자리에서 사용자 쪽으로 돈 뒤 고개 갸웃, 잠시 바라봄. 도는 동안 버튼 강조 |
+| 앉아 | "앉아" | 사용자 쪽으로 돈 뒤 사용자를 보며 앉았다 일어남. 로그 `[BesideEvent] animation_play` (`clip=Sit`) |
+| 쓰다듬기 | "쓰다듬기" 켬 → 강아지를 누르고 있다가 뗌 → 짖는 중 다시 누름 | 누르는 동안 꼬리만 흔들고 사용자를 봄, 손가락으로 옮겨지지 않음 / 떼면 "멍" 한 번 / 소리가 끊기지 않음 |
+| 이동 | "이동" 켬 → 바닥 탭 / 끄고 바닥 탭 / 쓰다듬기 켬 | 걸어감 / 걷지 않음 / 이동이 꺼짐 |
+| 엎드리기 | 배치 뒤 20 s 아무것도 안 함 → 바닥 탭 → 다시 바닥 탭(이동 켬) | 엉덩이부터 엎드리고 고개는 계속 살짝 움직임 / 앞부터 일어남(걷지 않음) / 걸어감. 로그 `[PetRest] lie down …`·`stand up …` |
+| 엎드린 채 버튼 | 엎드린 상태에서 "부르기" 또는 "앉아" | 일어난 뒤 그 동작 |
+| 걸어가기 — 바닥 탭 | 리깅 GLB 배치 → "상호작용 > 이동" 켬 → 강아지 옆 바닥을 짧게 탭 → 걷는 중 다른 곳 탭 | 몸을 돌려 걷기 동작으로 걸어가고 도착하면 기본 자세. 두 번째 탭은 목표만 바꿈. 로그 `[PetWalker] stride v=… fallback=…` 한 번(값을 기록), 탭 걷기로는 `[BesideEvent] animation_play` 가 나가지 않음, 칩 강조는 걷기 → 기본 |
+| 걸어가기 — 강아지 탭 [계획] | 강아지 몸을 짧게 탭 | 걷지 않음 |
+| 걸어가기 — 버튼 [계획] | 상호작용 버튼 위 탭 / 걷는 중 "부르기"·"앉아" | 걷지 않음 / 멈추고 그 동작 |
+| 걸어가기 — 제스처 [계획] | 강아지 밖에서 시작한 끌기·핀치·비틀기, 1초 넘게 누르기 | 걷지 않음 |
+| 걸어가기 — 잡기 [계획] | 걷는 중 강아지를 한 손가락으로 끎 | 멈추고 기본 자세, 끄는 대로 옮겨짐 |
+| 걸어가기 — 거절 [계획] | 인식된 탁자 면(10 cm 넘게 높음) 탭 / 3 m 넘게 먼 바닥 탭 | 디자인 UI 토스트 3초 "강아지가 있는 바닥을 눌러 주세요" / "조금 더 가까운 바닥을 눌러 주세요" |
+| 걸어가기 — 정적 모델 [계획] | 리깅 없는 GLB 배치 → 바닥 탭 | 아무 일 없음, 안내 문구는 예전 그대로("한 손가락으로 옮기고…") |
+| 걸어가기 — Move 모드 [계획] | `SpawnLimiter` Mode = Move → 바닥 탭 | 지금처럼 그 자리에 다시 놓기만 함 |
+| 걸어가기 — 놓기·화면 이동·FurLab [계획] | 놓는 탭 / 걷는 중 홈으로 갔다 돌아옴 / FurLab 패널을 연 채 바닥 탭 | 놓는 탭은 걷기 아님 / 멈추고 기본 자세 / 걷지 않음 |
 | 서버 변경 | 서버 설정 → 터널 주소 → 연결 확인 → 저장 | "연결됨 · mock/mock", 모바일 데이터로 전체 흐름 |
 | 실패 + 재시도 | 파일명에 `fail` 이 든 사진(기본 UI 의 "실패 테스트") → "다시 시도" | 실패 화면 → `/retry` → 다시 폴링 → **다시 실패**(`INFERENCE_FAILED`): Mock 은 retry 때도 같은 사진 이름을 다시 본다. 성공하는 재시도를 보려면 Mock 을 `--mock.worker.fail-when-filename-contains=`(빈 값)로 다시 띄운 뒤 "다시 시도" — FAILED 작업은 H2 에 남아 있다 |
 | 복원 | 생성 중 앱 강제 종료 → 재실행 | 기본 UI: 저장된 jobId 로 폴링 재개. 디자인 UI: 홈에 "만들던 모델이 있어요"(첫 사진 썸네일) → 누르면 진행 화면에서 폴링 재개, 완료된 작업이면 "생성 완료 · 이어서 AR로 보기" → 캐시로 미리보기 |
@@ -274,14 +300,14 @@ AnimalLift(SMAL 계열 canonical 메시) 출력에 SMAL 뼈대·웨이트를 입
 | 항목 | 값 |
 |---|---|
 | 뼈대 | 36개 (Root, Pelvis, Spine1~5, Chest, 네 다리 각 4, Neck, Head, Jaw, Tail1~7, Ear_L/R) |
-| 클립 | `Idle`(4 s, 반복) · `Walk`(1 s, 반복, 제자리) · `TailWag`(0.5 s, 반복) · `HeadTilt`(3 s, 1회 후 Idle) · `Sit`(3 s, 1회 후 Idle) |
+| 클립 | `Idle`(4 s, 반복) · `Walk`(1 s, 반복, 제자리) · `TailWag`(0.5 s, 반복) · `HeadTilt`(3 s, 1회 후 Idle) · `Sit`(3 s, 1회 후 Idle). 앱은 `Sit`·`TailWag` 을 자체 클립으로 바꾼다(2026-12-01, `RuntimeModelLoader.ReplaceSit`·`ReplaceTailWag`) |
 | 정점당 뼈 | 최대 4 (Unity 기본 Skin Weights 와 호환) |
 | 좌표 | 머리 +Z, 발바닥 y = 0, 최장 축 1 m (GLB_SPEC 정규화) → 앱 Model Facing PlusZ, LongestAxis 0.6 |
 | 텍스처 | 1장(`pet_body`), 기존 OBJ 와 같은 UV 라 털 지도 공용 |
 
 - **SMAL 은 학술용 라이선스**라 리깅 GLB 도 파생물로 취급해 공개 레포에 커밋하지 않는다. `sample-dog.glb` 는 이미 추적 중인 파일이므로 `.gitignore` 만으로는 부족하다: 로컬은 `git update-index --assume-unchanged backend/storage/results/sample-dog.glb`, 레포에서 빼려면 백엔드 담당과 `git rm --cached` 후 `.gitignore`.
 - 털 지도 전달(2026-11-21 안건 #4·#14 결정): 서버 GLB 하나(`base.glb`) 안 `extras.beside` 에 털 맵 두 장과 `furLength` 가 들어간다([GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md)). 변환기·리깅 쪽은 PR #25 로 **[구현됨]**(브랜치 `feat/contract-v1.0` 에 합침, 2026-11-21 main 병합). 5차 부하 시험(2026-11-21)에서 볼륨 리포를 main `fe10683` 에 맞춘 Pod 가 만든 GLB 에 털 맵 두 장(`hair_length`·`hair_flow`)과 `furLength` 0.02041 이 들어 있었다 **[실험 결과]**([vm-5th](../docs/perf/load/2026-11-21_vm-5th.md) 1절 '털 맵 확인'). 지금 운영에 붙이는 Pod 가 어느 커밋으로 도는지는 기록이 없다(Pod 를 켤 때 main 을 받는 점은 [GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md) '알려진 점'). 앱은 이 맵을 **작업 흐름(`JobManager` 가 내려받은 GLB 바이트)에서만** 읽는다(`RuntimeModelLoader.TryReadEmbeddedHair`). `ModelLoader` 의 Test Glb Url(URL·로컬 경로)로 연 GLB 는 안의 털 맵을 읽지 않으므로, 그 경로로 털을 보려면 지금처럼 Test Hair Length/Flow Url(로컬 PNG)을 함께 준다(먼저 앱에서 "처음부터"로 저장된 작업을 지운다). 서버 모델의 털을 기기에서 본 기록은 없다 **[계획]**.
-- 다음 단계: ① ~~리깅 모델 털 확인~~ (2026-11 연구용 프로젝트·SM-S947N, 브랜치 코드. main 병합 코드로 다시 확인 [계획]) ② Mock 서버 설정·.gitignore 정리 ③ 바닥 위 걷기(이동 + Walk) ④ ~~GLB_SPEC 에 rigged 추가(노드·클립 이름, 정점당 뼈 4개 이하, 털 지도 전달)~~ — 2026-11-21 GLB_SPEC §3·§3.1(리깅은 선택 항목, 클립 이름 다섯 개)·§4.1(털 맵) ⑤ 추론 서비스에 "추론 → 리깅" 연결 ⑥ 실제 사진 E2E + 측정(리깅·털 켜고 끈 FPS 비교) ⑦ 사진·영상 자세 따라하기(확장).
+- 다음 단계: ① ~~리깅 모델 털 확인~~ (2026-11 연구용 프로젝트·SM-S947N, 브랜치 코드. main 병합 코드로 다시 확인 [계획]) ② Mock 서버 설정·.gitignore 정리 ③ ~~바닥 위 걷기(이동 + Walk)~~ — 2026-11-30 `PetWalker`(탭한 곳으로 걸어가기, 2026-12-01 기기 확인) ④ ~~GLB_SPEC 에 rigged 추가(노드·클립 이름, 정점당 뼈 4개 이하, 털 지도 전달)~~ — 2026-11-21 GLB_SPEC §3·§3.1(리깅은 선택 항목, 클립 이름 다섯 개)·§4.1(털 맵) ⑤ 추론 서비스에 "추론 → 리깅" 연결 ⑥ 실제 사진 E2E + 측정(리깅·털 켜고 끈 FPS 비교) ⑦ 사진·영상 자세 따라하기(확장).
 
 ## 폰 ↔ GPU PC real 서버 (실제 모델 E2E, PLAN 3단계 10-20 주 선행)
 
@@ -317,7 +343,7 @@ real 프로파일은 Spring 과 Python 추론 서비스가 **같은 PC(팀원 GP
 
 ## 직접 할 일
 
-- 바닥 위 걷기 (위 "리깅 GLB" 다음 단계). main 병합 코드로 리깅 모델 털·서버 GLB 털 맵·그림자 바닥면 기기 확인(위 "브랜치 Unity 포트 다시 시험"). 화질 옵션 UI, 중저가 기기 털 측정.
+- 걸어가기 세부 경우 기기 확인(위 테스트 시나리오 '걸어가기' 의 [계획] 줄, 발 미끄러지면 `PetWalker.SpeedMultiplier`). main 병합 코드로 리깅 모델 털·서버 GLB 털 맵·그림자 바닥면 기기 확인(위 "브랜치 Unity 포트 다시 시험"). 화질 옵션 UI, 중저가 기기 털 측정.
 - 발표·배포 빌드 전에 씬의 `FurBenchmark`·`FpsOverlay` 끄기.
 - 실패 시나리오·기기 `metrics.csv` 회수 검증 (PLAN 3·4단계). Wi-Fi 와 터널의 업로드·다운로드 시간 비교.
 - 디자인 UI 마감: Noto Sans KR TTF 넣고 `Font` 연결, 홈 Hero Image 준비.

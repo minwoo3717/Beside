@@ -1,0 +1,7 @@
+Pet sounds (Resources/BesideSounds), loaded by Beside.Pet.PetMouth.
+
+bark.wav
+  Source : "Barking dog #2", BigSoundBank (ID 2954) — https://bigsoundbank.com/barking-dog-2-s2954.html
+  License: CC0 (public domain; attribution not required)
+  Edit   : 2026-12-01 — the single bark at 4.98–5.75 s of the original (18.55 s, 48 kHz 24-bit mono),
+           10 ms fade-in, 150 ms fade-out, peak -1 dB, saved as 48 kHz 16-bit mono WAV.

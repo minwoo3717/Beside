@@ -157,7 +157,7 @@
     setClip("idle");
     if (value) {
       setStatus("배치됨", COLORS.success);
-      setHint("한 손가락으로 옮기고, 두 손가락으로 돌릴 수 있어요");
+      setHint("바닥을 누르면 그쪽으로 걸어가요 · 한 손가락으로 옮기고, 두 손가락으로 돌려요");
     }
   }
   function setFound(found) {

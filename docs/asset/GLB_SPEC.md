@@ -53,6 +53,7 @@ hair variant 는 없다(#4, 2026-11-21): 예전의 `variant=hair` 파일, 노드
 
 - 추론 서비스에 리깅 템플릿(SMAL 파생, 학술 라이선스라 리포 밖)이 설정됐을 때만 만든다. AnimalLift 출력은 모두 같은 템플릿 위상이라 템플릿의 스킨 가중치·삼각형·UV·클립을 쓰고 정점 위치·법선만 새 모델 것으로 바꾼다([generation/tools/README.md](../../generation/tools/README.md)).
 - 클립 이름은 템플릿이 정하고 `rig_transfer.py` 는 그대로 옮긴다. 앱(`PetAnimationPlayer`)은 위 다섯 이름으로 찾는다 — 템플릿을 바꾸면 이름을 맞춘다. 클립이 없는 정적 GLB 면 앱은 동작 버튼을 숨긴다.
+- 앱의 탭 걷기(`PetWalker`, 2026-11-30 [미검증])는 지금 템플릿을 그대로 가정한다: `Walk` 는 제자리 클립(루트 이동 없음)이고 머리는 +Z(§7), 정지 자세 `Rest` 는 앱이 만든다. 속도는 `Walk` 에서 발이 바닥에 닿은 채 뒤로 가는 속도로 잰다. 필드 변경은 아니다 — 템플릿을 바꿀 때 이 가정이 깨지면(앞으로 나아가는 `Walk` 등) `PetWalker` 를 고친다.
 - 리깅에 실패하거나(위상이 다름 등) 리깅본이 §1 크기 상한을 넘으면 정적 GLB 를 낸다. 작업은 실패하지 않는다. `modelVersion` 의 `+rig` 는 그 작업에서 리깅이 성공했을 때만 붙는다(#18).
 - 리깅이 성공한 실행은 리깅 시간이 `convertMs` 에 들어간다(#16, §5).
 - 상태: **[구현됨]** 시험은 모두 `test_app.py` 에 있다 — 합성 피라미드 템플릿으로 `rig_transfer.py` 를 직접 돌리는 `RigTransferVertexOrderTest`·`RigTransferFurMapsTest`, 가짜 리깅 모듈로 추론 서비스의 처리(리깅본으로 바꾸기·크기 상한)를 보는 `RiggedResultTest`·`OversizeRiggedResultTest`. 실제 템플릿으로 리깅을 켠 측정은 2026-11-25 발표 GPU 리허설 9건(1회·사진 1장)이 처음이다: GLB 2,100,924 B, `processingMs`·`convertMs` 는 [리허설 기록](../ops/data/2026-11-25_demo-gpu-rehearsal/README.md) **[실험 결과]**. 사진을 바꾼 측정과 `inferMs`·`convertMs` 정리는 **[계획]**(exp-01 은 리깅 끔).

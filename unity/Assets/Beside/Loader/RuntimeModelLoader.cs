@@ -550,6 +550,8 @@ public class RuntimeModelLoader : MonoBehaviour
         var bones = new HashSet<Transform>();
         foreach (var smr in modelRoot.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             foreach (var b in smr.bones) if (b != null) bones.Add(b);
+        foreach (var t in modelRoot.GetComponentsInChildren<Transform>(true))
+            if (t.name == Beside.Pet.PetLiePose.RootBone) { bones.Add(t); break; }   // the Lie clip moves Root: Rest must hold it
 
         var clip = new AnimationClip { legacy = true, name = Beside.Pet.PetAnimationPlayer.RestClip, wrapMode = WrapMode.Loop };
         int count = 0;
@@ -568,6 +570,155 @@ public class RuntimeModelLoader : MonoBehaviour
         anim.AddClip(clip, clip.name);
         owned.Add(clip);
         Debug.Log($"[RuntimeModelLoader] Rest pose clip: {count} bones");
+        AddLiePose(anim, modelRoot, owned);
+    }
+
+    /// <summary>
+    /// Adds the still lying clips (<see cref="Beside.Pet.PetLiePose"/>, played by PetRest after a while without
+    /// interaction): "Lie" and the halfway "LieMid". The listed bones get rest × the pose rotation, Root goes down by the
+    /// pose's share of the pelvis height. Bones a clip does not list fall through to the Rest clip on layer 0. Read at the
+    /// rest pose, like AddRestPose.
+    /// </summary>
+    static void AddLiePose(Animation anim, Transform modelRoot, List<UnityEngine.Object> owned)
+    {
+        Transform rootBone = null, pelvis = null;
+        var byName = new Dictionary<string, Transform>();
+        foreach (var t in modelRoot.GetComponentsInChildren<Transform>(true))
+        {
+            if (byName.ContainsKey(t.name)) continue;
+            byName[t.name] = t;
+            if (t.name == Beside.Pet.PetLiePose.RootBone) rootBone = t;
+            else if (t.name == Beside.Pet.PetLiePose.PelvisBone) pelvis = t;
+        }
+        if (rootBone == null || pelvis == null || rootBone.parent == null) { Debug.Log("[RuntimeModelLoader] Lie pose clips: no Root/Pelvis, skipped"); return; }
+        float pelvisHeight = rootBone.parent.InverseTransformPoint(pelvis.position).y - rootBone.localPosition.y;
+        AddStillPose(anim, byName, rootBone, Beside.Pet.PetAnimationPlayer.LieClip, Beside.Pet.PetLiePose.Rotations,
+            Beside.Pet.PetLiePose.RootDropPerPelvisHeight * pelvisHeight, owned);
+        AddStillPose(anim, byName, rootBone, Beside.Pet.PetAnimationPlayer.LieMidClip, Beside.Pet.PetLiePose.MidRotations,
+            Beside.Pet.PetLiePose.MidRootDropPerPelvisHeight * pelvisHeight, owned);
+        ReplaceSit(anim, byName, rootBone, Beside.Pet.PetLiePose.MidRootDropPerPelvisHeight * pelvisHeight, owned);
+        ReplaceTailWag(anim, byName, owned);
+    }
+
+    /// <summary>
+    /// The GLB's "Sit" (made by the template's rig script) floated above the floor and lifted the hind feet toward the
+    /// body (device feedback 2026-12-01). Same name, so the 앉아 button, its metric and PetRest's wake-up use it as
+    /// before: stand → the mid pose of lying down (rump on the floor, hind feet flat) → hold → stand, flat tangents at
+    /// every key so each move eases in and out.
+    /// </summary>
+    static void ReplaceSit(Animation anim, Dictionary<string, Transform> byName, Transform rootBone, float rootDrop,
+        List<UnityEngine.Object> owned)
+    {
+        const string name = "Sit";
+        float t1 = Beside.Pet.PetLiePose.SitDownSeconds, t2 = t1 + Beside.Pet.PetLiePose.SitHoldSeconds, t3 = t2 + Beside.Pet.PetLiePose.SitUpSeconds;
+        float[] times = { 0f, t1, t2, t3 };
+        var clip = new AnimationClip { legacy = true, name = name, wrapMode = WrapMode.Once };
+        int count = 0;
+        foreach (var kv in Beside.Pet.PetLiePose.MidRotations)
+        {
+            if (!byName.TryGetValue(kv.Key, out var b)) continue;
+            string path = RelativePath(anim.transform, b);
+            if (path == null) continue;
+            Quaternion rest = b.localRotation, down = rest * kv.Value;
+            if (Quaternion.Dot(rest, down) < 0f) down = new Quaternion(-down.x, -down.y, -down.z, -down.w);   // no long-way turn
+            Quaternion[] q = { rest, down, down, rest };
+            for (int c = 0; c < 4; c++)
+            {
+                var keys = new Keyframe[4];
+                for (int k = 0; k < 4; k++) keys[k] = new Keyframe(times[k], q[k][c], 0f, 0f);
+                clip.SetCurve(path, typeof(Transform), "localRotation." + "xyzw"[c], new AnimationCurve(keys));
+            }
+            count++;
+        }
+        string rootPath = RelativePath(anim.transform, rootBone);
+        if (count == 0 || rootPath == null) { Destroy(clip); Debug.Log("[RuntimeModelLoader] Sit clip: bones not found, GLB clip kept"); return; }
+        Vector3 p = rootBone.localPosition;
+        float[] ys = { p.y, p.y + rootDrop, p.y + rootDrop, p.y };
+        var yKeys = new Keyframe[4];
+        for (int k = 0; k < 4; k++) yKeys[k] = new Keyframe(times[k], ys[k], 0f, 0f);
+        Hold(clip, rootPath, "localPosition.x", p.x);
+        clip.SetCurve(rootPath, typeof(Transform), "localPosition.y", new AnimationCurve(yKeys));
+        Hold(clip, rootPath, "localPosition.z", p.z);
+        if (anim.GetClip(name) != null) anim.RemoveClip(name);
+        anim.AddClip(clip, name);
+        owned.Add(clip);
+        Debug.Log($"[RuntimeModelLoader] Sit clip replaced: {count} bones, {t3:0.0} s");
+    }
+
+    /// <summary>
+    /// The GLB's "TailWag" also swung the pelvis, back, head and ears against the tail and opened the jaw (device
+    /// feedback 2026-12-01). Same name (쓰다듬기 plays it), now only the tail: each tail bone turns about its up axis,
+    /// rest × AngleAxis(amp·sin(2π·f·t − lag·i)), one period per loop, sampled at 30 fps with tangents taken around
+    /// the loop so it has no seam.
+    /// </summary>
+    static void ReplaceTailWag(Animation anim, Dictionary<string, Transform> byName, List<UnityEngine.Object> owned)
+    {
+        const string name = "TailWag";
+        const int fps = 30;
+        float period = 1f / Beside.Pet.PetLiePose.WagHz;
+        int n = Mathf.Max(4, Mathf.RoundToInt(period * fps));
+        float dt = period / n;
+        var clip = new AnimationClip { legacy = true, name = name, wrapMode = WrapMode.Loop };
+        int count = 0;
+        string[] tail = Beside.Pet.PetLiePose.TailBones;
+        for (int i = 0; i < tail.Length; i++)
+        {
+            if (!byName.TryGetValue(tail[i], out var b)) continue;
+            string path = RelativePath(anim.transform, b);
+            if (path == null) continue;
+            float amp = Beside.Pet.PetLiePose.WagDegrees[Mathf.Min(i, Beside.Pet.PetLiePose.WagDegrees.Length - 1)];
+            Quaternion rest = b.localRotation;
+            var vals = new Quaternion[n];
+            for (int k = 0; k < n; k++)
+            {
+                float a = amp * Mathf.Sin(2f * Mathf.PI * Beside.Pet.PetLiePose.WagHz * k * dt - Beside.Pet.PetLiePose.WagLagPerBone * i);
+                vals[k] = rest * Quaternion.AngleAxis(a, Vector3.up);
+                if (k > 0 && Quaternion.Dot(vals[k - 1], vals[k]) < 0f) vals[k] = new Quaternion(-vals[k].x, -vals[k].y, -vals[k].z, -vals[k].w);
+            }
+            for (int c = 0; c < 4; c++)
+            {
+                var keys = new Keyframe[n + 1];
+                for (int k = 0; k <= n; k++)
+                {
+                    float v = vals[k % n][c];
+                    float slope = (vals[(k + 1) % n][c] - vals[(k + n - 1) % n][c]) / (2f * dt);
+                    keys[k] = new Keyframe(k * dt, v, slope, slope);
+                }
+                clip.SetCurve(path, typeof(Transform), "localRotation." + "xyzw"[c], new AnimationCurve(keys));
+            }
+            count++;
+        }
+        if (count == 0) { Destroy(clip); Debug.Log("[RuntimeModelLoader] TailWag clip: tail bones not found, GLB clip kept"); return; }
+        if (anim.GetClip(name) != null) anim.RemoveClip(name);
+        anim.AddClip(clip, name);
+        owned.Add(clip);
+        Debug.Log($"[RuntimeModelLoader] TailWag clip replaced: {count} tail bones, {period:0.00} s loop");
+    }
+
+    static void AddStillPose(Animation anim, Dictionary<string, Transform> byName, Transform rootBone, string name,
+        Dictionary<string, Quaternion> rotations, float rootDrop, List<UnityEngine.Object> owned)
+    {
+        var clip = new AnimationClip { legacy = true, name = name, wrapMode = WrapMode.Loop };
+        int count = 0;
+        foreach (var kv in rotations)
+        {
+            if (!byName.TryGetValue(kv.Key, out var b)) continue;
+            string path = RelativePath(anim.transform, b);
+            if (path == null) continue;
+            Quaternion r = b.localRotation * kv.Value;
+            Hold(clip, path, "localRotation.x", r.x); Hold(clip, path, "localRotation.y", r.y);
+            Hold(clip, path, "localRotation.z", r.z); Hold(clip, path, "localRotation.w", r.w);
+            count++;
+        }
+        string rootPath = RelativePath(anim.transform, rootBone);
+        if (count == 0 || rootPath == null) { Destroy(clip); Debug.Log($"[RuntimeModelLoader] {name} pose clip: bones not found, skipped"); return; }
+        Vector3 p = rootBone.localPosition;
+        Hold(clip, rootPath, "localPosition.x", p.x);
+        Hold(clip, rootPath, "localPosition.y", p.y + rootDrop);
+        Hold(clip, rootPath, "localPosition.z", p.z);
+        anim.AddClip(clip, clip.name);
+        owned.Add(clip);
+        Debug.Log($"[RuntimeModelLoader] {name} pose clip: {count} bones, Root {rootDrop:0.000}");
     }
 
     static void Hold(AnimationClip clip, string path, string property, float value) =>

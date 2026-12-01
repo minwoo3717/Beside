@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Beside.Api;
 using Beside.AR;
 using Beside.Job;
+using Beside.Pet;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -146,7 +147,10 @@ namespace Beside.UI
         void OnModelPlaced(string jobId, GameObject instance)
         {
             placed = true;
-            RenderState(JobManager.State.Ready, "배치 완료! 손가락으로 옮기거나 두 손가락으로 돌릴 수 있어요");
+            var petAnim = FindAnyObjectByType<PetAnimationPlayer>();   // a rigged pet walks to a floor tap (PetWalker)
+            RenderState(JobManager.State.Ready, petAnim != null && petAnim.HasClip("Walk")
+                ? "배치 완료! 바닥을 누르면 그쪽으로 걸어가요. 손가락으로 옮기거나 두 손가락으로 돌릴 수 있어요"
+                : "배치 완료! 손가락으로 옮기거나 두 손가락으로 돌릴 수 있어요");
         }
 
         void OnGuidance(ARGuidance.Issue issue, string text, bool showSettings)
