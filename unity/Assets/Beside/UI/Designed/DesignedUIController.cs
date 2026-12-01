@@ -104,8 +104,11 @@ namespace Beside.UI.Designed
         SpawnLimiter limiter;
         PlaneScanGate scanGate;
         bool instructionDismissed;
-        string highlightedClip; float chipSyncHoldUntil;
         PetAnimationPlayer petAnim; readonly Dictionary<string, (Image bg, Text label)> animChips = new Dictionary<string, (Image, Text)>();
+        PetInteractions interactions;   // 상호작용 (installs itself): found in Update like petWalker
+        RectTransform arInteractButton; Image arInteractChevron; bool interactOpen;
+        bool helpShowing; float helpUntil;          // a long-pressed button's help on the hint card
+        string flashId; float flashUntil;           // 부르기 / 앉아 show the press at once, before the pet reacts
         PetWalker petWalker;   // tap-to-walk (installs itself): found in Update, stopped when the AR page closes
         bool bottomHidden;
         UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets.ObjectSpawner spawner;
@@ -154,6 +157,8 @@ namespace Beside.UI.Designed
         {
             if (petWalker != null) petWalker.WalkRejected -= OnWalkRejected;
             petWalker = null;   // Update subscribes again when this is enabled again
+            if (interactions != null) interactions.ModesChanged -= RefreshInteractionChips;
+            interactions = null;
             if (jobManager == null) return;
             jobManager.StateChanged -= OnStateChanged;
             jobManager.JobFailed -= OnJobFailed;
@@ -168,6 +173,7 @@ namespace Beside.UI.Designed
         void Update()
         {
             if (petWalker == null && (petWalker = PetWalker.Instance) != null) petWalker.WalkRejected += OnWalkRejected;
+            if (interactions == null && (interactions = PetInteractions.Instance) != null) interactions.ModesChanged += RefreshInteractionChips;
 
             // the health check waits for Update: JobManager may not have run Awake when the home screen is first built
             if (healthWanted && home.gameObject.activeSelf) { healthWanted = false; RefreshServerStatus(false); }
@@ -190,7 +196,13 @@ namespace Beside.UI.Designed
             // The buttons follow what is actually on the floor, however it got there (tap, center button, reset)
             bool hasModel = HasPlacedModel();
             if (hasModel != placed) SetPlaced(hasModel);
-            SyncChipWithPet();
+            if (helpShowing && Time.unscaledTime > helpUntil)
+            {
+                helpShowing = false;
+                if (placed) SetHint(PlacedHint());
+                RefreshInstructionCard();
+            }
+            if (placed && arAnimRow.gameObject.activeInHierarchy) RefreshChipColors();
 
             if (!placed && guidance != null)
             {
@@ -205,33 +217,84 @@ namespace Beside.UI.Designed
         // AR state
         // =====================================================================
 
-        void PlayAction(string clip)
+        // ---------- 상호작용 (2026-12-01: replaces the clip chips 걷기 / 앉기 / 꼬리 / 갸웃 / 기본) ----------
+
+        /// <summary>(id, label, help shown on a long press). 이동 and 쓰다듬기 are switches; 부르기 and 앉아 act once.</summary>
+        static readonly (string id, string label, string help)[] Interactions =
         {
-            if (petAnim == null) return;
-            petAnim.Play(clip);
-            HighlightChip(clip);
-            chipSyncHoldUntil = Time.unscaledTime + petAnim.fadeSeconds + 0.15f;   // let the cross-fade finish before syncing
+            ("Call", "부르기", "강아지가 내 쪽으로 몸을 돌리고 고개를 갸웃해요."),
+            ("Sit", "앉아", "내 쪽으로 몸을 돌리고 나를 보면서 앉았다가 일어나요."),
+            ("Pet", "쓰다듬기", "켜면 강아지를 누르고 있는 동안 꼬리를 흔들고, 손을 떼면 멍! 짖어요. 다시 누르면 꺼져요."),
+            ("Move", "이동", "켜면 바닥을 누른 곳으로 걸어가요. 다시 누르면 꺼져요."),
+        };
+
+        void OnInteraction(string id)
+        {
+            var it = PetInteractions.Instance;
+            if (it == null) return;
+            switch (id)
+            {
+                case "Call": it.Call(); break;
+                case "Sit": it.Sit(); break;
+                case "Move": it.SetMoveMode(!it.MoveMode); break;   // the hint card says what a tap does now
+                case "Pet": it.SetPetMode(!it.PetMode); break;
+            }
+            if (id == "Call" || id == "Sit") { flashId = id; flashUntil = Time.unscaledTime + 0.4f; }
+            helpShowing = false;
+            RefreshInteractionChips();
         }
 
-        /// <summary>Keeps the highlighted chip equal to what the pet is really doing (new placement, one-shot ending...).</summary>
-        void SyncChipWithPet()
+        void ToggleInteractions()
         {
-            if (petAnim == null || !placed || !arAnimRow.gameObject.activeInHierarchy) return;
-            if (Time.unscaledTime < chipSyncHoldUntil) return;
-            string playing = petAnim.PlayingClip;
-            if (playing != null && playing != highlightedClip) HighlightChip(playing);
+            interactOpen = !interactOpen;
+            ApplyBottomPanels();
         }
 
-        void HighlightChip(string clip)
+        /// <summary>Colors of the four buttons, the chevron, and (unless a help text is up) the hint for the mode.</summary>
+        void RefreshInteractionChips()
         {
-            highlightedClip = clip ?? "Idle";
+            RefreshChipColors();
+            if (arInteractChevron != null) arInteractChevron.rectTransform.localEulerAngles = new Vector3(0f, 0f, interactOpen ? 180f : 0f);
+            if (placed && !helpShowing) SetHint(PlacedHint());
+        }
+
+        /// <summary>Switches that are on (이동, 쓰다듬기): filled blue. 부르기 / 앉아 while the pet does it: light blue.
+        /// Every frame while the buttons are open (Update): the actions end on their own.</summary>
+        void RefreshChipColors()
+        {
+            var it = PetInteractions.Instance;
+            bool flash = Time.unscaledTime < flashUntil;
             foreach (var kv in animChips)
             {
-                bool on = kv.Key == highlightedClip;
-                kv.Value.bg.color = on ? DesignKit.CardBg : Color.clear;
-                kv.Value.label.color = on ? DesignKit.Ink : DesignKit.InkSoft;
-                DesignKit.SetBold(kv.Value.label, on);
+                bool on = it != null && ((kv.Key == "Move" && it.MoveMode) || (kv.Key == "Pet" && it.PetMode));
+                bool busy = !on && ((flash && kv.Key == flashId)
+                    || (kv.Key == "Call" && it != null && it.Calling)
+                    || (kv.Key == "Sit" && ((it != null && it.SitPending) || (petAnim != null && petAnim.PlayingClip == "Sit"))));
+                Color bg = on ? DesignKit.Accent : busy ? DesignKit.AccentSoft : Color.clear;
+                Color fg = on ? Color.white : busy ? DesignKit.Accent : DesignKit.InkSoft;
+                if (kv.Value.bg.color != bg) kv.Value.bg.color = bg;
+                if (kv.Value.label.color != fg) { kv.Value.label.color = fg; DesignKit.SetBold(kv.Value.label, on || busy); }
             }
+        }
+
+        /// <summary>A long-pressed button's help, on the hint card under the status for <see cref="HelpSeconds"/> (shown even
+        /// when the card was closed; it closes again after). Not a toast: that one sits over the buttons.</summary>
+        void ShowHelp(string text)
+        {
+            helpShowing = true;
+            helpUntil = Time.unscaledTime + HelpSeconds;
+            SetHint(text);
+            arHintCard.gameObject.SetActive(true);
+        }
+
+        const float HelpSeconds = 4f;
+
+        static string PlacedHint()
+        {
+            var it = PetInteractions.Instance;
+            if (it != null && it.MoveMode) return "바닥을 누르면 그곳으로 걸어가요 · 이동을 다시 누르면 꺼져요";
+            if (it != null && it.PetMode) return "강아지를 누르고 있으면 헥헥, 손을 떼면 멍! · 쓰다듬기를 다시 누르면 꺼져요";
+            return "상호작용 버튼으로 놀아 주세요 · 한 손가락으로 옮기고, 두 손가락으로 돌려요";
         }
 
         void ToggleBottomPanels()
@@ -247,8 +310,10 @@ namespace Beside.UI.Designed
             arShowButton.gameObject.SetActive(bottomHidden);
             arPlaceButton.SetActive(!placed);
             arTiles.SetActive(placed);
-            arAnimRow.gameObject.SetActive(placed && petAnim != null && petAnim.HasAnyAnimation);
-            HighlightChip(petAnim != null ? petAnim.Current : null);
+            bool canAct = placed && petAnim != null && petAnim.HasAnyAnimation;
+            arInteractButton.gameObject.SetActive(canAct);
+            arAnimRow.gameObject.SetActive(canAct && interactOpen);
+            RefreshInteractionChips();
         }
 
         void DismissInstruction()
@@ -270,6 +335,9 @@ namespace Beside.UI.Designed
             if (arHint.text == text) return;
             arHint.text = text;
             hintDirty = true;
+            // sized now, not in the next Update: a text set from elsewhere (a long-pressed button's help) showed for one
+            // frame in the old card size, cut or wrapped differently (device feedback 2026-12-01)
+            if (arOverlay != null && arOverlay.gameObject.activeInHierarchy) FitHint();
         }
 
         /// <summary>The hint is as wide as its text, up to the screen width, then wraps.</summary>
@@ -287,16 +355,16 @@ namespace Beside.UI.Designed
         void SetPlaced(bool value)
         {
             if (value != placed && reshowOnNewMessage) instructionDismissed = false;
-            if (value != placed && petAnim != null) { petAnim.ResetToIdle(); chipSyncHoldUntil = 0f; }
+            if (value != placed && petAnim != null) petAnim.ResetToIdle();
+            if (!value && PetInteractions.Instance != null) PetInteractions.Instance.ResetModes();   // no pet: switches off
+            helpShowing = false;
             placed = value;
             RefreshInstructionCard();
             ApplyBottomPanels();
             if (value)
             {
                 SetStatus("배치됨", DesignKit.Success);
-                SetHint(petAnim != null && petAnim.HasClip("Walk")
-                    ? "바닥을 누르면 그쪽으로 걸어가요 · 한 손가락으로 옮기고, 두 손가락으로 돌려요"
-                    : "한 손가락으로 옮기고, 두 손가락으로 돌릴 수 있어요");
+                SetHint(PlacedHint());
             }
         }
 
@@ -616,7 +684,7 @@ namespace Beside.UI.Designed
             statSize = Stat(stats, "높이"); statTris = Stat(stats, "폴리곤"); statFile = Stat(stats, "파일");
 
             DesignKit.PrimaryButton("ToAR", col, "AR로 배치하기", EnterAR);
-            DesignKit.GhostButton("Remake", col, "다른 사진으로 다시 만들기", StartOver);
+            DesignKit.GhostButton("Remake", col, "홈으로", StartOver);   // StartOver goes home: it never opened a photo pick (2026-11-30)
         }
 
         static Text Stat(Transform row, string title)
@@ -675,16 +743,25 @@ namespace Beside.UI.Designed
 
             arPlaceButton = DesignKit.PrimaryButton("Center", arSheet, "화면 가운데에 바로 놓기", PlaceAtCenter).gameObject;
 
-            // pet actions (only when the placed model has clips)
+            // 상호작용 (only when the placed model has clips): one button opens the four below it; a long press on one of
+            // them tells what it does
+            arInteractButton = (RectTransform)DesignKit.RoundedButton("Interact", arSheet, "상호작용", DesignKit.Ground, DesignKit.Ink, ToggleInteractions, 114, 36, true, 36f).transform;
+            arInteractChevron = DesignKit.Icon("chevron_down", arInteractButton, 40, DesignKit.InkSoft);
+            var chevronRt = arInteractChevron.rectTransform;
+            chevronRt.anchorMin = chevronRt.anchorMax = new Vector2(1f, 0.5f);
+            chevronRt.anchoredPosition = new Vector2(-64f, 0f);
             arAnimRow = DesignKit.Row("Actions", arSheet, 114, 5);
             DesignKit.Box(arAnimRow, DesignKit.Ground, 36f);
             arAnimRow.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(10, 10, 10, 10);
-            foreach (var (clip, label) in PetAnimationPlayer.Actions)
+            foreach (var (id, label, help) in Interactions)
             {
-                string c = clip;
-                var chip = DesignKit.RoundedButton("Act_" + c, arAnimRow, label, Color.clear, DesignKit.InkSoft, () => PlayAction(c), 94, 36, false, 26f);
+                string i = id, h = help;
+                Button chip = null;
+                chip = DesignKit.RoundedButton("Act_" + i, arAnimRow, label, Color.clear, DesignKit.InkSoft,
+                    () => { if (!LongPress.Consume(chip)) OnInteraction(i); }, 94, 36, false, 26f);
+                LongPress.Add(chip, () => ShowHelp(h));
                 DesignKit.Equal(chip);
-                animChips[c] = (chip.GetComponent<Image>(), chip.GetComponentInChildren<Text>());
+                animChips[i] = (chip.GetComponent<Image>(), chip.GetComponentInChildren<Text>());
             }
 
             var tiles = DesignKit.Row("Tiles", arSheet, 187, 21);
@@ -828,7 +905,7 @@ namespace Beside.UI.Designed
             errorRetryButton = DesignKit.PrimaryButton("Retry", bottom, RetryButtonText,
                 () => { ProductEvents.TrackJob("generate_tap", jobManager.CurrentJobId, ("mode", "retry")); jobManager.Retry(); });
             errorRetryLabel = errorRetryButton.GetComponentInChildren<Text>();
-            DesignKit.SecondaryButton("Other", bottom, "다른 사진 고르기", StartOver);
+            DesignKit.SecondaryButton("Other", bottom, "홈으로", StartOver);   // StartOver clears the failed job and goes home (2026-12-01, as on the preview)
         }
 
         static Text InfoRow(Transform card, string key)
@@ -858,6 +935,10 @@ namespace Beside.UI.Designed
             cameraPage.gameObject.SetActive(p == Page.Camera);
             SetPetsHidden(p == Page.Camera);   // a pet placed in AR must not end up in the photo
             if (p != Page.AR && petWalker != null) petWalker.Stop();   // no walking on while the AR page is closed
+            if (p != Page.AR && PetInteractions.Instance != null) PetInteractions.Instance.ResetModes();   // 이동 / 쓰다듬기 off
+            // AR page: keep the screen on. Waking a dark screen with a touch read as a floor tap and walked the pet there
+            // (device feedback 2026-11-30); other pages follow the phone's setting
+            Screen.sleepTimeout = p == Page.AR ? SleepTimeout.NeverSleep : SleepTimeout.SystemSetting;
             CloseDialog();
 
             if (scanOnlyInAR && scanGate != null)

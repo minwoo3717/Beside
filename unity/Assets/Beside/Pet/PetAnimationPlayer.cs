@@ -20,6 +20,15 @@ namespace Beside.Pet
         /// does not move go back to rest instead of keeping the last clip's pose (a Sit cut short stayed half-sat).</summary>
         public const string RestClip = "Rest";
 
+        /// <summary>The lying pose RuntimeModelLoader adds next to Rest (<see cref="PetLiePose"/>): played by PetRest only,
+        /// not a button.</summary>
+        public const string LieClip = "Lie";
+        /// <summary>The halfway pose between standing and lying (<see cref="PetLiePose.MidRotations"/>).</summary>
+        public const string LieMidClip = "LieMid";
+        /// <summary>PetRest's copy of Idle, added on top of the lying pose on Neck/Head/ears only (additive, layer 2), so
+        /// the head keeps moving a little as in Idle. Not counted as the playing clip.</summary>
+        public const string LieHeadClip = "LieHead";
+
         public string idleClip = "Idle";
         public string[] loopClips = { "Idle", "Walk", "TailWag" };
         public string[] oneShotClips = { "Sit", "HeadTilt" };
@@ -88,7 +97,7 @@ namespace Beside.Pet
                 if (list.Count == 0) return null;
                 string best = null; float bestWeight = 0f;
                 foreach (AnimationState st in list[0])
-                    if (st.name != RestClip && st.enabled && st.weight > bestWeight) { bestWeight = st.weight; best = st.name; }
+                    if (st.name != RestClip && st.name != LieHeadClip && st.enabled && st.weight > bestWeight) { bestWeight = st.weight; best = st.name; }
                 if (best == null) return null;
                 int q = best.IndexOf(" - Queued Clone", StringComparison.Ordinal);
                 return q >= 0 ? best.Substring(0, q) : best;
@@ -127,13 +136,25 @@ namespace Beside.Pet
             return true;
         }
 
+        /// <summary>Cross-fades one pet to a looping clip without ClipStarted: for PetRest (lying down and standing up are
+        /// not user actions, so ProductEvents and PetWalker must not see them). False when the pet has no such clip.</summary>
+        public static bool FadeTo(Animation anim, string clip, float seconds)
+        {
+            AnimationState state = anim != null ? anim[clip] : null;
+            if (state == null) return false;
+            EnsureRestLayer(anim);
+            state.wrapMode = WrapMode.Loop;
+            anim.CrossFade(clip, seconds);
+            return true;
+        }
+
         /// <summary>Rest on layer 0 (always playing), every other clip on layer 1. A layer-1 clip gets the full weight on
         /// the bones it moves; the bones it does not move fall through to Rest. CrossFade stops only its own layer.</summary>
         static void EnsureRestLayer(Animation anim)
         {
             var rest = anim[RestClip];
             if (rest == null) return;   // a model loaded without it: clips play as before
-            foreach (AnimationState st in anim) if (st.name != RestClip) st.layer = 1;
+            foreach (AnimationState st in anim) if (st.name != RestClip && st.name != LieHeadClip) st.layer = 1;
             rest.layer = 0;
             rest.wrapMode = WrapMode.Loop;
             if (!anim.IsPlaying(RestClip)) anim.Play(RestClip, PlayMode.StopSameLayer);

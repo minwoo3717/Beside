@@ -4343,13 +4343,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1075000274}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.48296294, y: -0.22414385, z: 0.1294095, w: 0.8365163}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 60, y: -30, z: 0}
 --- !u!114 &1075000277
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5674,7 +5674,7 @@ MonoBehaviour:
   modelFacing: 0
   baseMaterialTemplate: {fileID: 2100000, guid: 92dae8500cdb30c40b93806c36e00f7f, type: 2}
   shadowCatcherMaterial: {fileID: 2100000, guid: 04d9f327405df08438aa07609a852443, type: 2}
-  shadowQuadScale: 1.6
+  shadowQuadScale: 2.2
   furMaterialTemplate: {fileID: 2100000, guid: 59332edc582932c409d4b5c70dafae40, type: 2}
   furShellCount: 20
   fallbackHairLength: {fileID: 0}
@@ -7653,6 +7653,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Beside.UI.ModelPreview
   previewLayer: 30
   textureSize: 768
+  autoTextureSize: 1
+  maxTextureSize: 1280
+  fill: 0.85
+  fullShellsInPreview: 1
+  showShadow: 0
   autoRotateDegPerSec: 20
   background: {r: 0.12, g: 0.12, b: 0.14, a: 1}
 --- !u!114 &2046210316

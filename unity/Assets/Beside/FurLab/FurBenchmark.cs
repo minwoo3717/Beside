@@ -171,8 +171,7 @@ namespace Beside.FurLab
             if (noWalk != walkSuspended)
             {
                 walkSuspended = noWalk;
-                var w = PetWalker.Instance;
-                if (w != null) w.Suspend(noWalk);
+                PetWalkGate.Set(this, noWalk);
             }
         }
 
