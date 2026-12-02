@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit;
  * The first-photo check inside POST /api/v1/jobs, before anything is stored. At most
  * preprocess.check.max-concurrency photos are checked at once (CPU and memory of a 2-vCPU VM); a request that waits
  * longer than preprocess.check.wait-ms is let through unchecked, and so is one whose check fails on the server's side
- * (the user decided: accept and record rather than refuse with 500). The caller turns a refusal into the 400.
+ * (team decision: accept and record rather than refuse with 500). The caller turns a refusal into the 400.
  */
 @Component
 public class UploadCheck {
