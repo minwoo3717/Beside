@@ -31,19 +31,20 @@
 | **m3t1 · m1t3** | 모양과 겉모습(텍스처·털)을 바꿔 끼움: m3t1 = 모양 c3 + 겉모습 c1, m1t3 = 모양 c1 + 겉모습 c3 |
 | **템플릿** | 입력을 안 본 평균 체형 (자 점검의 기준선) |
 
-## 원본 결과 파일 (리포 밖)
+## 원본 결과 파일
 
-사진별·개별 CSV, JSON, 렌더, 메시는 용량과 데이터셋 라이선스(재배포 조건) 때문에 이 리포에 넣지 않았다. 팀 Drive `캡스톤1/캡스톤1/eval_data/`에 있다 ([폴더](https://drive.google.com/drive/folders/1QR5xIELkwsIPMvXrxenDj45dH7mX2_4f), Drive 권한이 있어야 열림).
+실험별 결과 파일(CSV · JSON · txt)은 2026-12-02에 팀 Drive `캡스톤1/캡스톤1/eval_data/`에서 그대로 복사해 [`../per-experiment/`](../per-experiment/README.md)의 실험 폴더마다 `metrics/`에 넣었다. 렌더 zip · 메시 · 점군 · 임베딩(`npz` · `npy`) · 실행 로그, 그리고 3DDogs 개별 정답 값(`dogs3d/metrics/gate_per_dog.csv`)은 용량과 데이터셋 라이선스(재배포 조건) 때문에 Drive에만 있다 ([폴더](https://drive.google.com/drive/folders/1QR5xIELkwsIPMvXrxenDj45dH7mX2_4f), Drive 권한이 있어야 열림).
 
-| 실험 | Drive 폴더 (`eval_data/` 아래) | 주요 파일 |
+| 실험 | 리포 | Drive 폴더 (`eval_data/` 아래) |
 |---|---|---|
-| Oxford c1 · c2 · c3 · c4 · c5 · c6 · c6b | `oxford_final/metrics/` | `summary_c1_animallift.json`, `compare_c3_dif_v2_tail_vs_c1.json`, `compare_refine_2x2.json`, `compare_refine_c5.json`, `compare_stage3_c6.txt/.json`, `compare_c6b.txt/.json`, `per_photo_*.csv` |
-| 디퓨전 설정 고르기 | `dif_pilot/<설정>/` | 설정별 점수 · `sheet.jpg` |
-| CoP3D c1~c4 · c6b | `cop3d_mv_eval/metrics/` | `compare_conditions.json`, `per_dog_c*.csv`, `per_photo_c*.csv`, `summary_c*.json` |
-| CoP3D 실루엣 IoU · 털 없는 메시 CLIP 점검 | `cop3d_mv_eval/silcheck/`, `cop3d_mv_eval/meshclip_check/` | `report.txt`, `summary.json` |
-| CoP3D 점군 확인 · 맞추기 | `cop3d_mv/pointclouds/`, `cop3d_mv/pcfit/` | `report.txt`, `summary.json`, `per_seq.csv` |
-| CoP3D 바꿔 끼우기 | `cop3d_mv_hybrid/metrics/` | `report_hybrid.txt`, `compare_hybrid.json`, `per_dog_*.csv` |
-| 합성 쌍둥이 | `twins/metrics/` | `report.txt`, `summary.json`, `per_input.csv`, `overlay.jpg` |
-| Animal3D | `animal3d/metrics/` | `gate_report.txt`, `gate.json`, `gate_per_photo.csv` |
-| 3DDogs 1 · 2부 | `dogs3d/metrics/` | `gate_report.txt`, `gate.json`, `refine_report.txt`, `refine_summary.json`, `refine_per_dog.csv` |
-| BITE 방향 일관성 (+보정) | `bite/views/metrics/` | `report_all.txt`, `summary_all.json`, `report_refine.txt`, `summary_refine.json` |
+| 디퓨전 설정 고르기 | [02](../per-experiment/02_diffusion-setting-pilot/README.md) | `dif_pilot/<설정>/` |
+| Oxford c1 ~ c6b | [03](../per-experiment/03_oxford-photo-score/README.md) | `oxford_final/`, `oxford_final/metrics/` |
+| CoP3D c1 ~ c4 · c6b | [04](../per-experiment/04_cop3d-unseen-view/README.md) | `cop3d_mv_eval/metrics/`, `cop3d_mv_eval/tsg/metrics_cop3d/`, `cop3d_mv/report.json` |
+| CoP3D 실루엣 IoU | [05](../per-experiment/05_cop3d-silhouette-check/README.md) | `cop3d_mv_eval/silcheck/` |
+| 털 없는 메시 CLIP 점검 | [06](../per-experiment/06_mesh-clip-check/README.md) | `cop3d_mv_eval/meshclip_check/` |
+| CoP3D 점군 확인 · 맞추기 | [07](../per-experiment/07_cop3d-pointcloud-fit/README.md) | `cop3d_mv/pointclouds/`, `cop3d_mv/pcfit/` |
+| 합성 쌍둥이 | [08](../per-experiment/08_synthetic-twins/README.md) | `twins/metrics/`, `twins/sources.json` |
+| Animal3D | [09](../per-experiment/09_animal3d/README.md) | `animal3d/metrics/`, `animal3d/sources.json` |
+| 3DDogs 1 · 2부 | [10](../per-experiment/10_3ddogs/README.md) | `dogs3d/metrics/`, `data_probe/dogs3d/` |
+| BITE 방향 일관성 (+보정) | [11](../per-experiment/11_bite-view-consistency/README.md) | `bite/views/metrics/` |
+| CoP3D 바꿔 끼우기 | [12](../per-experiment/12_cop3d-hybrid-swap/README.md) | `cop3d_mv_hybrid/metrics/` |

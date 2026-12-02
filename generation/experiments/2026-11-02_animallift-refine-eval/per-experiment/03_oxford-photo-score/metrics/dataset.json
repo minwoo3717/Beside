@@ -1,0 +1,813 @@
+{
+ "license": "CC BY-SA 4.0 (Oxford-IIIT Pet, Parkhi et al., CVPR 2012)",
+ "source": "https://www.robots.ox.ac.uk/~vgg/data/pets/",
+ "n": 50,
+ "mask": "v3: 전경 + 배경에서 테두리 띠 두께+1px보다 깊은 미분류(목줄·가려진 몸), 구멍 채우기 없음",
+ "rules": "(결과 보기 전에 정함, 이전 실행과 같음 → 뽑히는 사진도 같음)\n  - Oxford-IIIT Pet 개 25품종 (annotations/list.txt의 SPECIES = 2), 품종마다 시드 0으로 섞은 순서대로\n  - 고르기 판정용 마스크 = trimap에서 배경(2)이 아닌 곳 (전경 1 + 미분류 3)\n  - 통과: 사진이 열림 · 짧은 변 300px 이상 · 마스크가 가장자리(짧은 변의 2%)에 안 닿음(개가 안 잘림) · 개가 화면의 5% 이상\n  - 품종마다 통과한 순서로 2장 + 예비 2장. 마스크 확인 시트에서 빼는 것은 마스크가 명백히 틀린 것·개가 아닌 것·여러 마리만\n잘라내기 마스크 (AnimalLift 입력이자 비교용 사진) = v3\n  - 전경(1) + 미분류(3) 중 배경(2)에서 '테두리 띠 두께 + 1px'보다 깊은 곳 (목줄·하네스·풀에 가려진 몸 등)\n  - 띠 두께 b = 배경에 닿은 미분류 픽셀에서 전경까지 거리의 최빈값 (사진마다)\n  - 구멍 채우기 없음 (다리·꼬리 사이 진짜 배경을 메우지 않게). 그래서 항상 v2 ⊆ v3 ⊆ v1\n  - 이전 판: v1(배경 아닌 곳 전부)은 개 둘레에 잔디·벽 띠가 붙음. v2(전경만)는 목줄 자리에 구멍,\n    몸이 풀에 가려 미분류로 칠해진 사진은 머리만 남음 (예: german_shorthaired_60)",
+ "rejected": {
+  "ox_german_shorthaired_62": "개 두 마리",
+  "ox_pomeranian_80": "개 두 마리"
+ },
+ "photos": [
+  {
+   "sid": "ox_american_bulldog_61",
+   "image": "american_bulldog_61",
+   "breed": "american_bulldog",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.2451,
+   "band_px": 14,
+   "fg_of_sel": 0.443,
+   "cut_of_sel": 0.544,
+   "sha256": "90f541bb92c7f6614556ec8f4c4c1542dad3f6f3acd924dd9f46ab7dfea3e7c6"
+  },
+  {
+   "sid": "ox_american_bulldog_67",
+   "image": "american_bulldog_67",
+   "breed": "american_bulldog",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.139,
+   "band_px": 9,
+   "fg_of_sel": 0.404,
+   "cut_of_sel": 0.546,
+   "sha256": "7c95d6ca02e14e731f476ca94642303e5b5a21cbc1307baa6ca5521f0f9e3b47"
+  },
+  {
+   "sid": "ox_american_pit_bull_terrier_66",
+   "image": "american_pit_bull_terrier_66",
+   "breed": "american_pit_bull_terrier",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    347
+   ],
+   "area": 0.1716,
+   "band_px": 15,
+   "fg_of_sel": 0.58,
+   "cut_of_sel": 0.648,
+   "sha256": "42f82fb6756a05a9920de5f460de090633a1560ef6d673b4bcbf67889adc17ad"
+  },
+  {
+   "sid": "ox_american_pit_bull_terrier_45",
+   "image": "american_pit_bull_terrier_45",
+   "breed": "american_pit_bull_terrier",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.1734,
+   "band_px": 15,
+   "fg_of_sel": 0.485,
+   "cut_of_sel": 0.497,
+   "sha256": "84f154b1b9605e2ec084d2b34e7674ccaeb793c687e183e238f3841b52f55437"
+  },
+  {
+   "sid": "ox_basset_hound_180",
+   "image": "basset_hound_180",
+   "breed": "basset_hound",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.2858,
+   "band_px": 9,
+   "fg_of_sel": 0.756,
+   "cut_of_sel": 0.816,
+   "sha256": "670d9da8fcb401872c48272e0f09f60b7820e0d8cb2825e87f2811946b039bf9"
+  },
+  {
+   "sid": "ox_basset_hound_163",
+   "image": "basset_hound_163",
+   "breed": "basset_hound",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.2112,
+   "band_px": 9,
+   "fg_of_sel": 0.689,
+   "cut_of_sel": 0.785,
+   "sha256": "1f14b8999f287160ba66a4f201fdce206a5d1e41da6baa0a3321aebad31d4735"
+  },
+  {
+   "sid": "ox_beagle_104",
+   "image": "beagle_104",
+   "breed": "beagle",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.3747,
+   "band_px": 14,
+   "fg_of_sel": 0.706,
+   "cut_of_sel": 0.726,
+   "sha256": "63d768ce8ca7b47ad95121763a4b9743db57268d23a957d7a07e862e13e3818c"
+  },
+  {
+   "sid": "ox_beagle_202",
+   "image": "beagle_202",
+   "breed": "beagle",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.0951,
+   "band_px": 8,
+   "fg_of_sel": 0.663,
+   "cut_of_sel": 0.73,
+   "sha256": "5190f6f0af09c2ab47ff2d2f3121678a4d76e0e2a84b88ced7ec8dedec52635f"
+  },
+  {
+   "sid": "ox_boxer_35",
+   "image": "boxer_35",
+   "breed": "boxer",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    361
+   ],
+   "area": 0.1517,
+   "band_px": 15,
+   "fg_of_sel": 0.415,
+   "cut_of_sel": 0.6,
+   "sha256": "f95039259c7cb052c6523b4383a77faacf0e08f5a235af8d51d0c735c2c04062"
+  },
+  {
+   "sid": "ox_boxer_191",
+   "image": "boxer_191",
+   "breed": "boxer",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    387,
+    500
+   ],
+   "area": 0.3677,
+   "band_px": 15,
+   "fg_of_sel": 0.676,
+   "cut_of_sel": 0.695,
+   "sha256": "7c86640736cb83931f3899a6bb416623764684f014697f0624fb11000591ceb3"
+  },
+  {
+   "sid": "ox_chihuahua_80",
+   "image": "chihuahua_80",
+   "breed": "chihuahua",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.1895,
+   "band_px": 15,
+   "fg_of_sel": 0.582,
+   "cut_of_sel": 0.641,
+   "sha256": "f8c2761437a35fd59169522cb7187b23cba70e06dc62670248d2b38c6ad06df7"
+  },
+  {
+   "sid": "ox_chihuahua_56",
+   "image": "chihuahua_56",
+   "breed": "chihuahua",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    333,
+    500
+   ],
+   "area": 0.255,
+   "band_px": 15,
+   "fg_of_sel": 0.382,
+   "cut_of_sel": 0.513,
+   "sha256": "8b8953f63ac3034b21ec222d0a1445e41d36b5c434431d829611ff8ebc6d0c95"
+  },
+  {
+   "sid": "ox_english_cocker_spaniel_7",
+   "image": "english_cocker_spaniel_7",
+   "breed": "english_cocker_spaniel",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    356,
+    500
+   ],
+   "area": 0.3961,
+   "band_px": 21,
+   "fg_of_sel": 0.656,
+   "cut_of_sel": 0.657,
+   "sha256": "e8d0581012c2df5cf9ac4c97bc7f9b35d0ef70ef95e40c7914bc057c1e6b070e"
+  },
+  {
+   "sid": "ox_english_cocker_spaniel_190",
+   "image": "english_cocker_spaniel_190",
+   "breed": "english_cocker_spaniel",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.2182,
+   "band_px": 14,
+   "fg_of_sel": 0.595,
+   "cut_of_sel": 0.648,
+   "sha256": "145884231970c3b9bc956bb4ad07ab7a3710ca0940cb50763bfd52adb5ec47a2"
+  },
+  {
+   "sid": "ox_english_setter_70",
+   "image": "english_setter_70",
+   "breed": "english_setter",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    421
+   ],
+   "area": 0.3064,
+   "band_px": 14,
+   "fg_of_sel": 0.635,
+   "cut_of_sel": 0.683,
+   "sha256": "f15f8ea61063df57778015c620bce354cc2a6580b98d1204143411628e057104"
+  },
+  {
+   "sid": "ox_english_setter_47",
+   "image": "english_setter_47",
+   "breed": "english_setter",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.2777,
+   "band_px": 15,
+   "fg_of_sel": 0.616,
+   "cut_of_sel": 0.639,
+   "sha256": "7aa45595d81059a0ee60576bde49f732a8bd9720a62313bed876ea5e766a9222"
+  },
+  {
+   "sid": "ox_german_shorthaired_104",
+   "image": "german_shorthaired_104",
+   "breed": "german_shorthaired",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    476,
+    500
+   ],
+   "area": 0.229,
+   "band_px": 15,
+   "fg_of_sel": 0.456,
+   "cut_of_sel": 0.557,
+   "sha256": "b8f72d5f67429dabd3b2919cd4441f471a5d40fedb9893947111652e9f541c60"
+  },
+  {
+   "sid": "ox_german_shorthaired_60",
+   "image": "german_shorthaired_60",
+   "breed": "german_shorthaired",
+   "slot": 3,
+   "spare": true,
+   "size": [
+    500,
+    334
+   ],
+   "area": 0.1053,
+   "band_px": 15,
+   "fg_of_sel": 0.175,
+   "cut_of_sel": 0.52,
+   "sha256": "04af85bc573eb58e3c8692673dc8b86a66ad0ab6b159d901a3470b6810cdc3a7"
+  },
+  {
+   "sid": "ox_great_pyrenees_62",
+   "image": "great_pyrenees_62",
+   "breed": "great_pyrenees",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.3159,
+   "band_px": 15,
+   "fg_of_sel": 0.686,
+   "cut_of_sel": 0.718,
+   "sha256": "b4d3c997cced93f68e18b5e8832b3854dfc2b88cfa082bd39f33db7fc0381dd5"
+  },
+  {
+   "sid": "ox_great_pyrenees_163",
+   "image": "great_pyrenees_163",
+   "breed": "great_pyrenees",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    357
+   ],
+   "area": 0.3877,
+   "band_px": 14,
+   "fg_of_sel": 0.68,
+   "cut_of_sel": 0.695,
+   "sha256": "c9f3909b090936563876f1374e2b7c187ea87e2908395f9695bb0e70479b0a6b"
+  },
+  {
+   "sid": "ox_havanese_104",
+   "image": "havanese_104",
+   "breed": "havanese",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    416,
+    500
+   ],
+   "area": 0.338,
+   "band_px": 21,
+   "fg_of_sel": 0.712,
+   "cut_of_sel": 0.722,
+   "sha256": "3eeb4f83b661e59ca24ecc42732e29eb451fd9f8572f24a71a394f0f7f9739b4"
+  },
+  {
+   "sid": "ox_havanese_70",
+   "image": "havanese_70",
+   "breed": "havanese",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    351
+   ],
+   "area": 0.3752,
+   "band_px": 15,
+   "fg_of_sel": 0.69,
+   "cut_of_sel": 0.733,
+   "sha256": "09b7c4a83803dbaa4a3b2c4a70fdab3f8a862300209f91aa9dab41da02feb27e"
+  },
+  {
+   "sid": "ox_japanese_chin_80",
+   "image": "japanese_chin_80",
+   "breed": "japanese_chin",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.1904,
+   "band_px": 15,
+   "fg_of_sel": 0.447,
+   "cut_of_sel": 0.548,
+   "sha256": "22ab71d05c79eed9c6f22eabf8d39cad098ca4f8659720e4cfd0b7066d9ae0ab"
+  },
+  {
+   "sid": "ox_japanese_chin_37",
+   "image": "japanese_chin_37",
+   "breed": "japanese_chin",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.3142,
+   "band_px": 15,
+   "fg_of_sel": 0.661,
+   "cut_of_sel": 0.681,
+   "sha256": "e406b72c589240cb58335675c9f31814ddcb97e9c5c3702010dfd1fad96f07d0"
+  },
+  {
+   "sid": "ox_keeshond_148",
+   "image": "keeshond_148",
+   "breed": "keeshond",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    349
+   ],
+   "area": 0.5494,
+   "band_px": 15,
+   "fg_of_sel": 0.773,
+   "cut_of_sel": 0.777,
+   "sha256": "1fe9e249b1f461f187dd22df68dc09f7ab9eefc4e893e81251a4ac5899626697"
+  },
+  {
+   "sid": "ox_keeshond_162",
+   "image": "keeshond_162",
+   "breed": "keeshond",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.3683,
+   "band_px": 15,
+   "fg_of_sel": 0.588,
+   "cut_of_sel": 0.642,
+   "sha256": "83cf2a730f13a8262e6ee0fee599b80b66c831b1ea16e56e2a9a5709e43cf86c"
+  },
+  {
+   "sid": "ox_leonberger_194",
+   "image": "leonberger_194",
+   "breed": "leonberger",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.3918,
+   "band_px": 14,
+   "fg_of_sel": 0.727,
+   "cut_of_sel": 0.746,
+   "sha256": "1833e034629c038a4919d02395848b64dc69dbe2f33f7834099c15dc0b3ae94f"
+  },
+  {
+   "sid": "ox_leonberger_104",
+   "image": "leonberger_104",
+   "breed": "leonberger",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    460
+   ],
+   "area": 0.2049,
+   "band_px": 15,
+   "fg_of_sel": 0.666,
+   "cut_of_sel": 0.681,
+   "sha256": "99ebaf6ccd872854bafe2bdcab4d2cf296b9a22d6b5ab0dbc4f396e708bbc646"
+  },
+  {
+   "sid": "ox_miniature_pinscher_104",
+   "image": "miniature_pinscher_104",
+   "breed": "miniature_pinscher",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.1871,
+   "band_px": 15,
+   "fg_of_sel": 0.582,
+   "cut_of_sel": 0.586,
+   "sha256": "b46141de6040fe0e013cdab3681a12f9a6151e38df639c2ba8595b38b75fa770"
+  },
+  {
+   "sid": "ox_miniature_pinscher_70",
+   "image": "miniature_pinscher_70",
+   "breed": "miniature_pinscher",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.2038,
+   "band_px": 15,
+   "fg_of_sel": 0.563,
+   "cut_of_sel": 0.583,
+   "sha256": "f4eb1fa464da4c01c723f95b0c41814b8936872eaa24d9706ff3578936bd93c3"
+  },
+  {
+   "sid": "ox_newfoundland_190",
+   "image": "newfoundland_190",
+   "breed": "newfoundland",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    500
+   ],
+   "area": 0.4187,
+   "band_px": 15,
+   "fg_of_sel": 0.802,
+   "cut_of_sel": 0.812,
+   "sha256": "2d65ac339520b85ba4c9ae0e4f0b341072d3131b747faddb6f39aadfc817162a"
+  },
+  {
+   "sid": "ox_newfoundland_98",
+   "image": "newfoundland_98",
+   "breed": "newfoundland",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.3027,
+   "band_px": 15,
+   "fg_of_sel": 0.734,
+   "cut_of_sel": 0.74,
+   "sha256": "500e2fc7b149a24289a5b2568792b6651455faacb5b7403f396990cc21d9fb8d"
+  },
+  {
+   "sid": "ox_pomeranian_60",
+   "image": "pomeranian_60",
+   "breed": "pomeranian",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    357
+   ],
+   "area": 0.1939,
+   "band_px": 15,
+   "fg_of_sel": 0.637,
+   "cut_of_sel": 0.695,
+   "sha256": "cb4c748a4ed403cf50ea5f58ecdf354df03162d1568ec1658ae9948f4b4eb02f"
+  },
+  {
+   "sid": "ox_pomeranian_43",
+   "image": "pomeranian_43",
+   "breed": "pomeranian",
+   "slot": 3,
+   "spare": true,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.5124,
+   "band_px": 21,
+   "fg_of_sel": 0.683,
+   "cut_of_sel": 0.706,
+   "sha256": "1c3b380d3497d8ee4e2908ef1ed22d49556ceb347ec27da9018e987d3d664563"
+  },
+  {
+   "sid": "ox_pug_104",
+   "image": "pug_104",
+   "breed": "pug",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    394
+   ],
+   "area": 0.3881,
+   "band_px": 15,
+   "fg_of_sel": 0.677,
+   "cut_of_sel": 0.747,
+   "sha256": "3d05cd9b538cbfdef94b1787cfeefc3bb5510b2766129f738d15e2bdaaa35923"
+  },
+  {
+   "sid": "ox_pug_7",
+   "image": "pug_7",
+   "breed": "pug",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    333,
+    500
+   ],
+   "area": 0.1751,
+   "band_px": 15,
+   "fg_of_sel": 0.516,
+   "cut_of_sel": 0.632,
+   "sha256": "aa577575fb264e156e5db93beb4565e0dc6a6cd90091567de67e40746a3274e7"
+  },
+  {
+   "sid": "ox_saint_bernard_104",
+   "image": "saint_bernard_104",
+   "breed": "saint_bernard",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    412,
+    500
+   ],
+   "area": 0.2888,
+   "band_px": 15,
+   "fg_of_sel": 0.675,
+   "cut_of_sel": 0.689,
+   "sha256": "6054ba13ee32efea5b1a00fb24300df00ed70796ea35e08c91049812315e74d5"
+  },
+  {
+   "sid": "ox_saint_bernard_68",
+   "image": "saint_bernard_68",
+   "breed": "saint_bernard",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    375
+   ],
+   "area": 0.1925,
+   "band_px": 14,
+   "fg_of_sel": 0.681,
+   "cut_of_sel": 0.685,
+   "sha256": "dee9dc04c43b02722b58a0cbbe0ecd0a2750fc85f66c6ab0607ee11c922a436e"
+  },
+  {
+   "sid": "ox_samoyed_70",
+   "image": "samoyed_70",
+   "breed": "samoyed",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.1013,
+   "band_px": 9,
+   "fg_of_sel": 0.609,
+   "cut_of_sel": 0.626,
+   "sha256": "e10b0c4e5d0e38139595cbad96f9b2aeb03fb4a89480e19e0c699cebc0c30e42"
+  },
+  {
+   "sid": "ox_samoyed_73",
+   "image": "samoyed_73",
+   "breed": "samoyed",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.2215,
+   "band_px": 15,
+   "fg_of_sel": 0.672,
+   "cut_of_sel": 0.699,
+   "sha256": "70650d902897cd77d8b4ddff2bc00c9a0cf099ed2b2eaecf7993e43eb1d76c0a"
+  },
+  {
+   "sid": "ox_scottish_terrier_49",
+   "image": "scottish_terrier_49",
+   "breed": "scottish_terrier",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    458
+   ],
+   "area": 0.2236,
+   "band_px": 21,
+   "fg_of_sel": 0.523,
+   "cut_of_sel": 0.577,
+   "sha256": "1d4026dbacff7240a250a05f0f5ab7fd91ddca943989a8c63abcc40a7b0e7506"
+  },
+  {
+   "sid": "ox_scottish_terrier_194",
+   "image": "scottish_terrier_194",
+   "breed": "scottish_terrier",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    378
+   ],
+   "area": 0.2498,
+   "band_px": 14,
+   "fg_of_sel": 0.633,
+   "cut_of_sel": 0.667,
+   "sha256": "efbe59e9f0c81a2335441e01acf682d66ba1a4b9245bdfb2197fb84f2bdfb3c6"
+  },
+  {
+   "sid": "ox_shiba_inu_60",
+   "image": "shiba_inu_60",
+   "breed": "shiba_inu",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    375,
+    500
+   ],
+   "area": 0.2534,
+   "band_px": 15,
+   "fg_of_sel": 0.62,
+   "cut_of_sel": 0.684,
+   "sha256": "420b567e414ee15cdc7fa0b45237ddaacc41e77242c4172c38839fe294995e5e"
+  },
+  {
+   "sid": "ox_shiba_inu_37",
+   "image": "shiba_inu_37",
+   "breed": "shiba_inu",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    443,
+    435
+   ],
+   "area": 0.457,
+   "band_px": 15,
+   "fg_of_sel": 0.719,
+   "cut_of_sel": 0.735,
+   "sha256": "8160de136afa7a9cd382713b98d909f6b3d688f03e7ec2d4cb556eef5032719c"
+  },
+  {
+   "sid": "ox_staffordshire_bull_terrier_17",
+   "image": "staffordshire_bull_terrier_17",
+   "breed": "staffordshire_bull_terrier",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    340
+   ],
+   "area": 0.2307,
+   "band_px": 9,
+   "fg_of_sel": 0.587,
+   "cut_of_sel": 0.625,
+   "sha256": "baa12cdabde152b71f3e4980ffd9b4700bc78f274f8242008db9dad95bb7a2ca"
+  },
+  {
+   "sid": "ox_staffordshire_bull_terrier_50",
+   "image": "staffordshire_bull_terrier_50",
+   "breed": "staffordshire_bull_terrier",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    398
+   ],
+   "area": 0.3056,
+   "band_px": 15,
+   "fg_of_sel": 0.628,
+   "cut_of_sel": 0.639,
+   "sha256": "34a743e57f4a34942641faf9f7eedc187bf01305858bc147f84b93693a142815"
+  },
+  {
+   "sid": "ox_wheaten_terrier_104",
+   "image": "wheaten_terrier_104",
+   "breed": "wheaten_terrier",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    357
+   ],
+   "area": 0.3112,
+   "band_px": 15,
+   "fg_of_sel": 0.671,
+   "cut_of_sel": 0.683,
+   "sha256": "47e49bfdb4accd9eeaf98ad062ac1d11b77a3484b802b1817cb516a0a1d19624"
+  },
+  {
+   "sid": "ox_wheaten_terrier_70",
+   "image": "wheaten_terrier_70",
+   "breed": "wheaten_terrier",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    500,
+    333
+   ],
+   "area": 0.196,
+   "band_px": 15,
+   "fg_of_sel": 0.573,
+   "cut_of_sel": 0.596,
+   "sha256": "adc55ad8f751f6adeb1812961da415e4b2257359b5d123cc52177cfb9a64dc2f"
+  },
+  {
+   "sid": "ox_yorkshire_terrier_104",
+   "image": "yorkshire_terrier_104",
+   "breed": "yorkshire_terrier",
+   "slot": 1,
+   "spare": false,
+   "size": [
+    500,
+    332
+   ],
+   "area": 0.3412,
+   "band_px": 21,
+   "fg_of_sel": 0.634,
+   "cut_of_sel": 0.636,
+   "sha256": "beacedfa018432afda82e994b08bdf0de04b81dd55f5d7bc5f6bda6c41184ca7"
+  },
+  {
+   "sid": "ox_yorkshire_terrier_2",
+   "image": "yorkshire_terrier_2",
+   "breed": "yorkshire_terrier",
+   "slot": 2,
+   "spare": false,
+   "size": [
+    334,
+    500
+   ],
+   "area": 0.1664,
+   "band_px": 15,
+   "fg_of_sel": 0.557,
+   "cut_of_sel": 0.616,
+   "sha256": "290adabbea5b363d2af9aa000531f4b27314a73d45db064836815d95a19d19fd"
+  }
+ ]
+}

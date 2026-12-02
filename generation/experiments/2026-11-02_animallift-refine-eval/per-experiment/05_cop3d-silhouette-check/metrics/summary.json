@@ -1,0 +1,50 @@
+{
+ "version": "cop3d_sil 1.0",
+ "photos_all": 235,
+ "photos_kept": 194,
+ "dogs_kept": 36,
+ "dogs_all": 37,
+ "min_animer_iou": 0.5,
+ "discrimination": {
+  "mean": 0.0036576421957672006,
+  "ci": [
+   -0.006942378025793639,
+   0.013779070965608466
+  ],
+  "dogs_positive": 21,
+  "need": 24,
+  "pass": false
+ },
+ "top1_rate_photos": 0.02577319587628866,
+ "chance": 0.02702702702702703,
+ "mean_rank_of_own": 17.603092783505154,
+ "sens_legs08": {
+  "mean": 0.01872675661375662,
+  "ci": [
+   0.014402955125661384,
+   0.022944515310846566
+  ],
+  "dogs_negative": 3,
+  "pass": false
+ },
+ "sens_body115": {
+  "mean": -0.0052783300264550225,
+  "ci": [
+   -0.008258445916005287,
+   -0.002120245899470896
+  ],
+  "dogs_negative": 26,
+  "pass": true
+ },
+ "gate2_pass": false,
+ "means": {
+  "own": 0.6288633822751324,
+  "others_mean": 0.625205740079365,
+  "animer": 0.6388014781746032,
+  "template": 0.6342483412698413,
+  "raw_own": 0.4985113273809525,
+  "raw_animer": 0.5145507142857143
+ },
+ "pose_noise_abs_mean": 0.0380845873015873,
+ "verdict": "관문 1 실패 → 이 지표는 접음"
+}

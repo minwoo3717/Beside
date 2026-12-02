@@ -48,7 +48,7 @@ Unity 는 Spring API 계약(v1)만 보고 Python 서비스를 직접 부르지 �
 
 | 분야 | 위치 | 들어 있는 것 |
 |---|---|---|
-| 3D 생성 | [generation/experiments/](generation/experiments/README.md) | AnimalLift 베이스라인 exp-01 · 생성 모델 비교 · 방해 요소 · 같은 개 일관성 · 입력·텍스처 exp-02~04 · GLB 검사 · 결과 고치기 실험 묶음(기록 원본 31개, 결과 CSV, 그림) |
+| 3D 생성 | [generation/experiments/](generation/experiments/README.md) | AnimalLift 베이스라인 exp-01 · 생성 모델 비교 · 방해 요소 · 같은 개 일관성 · 입력·텍스처 exp-02~04 · GLB 검사 · 결과 고치기 실험 묶음([실험 13개별](generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/README.md) 방법 · 결과 파일 · 대표 이미지, 기록 원본 31개) |
 | 앱 | [unity/experiments/](unity/experiments/README.md) | 털 렌더링 성능(SM-S947N 1대) |
 | 서버 성능 | [docs/perf/](docs/perf/README.md) | 백엔드 단독 성능, VM 부하 시험 1~5차 |
 | 운영 | [docs/ops/](docs/ops/RUNBOOK.md) | 장애 훈련, 스테이징 터뜨려 보기, 계획 전환 훈련, GPU Pod 로그·트레이스 확인, 기기 측정 세션 |

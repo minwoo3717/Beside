@@ -1,0 +1,72 @@
+{
+ "version": "a3d 1.1 (2026-11-29)",
+ "rule": {
+  "version": "a3d 1.1 (2026-11-29)",
+  "dog_wnid_range": [
+   "n02085620",
+   "n02113978"
+  ],
+  "split": "test",
+  "bbox_pad": 0.05,
+  "min_fg": 1000,
+  "a0": [
+   20,
+   0.01
+  ],
+  "a0_method": "1.1: model sha256 + pose refit to OBJ with label shape fixed",
+  "s0_max": 0.02,
+  "ref_shape": "mean of selected dog betas (41)",
+  "k_others": 20,
+  "other_seed": 0,
+  "pass_frac": 0.6666666666666666,
+  "body_parts": [
+   0,
+   2,
+   3,
+   4,
+   6
+  ],
+  "boot": [
+   10000,
+   0
+  ],
+  "primary": "c3-c1 pa_body_pct (CI 전체가 0 아래 = 좋아짐), 관문 A-1·A-2를 통과한 뒤에만"
+ },
+ "reference": {
+  "gt_vs_gt_pa_pct_mean": 2.2771016760700116,
+  "gt_vs_template_pa_pct_mean": 1.539231884057971,
+  "s0_residual_pct": 2.415,
+  "mode": "transfer"
+ },
+ "a0": {
+  "n_checked": 20,
+  "sha_ok": true,
+  "median_refit_pct": 0.626680525822237,
+  "median_posed_pa_pct": 1.4979729254706213,
+  "median_refit_dpose_deg": 5.7082492173687225,
+  "pass": true
+ },
+ "A1": {
+  "mean": 2.3979145085932796,
+  "ci": [
+   2.117686130747307,
+   2.6842855638077854
+  ],
+  "n": 69,
+  "c1_better": 0,
+  "pass": false,
+  "c1_mean_pct": 3.9370909025676406,
+  "template_mean_pct": 1.5391763939743612
+ },
+ "A2": {
+  "mean": 0.2621728377260726,
+  "ci": [
+   0.06090632043221768,
+   0.4510101937709522
+  ],
+  "n": 69,
+  "frac_positive": 0.6666666666666666,
+  "pass": true
+ },
+ "pass": false
+}

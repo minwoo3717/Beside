@@ -9,7 +9,7 @@
 | 입력 데이터 | Oxford-IIIT Pet 개 50장(25품종 × 2) · CoP3D 개 영상 37개(채점 사진 235장) · 합성 쌍둥이 40장 · Animal3D test 개 69장 · 3DDogs 개 31마리(사진 60장) · BITE 렌더 개 24마리 × 5방향 · 초기 공개 사진 6장 + 새 10장 |
 | 상태 | **[실험 결과]** — 아래 '진행 중 · 다음'의 두 줄(고르기 확인, 텍스처 새로 입히기)만 **[계획]** |
 
-기록 원본 31개는 [2026-11-02_animallift-refine-eval/records/](2026-11-02_animallift-refine-eval/records/README.md), 비교 결과 33줄은 [metrics/results.csv](2026-11-02_animallift-refine-eval/metrics/results.csv)(열 설명 · 조건 정의 · Drive 원본 위치는 [metrics/README.md](2026-11-02_animallift-refine-eval/metrics/README.md)). 이 문서의 숫자는 모두 그 기록에서 옮겼다.
+기록 원본 31개는 [2026-11-02_animallift-refine-eval/records/](2026-11-02_animallift-refine-eval/records/README.md), 비교 결과 33줄은 [metrics/results.csv](2026-11-02_animallift-refine-eval/metrics/results.csv)(열 설명 · 조건 정의 · Drive 원본 위치는 [metrics/README.md](2026-11-02_animallift-refine-eval/metrics/README.md)). 이 문서의 숫자는 모두 그 기록에서 옮겼다. 실험 13개를 하나씩 나눈 방법 · 결과 숫자 · 원본 결과 파일 · 대표 이미지는 [per-experiment/](2026-11-02_animallift-refine-eval/per-experiment/README.md)에 있다.
 
 ## 1. 실패 사례 (무엇이 안 되는가)
 
@@ -116,4 +116,4 @@ GLB_SPEC 검사: 해당 없음 — 이 실험들은 GLB를 만들지 않았다(�
 
 ## 데이터 출처 · 라이선스
 
-이 폴더에는 데이터셋 이미지 · 메시가 없다(숫자와 직접 그린 그래프뿐). 실험에 쓴 데이터: Oxford-IIIT Pet(CC BY-SA 4.0) · CoP3D(Meta, CC BY-NC 4.0)와 AnimalAvatar의 평가 목록 · 다듬은 마스크 · BITE 3D 테스트셋 렌더(MPI 비상업 연구용) · 3DDogs(Surrey, 비상업 연구용 · 재배포 금지) · Animal3D · B-DoPED(비상업 연구용). 허스키 3마리는 원본 스캔의 NoAI 조항 때문에 BITE 평가에서 뺐다. SMAL 계열 모델 파일은 리포 규칙대로 커밋하지 않는다.
+이 폴더에는 데이터셋 원본 이미지 · 메시가 없다. `per-experiment/`의 대표 이미지 중 Oxford-IIIT Pet 사진에서 나온 것은 CC BY-SA 4.0, CoP3D 사진에서 나온 것은 CC BY-NC 4.0을 따르고, 나머지는 팀이 그린 그래프다. 3DDogs 개별 정답 값은 재배포 조건 때문에 넣지 않았다. 실험에 쓴 데이터: Oxford-IIIT Pet(CC BY-SA 4.0) · CoP3D(Meta, CC BY-NC 4.0)와 AnimalAvatar의 평가 목록 · 다듬은 마스크 · BITE 3D 테스트셋 렌더(MPI 비상업 연구용) · 3DDogs(Surrey, 비상업 연구용 · 재배포 금지) · Animal3D · B-DoPED(비상업 연구용). 허스키 3마리는 원본 스캔의 NoAI 조항 때문에 BITE 평가에서 뺐다. SMAL 계열 모델 파일은 리포 규칙대로 커밋하지 않는다.
