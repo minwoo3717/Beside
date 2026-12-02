@@ -217,7 +217,7 @@
 
 ### 기기 측정 세션 — 도구 [구현됨], 기기 세션 [계획]
 
-실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인, 실기기는 아직)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다. 이 절차로 기기 세션을 돈 적은 아직 없다 [계획].
+실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인, 실기기는 아직)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다. 이 절차로 기기 세션을 돈 적은 아직 없다 [계획].
 
 - 개발 PC(Windows)에서 리포 루트를 현재 폴더로 두고 한다. adb 는 `-Adb` → PATH → `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` 순서로 찾는다. 기기가 여러 대면 `-Serial`.
 - 출력은 `scripts/out/device/<시각>/`(gitignore)에 남는다. 새 폴더는 `logcat-start` 가 만들고, 다른 명령은 가장 최근 폴더를 쓴다(`-Session <시각>` 으로 고른다).
@@ -241,7 +241,7 @@
    `& "$env:TEMP\beside-venv\Scripts\python.exe" -I scripts/metrics_summary.py <세션>\metrics.csv --exclude <세션>\metrics.before.csv --out <세션>\summary.md`
    - 표 위의 "제외: 기준 파일 n줄의 jobId m개" 와 device 표의 줄 수가 10 인지 본다.
    - p95 는 n < 20 이면 "(n 작음)" 이다.
-9. `summary.md` 의 표를 [측정 보고](../report/2026-11-27_measurements.md) 3절에 옮긴다. 조건(기기, 망, 서버, 털 on/off)을 함께 적는다([unity/README.md](../../unity/README.md) '## metrics.csv').
+9. `summary.md` 의 표를 [측정 보고](../../report/2026-11-27_measurements.md) 3절에 옮긴다. 조건(기기, 망, 서버, 털 on/off)을 함께 적는다([unity/README.md](../../unity/README.md) '## metrics.csv').
 
 ## 남은 일 [계획]
 - 2026-11-25 확인으로 이 목록에서 뺀 것(끝난 일):

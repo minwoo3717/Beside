@@ -2,14 +2,14 @@
 
 2026-11-29 작성. 무엇을, 언제, 어떤 이름으로 찍어 어느 슬라이드에 쓰는지 정리한 목록이다. 아직 한 장도 찍지 않았다 **[계획]**.
 
-- **대시보드**: `beside-ops`(제목 "Beside 운영")와 `beside-logs`(제목 "Beside 로그"). 정의는 [beside-ops.json](../../deploy/monitoring/grafana/dashboards/beside-ops.json)·[beside-logs.json](../../deploy/monitoring/grafana/dashboards/beside-logs.json)이고 운영 VM 의 Grafana `grafana/grafana-oss:11.2.0`([docker-compose.yml](../../deploy/docker-compose.yml))에 올라가 있다(2026-11-25 05:52 UTC [적용], [deploy/README](../../deploy/README.md) '모니터링').
+- **대시보드**: `beside-ops`(제목 "Beside 운영")와 `beside-logs`(제목 "Beside 로그"). 정의는 [beside-ops.json](../deploy/monitoring/grafana/dashboards/beside-ops.json)·[beside-logs.json](../deploy/monitoring/grafana/dashboards/beside-logs.json)이고 운영 VM 의 Grafana `grafana/grafana-oss:11.2.0`([docker-compose.yml](../deploy/docker-compose.yml))에 올라가 있다(2026-11-25 05:52 UTC [적용], [deploy/README](../deploy/README.md) '모니터링').
 - **누가**: 사람이 찍는다. Grafana 는 로그인이 필요하고, 이 리포의 도구는 운영 Grafana 에 접속하지 않는다.
 - **언제**: 값이 있는 시간대를 잡아야 그래프가 빈칸이 아니다.
-  1. 기기 측정 세션 직후(M7·M8·M9, [RUNBOOK '기기 측정 세션'](../ops/RUNBOOK.md)). 실제 앱 요청·작업·앱 이벤트가 들어간 시간대다.
+  1. 기기 측정 세션 직후(M7·M8·M9, [RUNBOOK '기기 측정 세션'](../docs/ops/RUNBOOK.md)). 실제 앱 요청·작업·앱 이벤트가 들어간 시간대다.
   2. 12/01 GPU 리허설 직후(M12·M16). 작업 여러 건과 추론 서비스 상태 변화(LOADING → UP)가 들어간다.
   - 시간 범위는 그 작업이 들어간 구간 앞뒤 5분 정도로 좁힌다. 변수는 `env=prod`, `worker`=전체, `window` 는 기본값으로 둔다.
 - **보관 기간**: 트레이스는 72시간, 로그는 7일만 남는다(beside-logs 패널 16 안내). Tempo·Loki 화면은 기기 세션·리허설 뒤 사흘 안에 찍는다. Prometheus 그래프는 더 오래 남지만 같은 날 함께 찍는다.
-- **주의**: 부하 시험 요청(`X-Request-Id lt-…`)이 섞인 시간대는 피한다. 부하 시험 그림은 이미 [perf/load](../perf/load/) 기록에 있다.
+- **주의**: 부하 시험 요청(`X-Request-Id lt-…`)이 섞인 시간대는 피한다. 부하 시험 그림은 이미 [perf/load](../docs/perf/load/) 기록에 있다.
 
 ## 찍을 패널
 
@@ -37,7 +37,7 @@
 
 ## 따로 찍을 화면 두 개
 
-- **Tempo 한 trace**(17장·부록 A '앱 → 서버 → GPU 한 줄'): 기기 세션의 작업 1건을 앱 오류 화면의 '문의 번호' 또는 `X-Request-Id` 로 찾아 Explore → Tempo 에서 연다. 업로드·작업 실행·추론 서비스 span 이 한 화면에 보이게 찍는다. 같은 모양의 trace 를 2026-11-27 에 Tempo API 로 읽은 기록이 있다([obs-wave3-apply](../ops/data/2026-11-27_obs-wave3-apply/README.md) '작업 1건의 한 trace', 화면 캡처는 아님). 파일 `grafana-tempo-trace-<시각>.png`.
+- **Tempo 한 trace**(17장·부록 A '앱 → 서버 → GPU 한 줄'): 기기 세션의 작업 1건을 앱 오류 화면의 '문의 번호' 또는 `X-Request-Id` 로 찾아 Explore → Tempo 에서 연다. 업로드·작업 실행·추론 서비스 span 이 한 화면에 보이게 찍는다. 같은 모양의 trace 를 2026-11-27 에 Tempo API 로 읽은 기록이 있다([obs-wave3-apply](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '작업 1건의 한 trace', 화면 캡처는 아님). 파일 `grafana-tempo-trace-<시각>.png`.
 - **Loki 로 한 요청 따라가기**(부록 A '문의 번호로 찾는다'): beside-logs 의 패널 16 "문의 번호로 한 요청 따라가기"(text) 설명대로 맨 위 '찾을 글자'(`$q`)에 같은 id 를 넣어 패널 12 "ID·글자로 찾기 ($q)" 에 Caddy·backend·inference 줄이 함께 나온 화면. 파일 `grafana-logs12-request-<시각>.png`.
 
 ## 주소 틀

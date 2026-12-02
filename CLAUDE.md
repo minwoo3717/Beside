@@ -34,6 +34,7 @@ Unity Android 앱(ARCore, glTFast) ↔ Spring Boot 공개 API(Job 상태·저장
 Beside/
 ├─ CLAUDE.md                      # 이 파일 (공통 규칙)
 ├─ README.md                      # 프로젝트 소개와 진입점
+├─ report/                        # 보고서·발표 자료: 최종보고서, 슬라이드 초안, 측정표, 발표 근거표, 멘토링 대응 (2026-12-02 docs/report/ 에서 옮김)
 ├─ docs/
 │  ├─ CONTRACT.md                 # 계약 통합본 (사람이 읽는 한 파일: API·오류 코드·GLB·측정·/infer·변경 규칙)
 │  ├─ ARCHITECTURE.md             # 시스템 그림(mermaid), 데이터 흐름, 프로파일

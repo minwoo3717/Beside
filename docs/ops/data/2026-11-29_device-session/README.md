@@ -53,7 +53,7 @@ logcat(8,344줄, 약 0.9 MB)은 리포에 넣지 않았다. 작업자 PC 의 `sc
 
 ## FPS 30.0 의 뜻 [가설]
 
-8회 모두 `avgFps` 30.0 이다. 앱 코드(`unity/Assets/Beside`)에서 `Application.targetFrameRate` 를 정하는 곳은 FurLab 벤치마크와 FPS 표시뿐이다(2026-11-29 grep). 측정 보고 3.1 은 FurLab 이 "30 FPS 고정을 풀고" 쟀다고 적는다([measurements 3.1](../../../report/2026-11-27_measurements.md)). 그래서 30.0 은 기기 성능이 아니라 Android 기본 프레임 상한으로 본다. 목표 `avgFps` ≥ 30 [제안값]은 상한에서 통과했지만, 여유가 얼마인지는 이 측정으로 알 수 없다.
+8회 모두 `avgFps` 30.0 이다. 앱 코드(`unity/Assets/Beside`)에서 `Application.targetFrameRate` 를 정하는 곳은 FurLab 벤치마크와 FPS 표시뿐이다(2026-11-29 grep). 측정 보고 3.1 은 FurLab 이 "30 FPS 고정을 풀고" 쟀다고 적는다([measurements 3.1](../../../../report/2026-11-27_measurements.md)). 그래서 30.0 은 기기 성능이 아니라 Android 기본 프레임 상한으로 본다. 목표 `avgFps` ≥ 30 [제안값]은 상한에서 통과했지만, 여유가 얼마인지는 이 측정으로 알 수 없다.
 
 ## 서버 쪽 (METRICS 밖, 참고)
 
