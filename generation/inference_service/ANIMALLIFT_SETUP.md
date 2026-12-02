@@ -94,7 +94,7 @@ Spring 도 Ubuntu 에서 돌린다. 폰은 이 PC 의 IP(또는 터널)로 붙�
 sudo apt install -y openjdk-17-jdk           # Java 17 (21 이면 build.gradle.kts 의 Lombok 1.18.34+ 필요)
 conda activate animallift
 pip install -r ~/Beside/generation/inference_service/requirements.txt -r ~/Beside/generation/tools/requirements.txt
-cd ~/Beside && chmod +x backend/gradlew scripts/run_real.sh
+cd ~/Beside                                  # gradlew·run_real.sh 의 실행 비트는 git 에 있다
 ./scripts/run_real.sh ~/AnimalLift "$(which python)"
 tail -f logs/inference.log                   # 'model loaded … on cuda' 확인
 ```
