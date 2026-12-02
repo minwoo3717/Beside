@@ -1,0 +1,26 @@
+{
+ "animal3d_folder": "17KRe8Z7jCZNDeBu45Wx2zS8Yh2tV_t2v",
+ "files": {
+  "test.json": {
+   "id": "1IBJcci8Nk0G6X_Y5OJBMNU3mKu1Iuuub",
+   "bytes": 2862532
+  },
+  "masks.zip": {
+   "id": "1KINgiMsycCoWHcWfu5e9JpimekqASm6-",
+   "bytes": 7396798
+  },
+  "images.zip": {
+   "id": "1RCQY8A7dWHt0JLDno6N9fM1iALr7iOs8",
+   "bytes": 531615107
+  },
+  "obj_files.zip": {
+   "id": "1ZQ36iuAhw4KktNbMVqTci7zOss85sVpO",
+   "bytes": 310035343
+  }
+ },
+ "sha256": {
+  "test.json": "7bb20f51c563409e8d2140b35fe519a9b68a54a9a4adb118b1f234ab1ddad89f",
+  "masks.zip": "32880dd7de030f4f10764424bd3dba648b1cf2a4d4253e78deab12addfd1379d"
+ },
+ "note": "Animal3D (ICCV 2023) public release. Only the selected test-split dog photos, masks and labels are kept in this folder (research use)."
+}

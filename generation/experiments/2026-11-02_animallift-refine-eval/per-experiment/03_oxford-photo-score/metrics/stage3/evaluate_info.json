@@ -1,0 +1,6 @@
+{
+ "clip_model": "openai/clip-vit-base-patch32",
+ "empty_renders": [],
+ "n": 50,
+ "time": "2026-11-25 17:12:36"
+}

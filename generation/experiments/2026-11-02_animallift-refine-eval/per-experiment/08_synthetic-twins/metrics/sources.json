@@ -1,0 +1,5 @@
+{
+ "bdoped_url": "https://huggingface.co/datasets/1Konny/B-DoPED/resolve/main/library/shapes/shapes.npz",
+ "bdoped_sha256": "c6875ae1d77b8767fd80968e6b6eea42efd17bb5a8d7c69102aa321530d97666",
+ "license": "B-DoPED: research only, non-commercial (dataset card). D-SMAL/BITE: user copy (not redistributed). CoP3D: CC BY-NC 4.0."
+}

@@ -1,0 +1,352 @@
+{
+ "ox_american_bulldog_61": {
+  "obj": "/content/work/al_raw/ox_american_bulldog_61/meshes/ox_american_bulldog_61_mesh.obj",
+  "texture": "/content/work/al_raw/ox_american_bulldog_61/textures/ox_american_bulldog_61_uv.png",
+  "hair": "/content/work/al_raw/ox_american_bulldog_61/hair/ox_american_bulldog_61_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 6.6
+ },
+ "ox_american_bulldog_67": {
+  "obj": "/content/work/al_raw/ox_american_bulldog_67/meshes/ox_american_bulldog_67_mesh.obj",
+  "texture": "/content/work/al_raw/ox_american_bulldog_67/textures/ox_american_bulldog_67_uv.png",
+  "hair": "/content/work/al_raw/ox_american_bulldog_67/hair/ox_american_bulldog_67_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_american_pit_bull_terrier_66": {
+  "obj": "/content/work/al_raw/ox_american_pit_bull_terrier_66/meshes/ox_american_pit_bull_terrier_66_mesh.obj",
+  "texture": "/content/work/al_raw/ox_american_pit_bull_terrier_66/textures/ox_american_pit_bull_terrier_66_uv.png",
+  "hair": "/content/work/al_raw/ox_american_pit_bull_terrier_66/hair/ox_american_pit_bull_terrier_66_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.5
+ },
+ "ox_american_pit_bull_terrier_45": {
+  "obj": "/content/work/al_raw/ox_american_pit_bull_terrier_45/meshes/ox_american_pit_bull_terrier_45_mesh.obj",
+  "texture": "/content/work/al_raw/ox_american_pit_bull_terrier_45/textures/ox_american_pit_bull_terrier_45_uv.png",
+  "hair": "/content/work/al_raw/ox_american_pit_bull_terrier_45/hair/ox_american_pit_bull_terrier_45_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_basset_hound_180": {
+  "obj": "/content/work/al_raw/ox_basset_hound_180/meshes/ox_basset_hound_180_mesh.obj",
+  "texture": "/content/work/al_raw/ox_basset_hound_180/textures/ox_basset_hound_180_uv.png",
+  "hair": "/content/work/al_raw/ox_basset_hound_180/hair/ox_basset_hound_180_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_basset_hound_163": {
+  "obj": "/content/work/al_raw/ox_basset_hound_163/meshes/ox_basset_hound_163_mesh.obj",
+  "texture": "/content/work/al_raw/ox_basset_hound_163/textures/ox_basset_hound_163_uv.png",
+  "hair": "/content/work/al_raw/ox_basset_hound_163/hair/ox_basset_hound_163_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_beagle_104": {
+  "obj": "/content/work/al_raw/ox_beagle_104/meshes/ox_beagle_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_beagle_104/textures/ox_beagle_104_uv.png",
+  "hair": "/content/work/al_raw/ox_beagle_104/hair/ox_beagle_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_beagle_202": {
+  "obj": "/content/work/al_raw/ox_beagle_202/meshes/ox_beagle_202_mesh.obj",
+  "texture": "/content/work/al_raw/ox_beagle_202/textures/ox_beagle_202_uv.png",
+  "hair": "/content/work/al_raw/ox_beagle_202/hair/ox_beagle_202_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_boxer_35": {
+  "obj": "/content/work/al_raw/ox_boxer_35/meshes/ox_boxer_35_mesh.obj",
+  "texture": "/content/work/al_raw/ox_boxer_35/textures/ox_boxer_35_uv.png",
+  "hair": "/content/work/al_raw/ox_boxer_35/hair/ox_boxer_35_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_boxer_191": {
+  "obj": "/content/work/al_raw/ox_boxer_191/meshes/ox_boxer_191_mesh.obj",
+  "texture": "/content/work/al_raw/ox_boxer_191/textures/ox_boxer_191_uv.png",
+  "hair": "/content/work/al_raw/ox_boxer_191/hair/ox_boxer_191_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_chihuahua_80": {
+  "obj": "/content/work/al_raw/ox_chihuahua_80/meshes/ox_chihuahua_80_mesh.obj",
+  "texture": "/content/work/al_raw/ox_chihuahua_80/textures/ox_chihuahua_80_uv.png",
+  "hair": "/content/work/al_raw/ox_chihuahua_80/hair/ox_chihuahua_80_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_chihuahua_56": {
+  "obj": "/content/work/al_raw/ox_chihuahua_56/meshes/ox_chihuahua_56_mesh.obj",
+  "texture": "/content/work/al_raw/ox_chihuahua_56/textures/ox_chihuahua_56_uv.png",
+  "hair": "/content/work/al_raw/ox_chihuahua_56/hair/ox_chihuahua_56_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_english_cocker_spaniel_7": {
+  "obj": "/content/work/al_raw/ox_english_cocker_spaniel_7/meshes/ox_english_cocker_spaniel_7_mesh.obj",
+  "texture": "/content/work/al_raw/ox_english_cocker_spaniel_7/textures/ox_english_cocker_spaniel_7_uv.png",
+  "hair": "/content/work/al_raw/ox_english_cocker_spaniel_7/hair/ox_english_cocker_spaniel_7_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_english_cocker_spaniel_190": {
+  "obj": "/content/work/al_raw/ox_english_cocker_spaniel_190/meshes/ox_english_cocker_spaniel_190_mesh.obj",
+  "texture": "/content/work/al_raw/ox_english_cocker_spaniel_190/textures/ox_english_cocker_spaniel_190_uv.png",
+  "hair": "/content/work/al_raw/ox_english_cocker_spaniel_190/hair/ox_english_cocker_spaniel_190_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_english_setter_70": {
+  "obj": "/content/work/al_raw/ox_english_setter_70/meshes/ox_english_setter_70_mesh.obj",
+  "texture": "/content/work/al_raw/ox_english_setter_70/textures/ox_english_setter_70_uv.png",
+  "hair": "/content/work/al_raw/ox_english_setter_70/hair/ox_english_setter_70_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_english_setter_47": {
+  "obj": "/content/work/al_raw/ox_english_setter_47/meshes/ox_english_setter_47_mesh.obj",
+  "texture": "/content/work/al_raw/ox_english_setter_47/textures/ox_english_setter_47_uv.png",
+  "hair": "/content/work/al_raw/ox_english_setter_47/hair/ox_english_setter_47_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_german_shorthaired_104": {
+  "obj": "/content/work/al_raw/ox_german_shorthaired_104/meshes/ox_german_shorthaired_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_german_shorthaired_104/textures/ox_german_shorthaired_104_uv.png",
+  "hair": "/content/work/al_raw/ox_german_shorthaired_104/hair/ox_german_shorthaired_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_german_shorthaired_60": {
+  "obj": "/content/work/al_raw/ox_german_shorthaired_60/meshes/ox_german_shorthaired_60_mesh.obj",
+  "texture": "/content/work/al_raw/ox_german_shorthaired_60/textures/ox_german_shorthaired_60_uv.png",
+  "hair": "/content/work/al_raw/ox_german_shorthaired_60/hair/ox_german_shorthaired_60_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_great_pyrenees_62": {
+  "obj": "/content/work/al_raw/ox_great_pyrenees_62/meshes/ox_great_pyrenees_62_mesh.obj",
+  "texture": "/content/work/al_raw/ox_great_pyrenees_62/textures/ox_great_pyrenees_62_uv.png",
+  "hair": "/content/work/al_raw/ox_great_pyrenees_62/hair/ox_great_pyrenees_62_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_great_pyrenees_163": {
+  "obj": "/content/work/al_raw/ox_great_pyrenees_163/meshes/ox_great_pyrenees_163_mesh.obj",
+  "texture": "/content/work/al_raw/ox_great_pyrenees_163/textures/ox_great_pyrenees_163_uv.png",
+  "hair": "/content/work/al_raw/ox_great_pyrenees_163/hair/ox_great_pyrenees_163_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_havanese_104": {
+  "obj": "/content/work/al_raw/ox_havanese_104/meshes/ox_havanese_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_havanese_104/textures/ox_havanese_104_uv.png",
+  "hair": "/content/work/al_raw/ox_havanese_104/hair/ox_havanese_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_havanese_70": {
+  "obj": "/content/work/al_raw/ox_havanese_70/meshes/ox_havanese_70_mesh.obj",
+  "texture": "/content/work/al_raw/ox_havanese_70/textures/ox_havanese_70_uv.png",
+  "hair": "/content/work/al_raw/ox_havanese_70/hair/ox_havanese_70_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_japanese_chin_80": {
+  "obj": "/content/work/al_raw/ox_japanese_chin_80/meshes/ox_japanese_chin_80_mesh.obj",
+  "texture": "/content/work/al_raw/ox_japanese_chin_80/textures/ox_japanese_chin_80_uv.png",
+  "hair": "/content/work/al_raw/ox_japanese_chin_80/hair/ox_japanese_chin_80_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_japanese_chin_37": {
+  "obj": "/content/work/al_raw/ox_japanese_chin_37/meshes/ox_japanese_chin_37_mesh.obj",
+  "texture": "/content/work/al_raw/ox_japanese_chin_37/textures/ox_japanese_chin_37_uv.png",
+  "hair": "/content/work/al_raw/ox_japanese_chin_37/hair/ox_japanese_chin_37_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_keeshond_148": {
+  "obj": "/content/work/al_raw/ox_keeshond_148/meshes/ox_keeshond_148_mesh.obj",
+  "texture": "/content/work/al_raw/ox_keeshond_148/textures/ox_keeshond_148_uv.png",
+  "hair": "/content/work/al_raw/ox_keeshond_148/hair/ox_keeshond_148_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_keeshond_162": {
+  "obj": "/content/work/al_raw/ox_keeshond_162/meshes/ox_keeshond_162_mesh.obj",
+  "texture": "/content/work/al_raw/ox_keeshond_162/textures/ox_keeshond_162_uv.png",
+  "hair": "/content/work/al_raw/ox_keeshond_162/hair/ox_keeshond_162_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_leonberger_194": {
+  "obj": "/content/work/al_raw/ox_leonberger_194/meshes/ox_leonberger_194_mesh.obj",
+  "texture": "/content/work/al_raw/ox_leonberger_194/textures/ox_leonberger_194_uv.png",
+  "hair": "/content/work/al_raw/ox_leonberger_194/hair/ox_leonberger_194_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_leonberger_104": {
+  "obj": "/content/work/al_raw/ox_leonberger_104/meshes/ox_leonberger_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_leonberger_104/textures/ox_leonberger_104_uv.png",
+  "hair": "/content/work/al_raw/ox_leonberger_104/hair/ox_leonberger_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_miniature_pinscher_104": {
+  "obj": "/content/work/al_raw/ox_miniature_pinscher_104/meshes/ox_miniature_pinscher_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_miniature_pinscher_104/textures/ox_miniature_pinscher_104_uv.png",
+  "hair": "/content/work/al_raw/ox_miniature_pinscher_104/hair/ox_miniature_pinscher_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_miniature_pinscher_70": {
+  "obj": "/content/work/al_raw/ox_miniature_pinscher_70/meshes/ox_miniature_pinscher_70_mesh.obj",
+  "texture": "/content/work/al_raw/ox_miniature_pinscher_70/textures/ox_miniature_pinscher_70_uv.png",
+  "hair": "/content/work/al_raw/ox_miniature_pinscher_70/hair/ox_miniature_pinscher_70_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_newfoundland_190": {
+  "obj": "/content/work/al_raw/ox_newfoundland_190/meshes/ox_newfoundland_190_mesh.obj",
+  "texture": "/content/work/al_raw/ox_newfoundland_190/textures/ox_newfoundland_190_uv.png",
+  "hair": "/content/work/al_raw/ox_newfoundland_190/hair/ox_newfoundland_190_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_newfoundland_98": {
+  "obj": "/content/work/al_raw/ox_newfoundland_98/meshes/ox_newfoundland_98_mesh.obj",
+  "texture": "/content/work/al_raw/ox_newfoundland_98/textures/ox_newfoundland_98_uv.png",
+  "hair": "/content/work/al_raw/ox_newfoundland_98/hair/ox_newfoundland_98_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_pomeranian_60": {
+  "obj": "/content/work/al_raw/ox_pomeranian_60/meshes/ox_pomeranian_60_mesh.obj",
+  "texture": "/content/work/al_raw/ox_pomeranian_60/textures/ox_pomeranian_60_uv.png",
+  "hair": "/content/work/al_raw/ox_pomeranian_60/hair/ox_pomeranian_60_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_pomeranian_43": {
+  "obj": "/content/work/al_raw/ox_pomeranian_43/meshes/ox_pomeranian_43_mesh.obj",
+  "texture": "/content/work/al_raw/ox_pomeranian_43/textures/ox_pomeranian_43_uv.png",
+  "hair": "/content/work/al_raw/ox_pomeranian_43/hair/ox_pomeranian_43_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_pug_104": {
+  "obj": "/content/work/al_raw/ox_pug_104/meshes/ox_pug_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_pug_104/textures/ox_pug_104_uv.png",
+  "hair": "/content/work/al_raw/ox_pug_104/hair/ox_pug_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_pug_7": {
+  "obj": "/content/work/al_raw/ox_pug_7/meshes/ox_pug_7_mesh.obj",
+  "texture": "/content/work/al_raw/ox_pug_7/textures/ox_pug_7_uv.png",
+  "hair": "/content/work/al_raw/ox_pug_7/hair/ox_pug_7_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_saint_bernard_104": {
+  "obj": "/content/work/al_raw/ox_saint_bernard_104/meshes/ox_saint_bernard_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_saint_bernard_104/textures/ox_saint_bernard_104_uv.png",
+  "hair": "/content/work/al_raw/ox_saint_bernard_104/hair/ox_saint_bernard_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.6
+ },
+ "ox_saint_bernard_68": {
+  "obj": "/content/work/al_raw/ox_saint_bernard_68/meshes/ox_saint_bernard_68_mesh.obj",
+  "texture": "/content/work/al_raw/ox_saint_bernard_68/textures/ox_saint_bernard_68_uv.png",
+  "hair": "/content/work/al_raw/ox_saint_bernard_68/hair/ox_saint_bernard_68_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_samoyed_70": {
+  "obj": "/content/work/al_raw/ox_samoyed_70/meshes/ox_samoyed_70_mesh.obj",
+  "texture": "/content/work/al_raw/ox_samoyed_70/textures/ox_samoyed_70_uv.png",
+  "hair": "/content/work/al_raw/ox_samoyed_70/hair/ox_samoyed_70_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_samoyed_73": {
+  "obj": "/content/work/al_raw/ox_samoyed_73/meshes/ox_samoyed_73_mesh.obj",
+  "texture": "/content/work/al_raw/ox_samoyed_73/textures/ox_samoyed_73_uv.png",
+  "hair": "/content/work/al_raw/ox_samoyed_73/hair/ox_samoyed_73_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_scottish_terrier_49": {
+  "obj": "/content/work/al_raw/ox_scottish_terrier_49/meshes/ox_scottish_terrier_49_mesh.obj",
+  "texture": "/content/work/al_raw/ox_scottish_terrier_49/textures/ox_scottish_terrier_49_uv.png",
+  "hair": "/content/work/al_raw/ox_scottish_terrier_49/hair/ox_scottish_terrier_49_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_scottish_terrier_194": {
+  "obj": "/content/work/al_raw/ox_scottish_terrier_194/meshes/ox_scottish_terrier_194_mesh.obj",
+  "texture": "/content/work/al_raw/ox_scottish_terrier_194/textures/ox_scottish_terrier_194_uv.png",
+  "hair": "/content/work/al_raw/ox_scottish_terrier_194/hair/ox_scottish_terrier_194_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_shiba_inu_60": {
+  "obj": "/content/work/al_raw/ox_shiba_inu_60/meshes/ox_shiba_inu_60_mesh.obj",
+  "texture": "/content/work/al_raw/ox_shiba_inu_60/textures/ox_shiba_inu_60_uv.png",
+  "hair": "/content/work/al_raw/ox_shiba_inu_60/hair/ox_shiba_inu_60_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_shiba_inu_37": {
+  "obj": "/content/work/al_raw/ox_shiba_inu_37/meshes/ox_shiba_inu_37_mesh.obj",
+  "texture": "/content/work/al_raw/ox_shiba_inu_37/textures/ox_shiba_inu_37_uv.png",
+  "hair": "/content/work/al_raw/ox_shiba_inu_37/hair/ox_shiba_inu_37_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_staffordshire_bull_terrier_17": {
+  "obj": "/content/work/al_raw/ox_staffordshire_bull_terrier_17/meshes/ox_staffordshire_bull_terrier_17_mesh.obj",
+  "texture": "/content/work/al_raw/ox_staffordshire_bull_terrier_17/textures/ox_staffordshire_bull_terrier_17_uv.png",
+  "hair": "/content/work/al_raw/ox_staffordshire_bull_terrier_17/hair/ox_staffordshire_bull_terrier_17_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.5
+ },
+ "ox_staffordshire_bull_terrier_50": {
+  "obj": "/content/work/al_raw/ox_staffordshire_bull_terrier_50/meshes/ox_staffordshire_bull_terrier_50_mesh.obj",
+  "texture": "/content/work/al_raw/ox_staffordshire_bull_terrier_50/textures/ox_staffordshire_bull_terrier_50_uv.png",
+  "hair": "/content/work/al_raw/ox_staffordshire_bull_terrier_50/hair/ox_staffordshire_bull_terrier_50_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_wheaten_terrier_104": {
+  "obj": "/content/work/al_raw/ox_wheaten_terrier_104/meshes/ox_wheaten_terrier_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_wheaten_terrier_104/textures/ox_wheaten_terrier_104_uv.png",
+  "hair": "/content/work/al_raw/ox_wheaten_terrier_104/hair/ox_wheaten_terrier_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_wheaten_terrier_70": {
+  "obj": "/content/work/al_raw/ox_wheaten_terrier_70/meshes/ox_wheaten_terrier_70_mesh.obj",
+  "texture": "/content/work/al_raw/ox_wheaten_terrier_70/textures/ox_wheaten_terrier_70_uv.png",
+  "hair": "/content/work/al_raw/ox_wheaten_terrier_70/hair/ox_wheaten_terrier_70_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.7
+ },
+ "ox_yorkshire_terrier_104": {
+  "obj": "/content/work/al_raw/ox_yorkshire_terrier_104/meshes/ox_yorkshire_terrier_104_mesh.obj",
+  "texture": "/content/work/al_raw/ox_yorkshire_terrier_104/textures/ox_yorkshire_terrier_104_uv.png",
+  "hair": "/content/work/al_raw/ox_yorkshire_terrier_104/hair/ox_yorkshire_terrier_104_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.8
+ },
+ "ox_yorkshire_terrier_2": {
+  "obj": "/content/work/al_raw/ox_yorkshire_terrier_2/meshes/ox_yorkshire_terrier_2_mesh.obj",
+  "texture": "/content/work/al_raw/ox_yorkshire_terrier_2/textures/ox_yorkshire_terrier_2_uv.png",
+  "hair": "/content/work/al_raw/ox_yorkshire_terrier_2/hair/ox_yorkshire_terrier_2_hair.npz",
+  "decoder": "sd-vae",
+  "seconds": 3.5
+ }
+}
