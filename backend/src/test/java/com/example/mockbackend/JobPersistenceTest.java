@@ -46,6 +46,7 @@ import static org.awaitility.Awaitility.await;
  * Worker threads do not survive a restart, so jobs left PENDING/PROCESSING must end FAILED at the next startup.
  */
 class JobPersistenceTest {
+    // Mock jobs finish in ~0.1 s; waits allow 15 s because a cold CI runner once took over 5 s (eca4e59 CI run).
     private static final byte[] SAMPLE_GLB = "glTF persisted sample".getBytes(StandardCharsets.UTF_8);
 
     @TempDir
@@ -57,7 +58,7 @@ class JobPersistenceTest {
         try (ConfigurableApplicationContext first = start()) {
             JobService jobs = first.getBean(JobService.class);
             jobId = jobs.submitJobV1(List.of(jpeg("dog.jpg", 3)), "restart-key").getId();
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
                     .until(() -> jobs.getJobOrThrow(jobId).getStatus() == JobStatus.COMPLETED);
         }
 
@@ -217,13 +218,13 @@ class JobPersistenceTest {
 
             // The client can retry: the worker runs the stored uploads again.
             jobs.retry(jobId);
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
                     .until(() -> jobs.getJobOrThrow(jobId).getStatus() == JobStatus.COMPLETED);
             assertThat(jobs.getJobOrThrow(jobId).getAttempt()).isEqualTo(2);
 
             // One job_runs row per attempt: the run cut by the restart and the retried one. The row follows the status save.
             JobRunRepository runs = second.getBean(JobRunRepository.class);
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
                     .untilAsserted(() -> assertThat(runs.findByJobIdOrderByAttemptAsc(jobId)).hasSize(2));
             List<JobRun> attempts = runs.findByJobIdOrderByAttemptAsc(jobId);
             assertThat(attempts).extracting(JobRun::getId).containsExactly(jobId + ":1", jobId + ":2");
