@@ -43,8 +43,8 @@ jobs:
         with:
           node-version: '22'
 
-      - name: node test (browser Mock UI, API v1)
-        run: node --test backend/src/test/js/mock-mvp.test.cjs
+      - name: node test (browser Mock UI, API v1, admin/library/share/QR helpers)
+        run: node --test backend/src/test/js/*.test.cjs
 
       - name: load-test tools (traffic model, collector, k6 scripts against stand-ins)
         run: |
