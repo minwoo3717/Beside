@@ -1,6 +1,6 @@
 # Beside 계약서 v1.2 (통합본)
 
-세 트랙(Backend · Unity · 3D Generation)이 지켜야 할 경계면을 한 파일에 모았다. 기계가 읽는 원본은 [api/openapi.yaml](api/openapi.yaml)이며 backend 계약 테스트(`JobV1ContractTest`)가 서버와 비교한다. 이 문서와 원본이 다르면 원본이 우선이고, 이 문서를 고친다. 상태 표기: **[구현됨]** / **[실험 결과]** / **[계획]**. "제안값"은 확정 전까지 임시값이다(2026-11-21 에 정한 것은 §7). 버전: `api-v1.0`(태그) → `api-v1.1`(큐 상한) → `api-v1.2`(검토 브랜치에서 고른 대기 정보·취소·공유·보관함·관리·평가, PR #27 로 main 병합·태그 `f6dfa66` 2026-11-22 — 2026-11-25 확인: `git tag -l`).
+세 트랙(Backend · Unity · 3D Generation)이 지켜야 할 경계면을 한 파일에 모았다. 기계가 읽는 원본은 [api/openapi.yaml](api/openapi.yaml)이며 backend 계약 테스트(`JobV1ContractTest`)가 서버와 비교한다. 이 문서와 원본이 다르면 원본이 우선이고, 이 문서를 고친다. 상태 표기: **[구현됨]** / **[실험 결과]** / **[계획]**. "제안값"은 확정 전까지 임시값이다(2026-11-21 에 정한 것은 §7). 버전: `api-v1.0`(태그) → `api-v1.1`(큐 상한) → `api-v1.2`(검토 브랜치에서 고른 대기 정보·취소·공유·보관함·관리·평가, PR #27 로 main 병합·태그 `f6dfa66` 2026-11-22 — 2026-11-25 확인: `git tag -l`). v1.2 뒤에 더한 것(§2 `POST /api/v1/events`·`X-Request-Id`·`traceparent`, `ProductEvent.name` 12 → 15·`screen` 8 → 10, 관리 퍼널 응답 필드)은 **태그 없음** — 발표 뒤 계약 회의에서 `api-v1.3` 으로 정한다 **[계획]**. 그때까지 openapi `info.version` 은 1.2.0 이다([api/CHANGELOG.md](api/CHANGELOG.md) '다음 태그 전 추가').
 
 ---
 
@@ -28,7 +28,7 @@ base URL 예: `http://<PC IP>:8080`. 모든 경로는 `/api/v1` 아래. 인증 �
 | `GET /api/v1/jobs?limit=&cursor=` | `limit` 1~100(기본 20), `cursor` = 이전 `nextCursor` | **200** `{ items: JobResponse[], nextCursor: string\|null }` 최신순 | 400 `INVALID_REQUEST`, 500 |
 | `GET /api/v1/healthz` | — | **200** `{ status: "ok", profile, workerType: "mock"\|"real" }`. `profile` 은 활성 Spring 프로파일을 활성화 순서대로 쉼표로 이은 값(공백 없음, 예 `mock`·`real`, 공개 서버는 `real,prod`, 활성 프로파일이 없으면 `mock`). 앱은 `mock`\|`real` 둘 중 하나라고 가정하지 않는다(워커 종류는 `workerType`) | — |
 | `POST /api/v1/jobs/{jobId}/cancel` (v1.2) | 본문 없음. PENDING 일 때만 | **200** `JobResponse`(status=FAILED, `error.code=CANCELED`). 워커는 시작하지 않는다 | 409 `JOB_NOT_PENDING`(PROCESSING 은 GPU 연산을 멈출 수 없음, 이미 끝난·취소한 작업 포함), 404, 500 |
-| `POST /api/v1/events` (다음 태그 전 추가, #24) | JSON `ProductEventBatch` ≤ 32 KB: `installId`·`sessionId`(UUID), `appVersion`, `platform` `android\|web`, `events` 1~50개(`name` enum 12개, `at`, `seq`, `jobId?`, `screen?`, `props?`) | **202** `{ accepted, dropped }`. 모르는 이름·속성은 버리고 센다(400 아님). 서버 요청 수 상한(초당 50 묶음)을 넘으면 202 `accepted 0` | 400 `INVALID_REQUEST`(묶음 형식, 51개 이상), 413 `PAYLOAD_TOO_LARGE`(32 KB 초과), 500 |
+| `POST /api/v1/events` (다음 태그 전 추가, #24) | JSON `ProductEventBatch` ≤ 32 KB: `installId`·`sessionId`(UUID), `appVersion`, `platform` `android\|web`, `events` 1~50개(`name` enum 15개 — 2026-11-27 에 12 → 15, `at`, `seq`, `jobId?`, `screen?`, `props?`) | **202** `{ accepted, dropped }`. 모르는 이름·속성은 버리고 센다(400 아님). 서버 요청 수 상한(초당 50 묶음)을 넘으면 202 `accepted 0` | 400 `INVALID_REQUEST`(묶음 형식, 51개 이상), 413 `PAYLOAD_TOO_LARGE`(32 KB 초과), 500 |
 
 v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](api/openapi.yaml)) — [구현됨] 브랜치 `feat/api-v1.2`(검토 브랜치 2026-10-30 → 2026-11-21 #11 로 고름) → PR #27 main 병합·태그 `api-v1.2`(2026-11-22):
 
@@ -86,7 +86,9 @@ v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](a
 - 서버 로그는 이 id 로 찾는다(텍스트 로그 `rid=`, prod JSON 로그 필드 `requestId`, [ops/RUNBOOK.md](ops/RUNBOOK.md) '먼저 볼 곳'). 앱은 응답 헤더를 읽지 않아도 된다. 모르는 헤더는 무시한다(필드 추가와 같은 규칙).
 - [api/openapi.yaml](api/openapi.yaml) 에는 2026-11-27 에 옮겼다(`info.description`, `components/headers/XRequestId`, 작업 접수 202 와 공통 오류 응답). 계약 테스트는 헤더를 비교하지 않는다(경로·method·상태 코드·스키마·enum 만).
 
-### 추적 헤더 `traceparent` (v1.3 후보, 2026-11-27) — 서버·앱 [구현됨], 운영 적용·기기 확인 [계획]
+### 추적 헤더 `traceparent` (v1.3 후보, 2026-11-27) — 서버·앱 [구현됨], 운영 적용 [구현됨: 적용], 기기 확인 [실험 결과]
+
+- 상태: 서버·앱 코드는 PR #42(main `e222ec1`)로 들어왔고, 운영 VM 에는 배포 창 3(2026-11-27 14:59~15:02 UTC)에 적용했다 **[구현됨: 적용]**. 같은 날 main `e222ec1` 로 만든 APK 를 기기(SM-S947N)에 깔아 보낸 작업 1건에서 backend 로그의 `requestId` = `traceId` = 앱 흐름 id 였다 **[실험 결과]** — [기록](ops/data/2026-11-27_obs-wave3-apply/README.md) E2.
 
 - 요청 헤더 W3C `traceparent`(선택): `00-<trace id 32자 hex>-<span id 16자 hex>-<flags>`. 앱은 작업 업로드·retry·cancel·GLB 내려받기에만 붙인다(trace id = 그 흐름의 `X-Request-Id`, 32자 소문자 hex 일 때만). 상태 조회(폴링)·이벤트·healthz 에는 붙이지 않는다(30분 대기면 trace 하나에 span 이 수백 개가 된다). retry 는 retry 가 만든 id 를 이어지는 폴링·GLB 내려받기가 그대로 쓴다.
 - 서버는 그 trace 에 이어 붙인다: 서버 요청 span 의 부모가 되고, 그 요청이 시작한 작업 실행(`beside.job.run`)도 같은 trace 에서 요청 span 의 자식이다(§6). flags `00` 이면 서버도 기록하지 않고 작업 실행은 따로 된 trace(링크)다. 형식이 틀리면 없는 것으로 본다. 응답은 그대로다.
@@ -94,7 +96,7 @@ v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](a
 
 ### Mock 서버 동작 (profile `mock`, 기본)
 
-접수 → 2초 PENDING → 3초 PROCESSING → COMPLETED(샘플 GLB). 업로드 **파일명에 `fail`** 이 들어가면 FAILED `INFERENCE_FAILED`(실패 UI·retry 테스트용). 작업과 `Idempotency-Key` 는 서버 DB(H2)에 저장돼 재시작 후에도 남는다. 재시작 때 PENDING/PROCESSING 이던 작업은 FAILED `INTERNAL_ERROR` 로 바뀌며 retry 로 다시 실행한다. 샘플 GLB 는 현재 0바이트(교체 필요).
+접수 → 2초 PENDING → 3초 PROCESSING → COMPLETED(샘플 GLB). 업로드 **파일명에 `fail`** 이 들어가면 FAILED `INFERENCE_FAILED`(실패 UI·retry 테스트용). 작업과 `Idempotency-Key` 는 서버 DB(H2)에 저장돼 재시작 후에도 남는다. 재시작 때 PENDING/PROCESSING 이던 작업은 FAILED `INTERNAL_ERROR` 로 바뀌며 retry 로 다시 실행한다. 알려진 한계: 샘플 GLB(`backend/storage/results/sample-dog.glb`)는 리포에서 0바이트다. 이 파일은 Mock 워커만 쓰고 real 프로파일(운영 VM 포함)은 쓰지 않는다.
 
 ---
 
@@ -147,7 +149,7 @@ v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](a
 
 ---
 
-## 4. GLB 에셋 계약 — [구현됨: 변환기·리깅] / [실험 결과: 삼각형·파일 크기] / [계획: gltf-validator·유효 샘플]
+## 4. GLB 에셋 계약 — [구현됨: 변환기·리깅] / [실험 결과: 삼각형·파일 크기·gltf-validator] / 알려진 한계: Mock 샘플 0바이트
 
 요약이다. 원본은 [asset/GLB_SPEC.md](asset/GLB_SPEC.md)(스킨·클립·털 맵 형식 포함). 변환기 `generation/tools/convert_asset.py` 와 리깅 `rig_transfer.py` 는 #1(2026-10-14)로 들어와 추론 서비스가 작업마다 부른다 **[구현됨]**. 두 도구의 자동 시험은 `generation/inference_service/test_app.py` 에 있다(합성 메시·합성 템플릿, 모델·GPU 없음): 털 맵을 GLB 안에 넣기·리깅본으로 옮기기(`FurMapsInGlbTest`·`RigTransferFurMapsTest`, PR #25), 업로드 → 내려받은 GLB 의 털 맵(`RealConversionCancelTest`), 리깅의 정점 순서·크기 상한(`RigTransferVertexOrderTest`·`RiggedResultTest`·`OversizeRiggedResultTest`). 좌표·노드 배치(GLB_SPEC §2·§3)를 직접 보는 시험은 없다 — [generation/tools/README.md](../generation/tools/README.md).
 
@@ -162,11 +164,11 @@ v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](a
 | 정점 속성 | `POSITION`, `NORMAL`, `TEXCOORD_0`, 리깅본은 + `JOINTS_0`·`WEIGHTS_0`(템플릿 것). 인덱스 uint16/uint32 |
 | 머티리얼 | PBR metallic-roughness, baseColorTexture = `uv.png`, metallic 0, roughness 0.8~1.0 (제안값) |
 | 텍스처 | ≤ 2048² (제안값, #3), PNG 임베드, sRGB. base color 1장(+ 아래 털 맵 2장은 linear 데이터, 같은 해상도 상한) |
-| 털 맵 | 앱 셸 털용 길이·결 맵 두 장(PNG, BIN 청크)과 `furLength` 를 base GLB 루트 `extras.beside` = `{ hairLengthImage, hairFlowImage, furLength }` 에 싣는다(2026-11-21 #14). 변환기가 넣고 리깅본도 옮긴다 **[구현됨: PR #25, main 병합(2026-11-21)·Pod 반영(2026-11-25 확인: 2026-11-21 5차 부하 시험의 Pod 가 낸 GLB 에 `extras.beside` — [perf/load/2026-11-21_vm-5th.md](perf/load/2026-11-21_vm-5th.md) 1절 '털 맵 확인')]**. 앱은 작업 흐름으로 받은 GLB 에서만 읽는다. 기기 확인 **[계획]**. 형식은 GLB_SPEC §4.1 |
+| 털 맵 | 앱 셸 털용 길이·결 맵 두 장(PNG, BIN 청크)과 `furLength` 를 base GLB 루트 `extras.beside` = `{ hairLengthImage, hairFlowImage, furLength }` 에 싣는다(2026-11-21 #14). 변환기가 넣고 리깅본도 옮긴다 **[구현됨: PR #25, main 병합(2026-11-21)·Pod 반영(2026-11-25 확인: 2026-11-21 5차 부하 시험의 Pod 가 낸 GLB 에 `extras.beside` — [perf/load/2026-11-21_vm-5th.md](perf/load/2026-11-21_vm-5th.md) 1절 '털 맵 확인')]**. 앱은 작업 흐름으로 받은 GLB 에서만 읽는다. 기기 확인 **[실험 결과]** — 2026-11-27 기기(SM-S947N)에서 서버 GLB 의 털을 보고, 코·눈에 난 털을 Pod 의 `BESIDE_HAIR_META` 로 고친 뒤 다시 확인했다([기록](ops/data/2026-11-27_obs-wave3-apply/README.md)). 형식은 GLB_SPEC §4.1 |
 | 파일 크기 | ≤ 10 MB (제안값, #3). 실제 출력 1,310,876~1,327,400 B **[실험 결과]**(exp-01 — 리깅 없고 털 맵을 GLB 에 넣기 전의 출력) |
-| 검증 | gltf-validator 오류 0 **[계획]**(exp-02), Unity glTFast 로드, 바닥 접지·정면 확인. 변환기는 삼각형·텍스처·파일 크기 상한을 넘으면 `CONVERSION_FAILED` 로 끝낸다 **[구현됨]** |
+| 검증 | gltf-validator 오류 0 — 2026-11-27 운영 GLB 3종(정적·털 맵·리깅) 오류 0·경고 0 **[실험 결과]** ([기록](../generation/experiments/2026-11-27_glb-validator.md)). Unity glTFast 로드 — 2026-11-29 기기 세션 8회(리깅 + 털 맵 GLB, `loadMs` 중앙값 71 ms) **[실험 결과]** ([기록](ops/data/2026-11-29_device-session/README.md)). 바닥 접지·정면 확인. 변환기는 삼각형·텍스처·파일 크기 상한을 넘으면 `CONVERSION_FAILED` 로 끝낸다 **[구현됨]** |
 | 변환기 출력 | `base.glb` + `base.metrics.json { vertices, triangles, textureSize, bytes, convertMs }`(리깅한 GLB 를 쓰면 `bytes`·`convertMs` 를 그 기준으로 다시 씀) |
-| 서버 저장 | real: `backend/storage/results/{jobId}/base.glb` [구현됨] — 받은 GLB 의 glTF 헤더만 확인하고 복사. Mock 은 `results/sample-dog.glb`(지금 0바이트, 교체는 직접 할 일) |
+| 서버 저장 | real: `backend/storage/results/{jobId}/base.glb` [구현됨] — 받은 GLB 의 glTF 헤더만 확인하고 복사. Mock 은 `results/sample-dog.glb`(리포에서 0바이트 — 알려진 한계, §2 'Mock 서버 동작') |
 | 앱 배치 | 캐시 `persistentDataPath/models/{jobId}-{variant}.glb`. 기본 스케일 **0.6**, 핀치 **0.2~1.5**, 바닥 평면에 원점 접지, 초기 정면이 카메라를 향하도록 Y축 회전 |
 
 ---
@@ -178,8 +180,8 @@ v1.2 의 웹용 엔드포인트(앱은 쓰지 않음, 형태는 [openapi.yaml](a
 | 서버 | `backend/storage/events.jsonl` | `jobId, attempt, finishedAt, uploadBytes, uploadMs, queuedMs, processingMs, totalMs, workerType, result` + (2026-10-06 추가) `inferMs, gpuPeakMB, modelParams, outputVertices, outputTriangles, convertMs, glbBytes, passthrough, modelVersion` + (2026-11-04 추가, [구현됨] 2026-11-05) `checkMs, checkResult, preprocessMs, preprocessResult, preprocessVersion` | [구현됨]. 실제 모델 값은 [실험 결과]: VM 부하 시험 2~4차(2026-11-18~19, VM + Runpod A40, 같은 사진 반복)의 실행 폴더 `vm/events.jsonl`([perf/load/](perf/load/)). 사진 10장 이상은 [계획] |
 | 서버 | H2 테이블 `job_runs` (`beside-{mock,real}.mv.db`, 실행마다 한 행, PK `jobId:attempt`) | 위 줄과 같은 필드를 snake_case 로 + `status, error_code`. 측정표는 관리 API `GET /api/v1/admin/runs?format=csv`(개발 PC 는 h2-console SQL 도 가능)로 뽑는다(METRICS §1.1) | [구현됨] 2026-10-06 |
 | 추론 서비스 | `/infer` 응답 `metrics`, 실험 기록 | `inferMs, gpuPeakMB, modelParams, outputVertices, outputTriangles, convertMs` (+ 선택 `modelVersion`). `convertMs` 는 리깅이 성공한 실행이면 리깅 시간을 포함한다(#16) | 서비스가 채움 [구현됨](#1, `animallift_runner.py`·`convert_asset.py`), Spring 저장 [구현됨]. 값은 [실험 결과]: [exp-01](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md)(4건 + 2차 부하 시험 539건, 리깅 없음) |
-| 앱 | `persistentDataPath/metrics/metrics.csv` 헤더 순서 고정 | `jobId, uploadMs, waitMs, downloadMs, loadMs, e2eMs, avgFps, minFps, memMB, device`. 서버로 가져오기 `POST /api/v1/admin/client-metrics`(헤더가 정확히 같아야 함), 서버·추론과 합친 표 `GET /api/v1/admin/e2e?format=csv`(서버 uploadMs 는 `serverUploadMs`)는 METRICS §3.1 | 기록 코드 [구현됨](`MetricsRecorder.cs`, `JobManager.cs` 가 채움 — 실기기 실행 증빙은 리포에 없음). 측정값 0건, 기기 FPS 포함 [계획] · 서버 가져오기·결합 [구현됨](API v1.2) |
-| 제품 이벤트 (앱·공유 뷰어, 2026-11-26 #24) | `POST /api/v1/events` → H2 `product_events`(30일 보존), 앱은 보내기 전 `persistentDataPath/metrics/events.jsonl` 에 남김 | 이름 12개(`screen_view` … `start_over`)와 이름별 속성(enum·작은 정수·불리언), 관리 `GET /api/v1/admin/events?format=csv`·세션 퍼널 `GET /api/v1/admin/funnel`, Prometheus `beside_app_events_total{name,platform}`·`beside_app_events_dropped_total{reason}`(METRICS §6) | 서버·웹·앱 코드 [구현됨](브랜치 `w7/product-events`, Unity 는 컴파일만) · 서버·웹 운영 VM 배포 [구현됨: 적용] (배포 창 1, 2026-11-25 17:16~17:21 UTC, main `d5f4a32`) · 기기 확인·실제 수치 [계획] |
+| 앱 | `persistentDataPath/metrics/metrics.csv` 헤더 순서 고정 | `jobId, uploadMs, waitMs, downloadMs, loadMs, e2eMs, avgFps, minFps, memMB, device`. 서버로 가져오기 `POST /api/v1/admin/client-metrics`(헤더가 정확히 같아야 함), 서버·추론과 합친 표 `GET /api/v1/admin/e2e?format=csv`(서버 uploadMs 는 `serverUploadMs`)는 METRICS §3.1 | 기록 코드 [구현됨] — `MetricsRecorder.cs`, `JobManager.cs` 가 채움. 측정값 [실험 결과] — 2026-11-29 실기기 8회(SM-S947N 1대, 운영 서버, 기기 FPS 포함, [기기 세션 기록](ops/data/2026-11-29_device-session/README.md)). 10회·기기 2종 [계획] · 서버 가져오기·결합 [구현됨] (API v1.2) |
+| 제품 이벤트 (앱·공유 뷰어, 2026-11-26 #24) | `POST /api/v1/events` → H2 `product_events`(30일 보존), 앱은 보내기 전 `persistentDataPath/metrics/events.jsonl` 에 남김 | 이름 15개(`screen_view` … `saved_dog_change`, 2026-11-27 에 12 → 15)와 이름별 속성(enum·작은 정수·불리언), 관리 `GET /api/v1/admin/events?format=csv`·세션 퍼널 `GET /api/v1/admin/funnel`, Prometheus `beside_app_events_total{name,platform}`·`beside_app_events_dropped_total{reason}`(METRICS §6) | 서버·웹·앱 코드 [구현됨] — PR #34(`d5f4a32`), 2026-11-27 추가분은 PR #42(`e222ec1`) · 서버·웹 운영 VM 배포 [구현됨: 적용] — 배포 창 1(2026-11-25 17:16~17:21 UTC, main `d5f4a32`), 2026-11-27 추가분은 배포 창 3(main `e222ec1`) · 기기 확인 [실험 결과] — 2026-11-27 SM-S947N 에서 이벤트 43건·퍼널([기록](ops/data/2026-11-27_obs-wave3-apply/README.md) E2) · 실사용 수치 [계획] |
 | 3D 품질 (사람, 1~5점, 평가자 2명 이상) | 작업 상세 웹 페이지 `/job/?id=` → `PUT /api/v1/jobs/{jobId}/ratings/{rater}`, H2 `job_ratings` | `faceShape`(얼굴 형태), `ears`(귀 모양/위치), `bodyProportion`(체형 비율), `furColor`(털 색상), `pattern`(무늬 재현), `textureArtifacts`(텍스처 번짐/seam). 측정표 `GET /api/v1/admin/ratings?format=csv`, modelVersion 별 평균 `GET /api/v1/admin/ratings/summary`(METRICS §4.1) | 저장·내보내기 [구현됨](API v1.2) · 실제 평가 [계획] (exp-01 표의 품질 칸은 비어 있음) |
 
 단위: 시간 ms 정수, 크기 bytes/MB 정수. 환경(GPU, 드라이버, 해상도, 커밋) 함께 기록. 자세한 정의는 [METRICS.md](METRICS.md).
@@ -215,7 +217,7 @@ Unity 는 호출하지 않는다. `POST /infer`(경로 모드)는 같은 호스�
 
 요청 id(2026-11-26, [구현됨]): Spring 은 작업마다 `POST /infer`·`/infer/upload`, GLB `GET`, `DELETE /artifacts` 에 `X-Request-Id: <jobId>-<attempt>`(형식 `[A-Za-z0-9._-]{1,128}`)를 붙인다. 본문은 바뀌지 않는다. 추론 서비스는 이 헤더를 무시해도 되고, 지금 서비스는 그 요청을 처리하는 동안 남기는 서비스 로그 줄(UTC 시각·수준이 붙은 줄)마다 `rid=` 로 남긴다. uvicorn 접근 줄과 요청별 시간 줄에는 없다 **[구현됨: 적용]**(2026-11-26 Pod 에서 작업 1건으로 확인. 같은 작업의 retry 를 서비스 로그에서 가르기 위해, [inference_service/README.md](../generation/inference_service/README.md) '로그'). `/healthz` 에는 붙이지 않는다.
 
-추적(2026-11-26, 선택 요청 헤더 추가 **[구현됨: 적용]**, 운영 VM main `a44b3ed`. 2026-11-26 08:07 UTC 작업 1건에서 Pod 요청 줄 `traceparent=` 의 trace id 가 Tempo 의 작업 트레이스와 같았다): 같은 요청들에 W3C Trace Context 헤더 `traceparent: 00-<trace id 32자>-<span id 16자>-<flags>` 도 붙는다. 값은 그 작업 실행(`beside.job.run`, Grafana Tempo)의 HTTP 호출 span 이다. 2026-11-27 부터 **[구현됨]**(운영 적용은 배포 창 3 [계획]) 그 실행은 따로 된 트레이스가 아니라 업로드·retry 요청의 트레이스 안에 있다(요청 span 아래 `beside.upload.check`·`beside.upload.save`·`beside.job.dispatch-wait`·`beside.job.run`, 앱이 `traceparent` 를 보내면 trace id = 앱 흐름의 `X-Request-Id` — §2). 그래서 Python 이 받는 `traceparent` 의 trace id 로 앱·Caddy·backend 줄을 함께 찾는다. 서비스는 무시해도 되고, 지금 서비스는 요청 줄에 `traceparent=` 를, 그 요청의 서비스 줄마다 `trace=<trace id>` 를 남긴다. W3C 형식이 아니면 남기지 않는다. 서비스가 이 trace 에 자기 span 을 더하는 것(`BESIDE_OTLP_URL` 이 있을 때 표준 라이브러리 OTLP/JSON 으로 VM 의 Alloy 4320 → Tempo 에 보냄: 경로 틀 이름의 SERVER span 과 `beside.inference.save-photos`·`lock-wait`·`predict`·`convert`·`rig`·`simulate`, 토큰 401 은 span 없음)은 2026-11-27 **[구현됨]**(`test_app`), Pod 에서 확인은 [계획]([inference_service/README.md](../generation/inference_service/README.md) 'Span'). 본문·응답은 바뀌지 않는다.
+추적(2026-11-26, 선택 요청 헤더 추가 **[구현됨: 적용]**, 운영 VM main `a44b3ed`. 2026-11-26 08:07 UTC 작업 1건에서 Pod 요청 줄 `traceparent=` 의 trace id 가 Tempo 의 작업 트레이스와 같았다): 같은 요청들에 W3C Trace Context 헤더 `traceparent: 00-<trace id 32자>-<span id 16자>-<flags>` 도 붙는다. 값은 그 작업 실행(`beside.job.run`, Grafana Tempo)의 HTTP 호출 span 이다. 2026-11-27 부터(코드 **[구현됨]**, 운영 적용 **[구현됨: 적용]** — 배포 창 3, 2026-11-27 14:59~15:02 UTC, main `e222ec1`) 그 실행은 따로 된 트레이스가 아니라 업로드·retry 요청의 트레이스 안에 있다(요청 span 아래 `beside.upload.check`·`beside.upload.save`·`beside.job.dispatch-wait`·`beside.job.run`, 앱이 `traceparent` 를 보내면 trace id = 앱 흐름의 `X-Request-Id` — §2). 그래서 Python 이 받는 `traceparent` 의 trace id 로 앱·Caddy·backend 줄을 함께 찾는다. 서비스는 무시해도 되고, 지금 서비스는 요청 줄에 `traceparent=` 를, 그 요청의 서비스 줄마다 `trace=<trace id>` 를 남긴다. W3C 형식이 아니면 남기지 않는다. 서비스가 이 trace 에 자기 span 을 더하는 것(`BESIDE_OTLP_URL` 이 있을 때 표준 라이브러리 OTLP/JSON 으로 VM 의 Alloy 4320 → Tempo 에 보냄: 경로 틀 이름의 SERVER span 과 `beside.inference.save-photos`·`lock-wait`·`predict`·`convert`·`rig`·`simulate`, 토큰 401 은 span 없음)은 2026-11-27 **[구현됨]** (`test_app`, [inference_service/README.md](../generation/inference_service/README.md) 'Span'). Pod 확인 **[실험 결과]** — 2026-11-27 E4: 공개 주소로 보낸 작업 1건의 trace 하나에 backend span 과 추론 서비스 span(`POST /infer/upload`·`beside.inference.predict`·`convert`·`rig` 등)이 함께 21개 들어왔다([기록](ops/data/2026-11-27_obs-wave3-apply/README.md)). 본문·응답은 바뀌지 않는다.
 
 `detail.code` 가 Job 실패 코드면 HTTP 상태와 관계없이 그 코드를 쓴다. Spring 은 `/infer` 를 `inference.max-concurrency`(기본 1)건만 동시에 부르고, `error.message` 에 경로·내부 주소·추론 서비스 원문 메시지를 싣지 않는다(서버 로그에만).
 
