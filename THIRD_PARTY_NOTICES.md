@@ -1,6 +1,6 @@
 # 제3자 구성요소 고지 (Third-party notices)
 
-팀 Beside 가 쓴 코드·문서·에셋은 [LICENSE](LICENSE)(All rights reserved)를 따른다. 아래는 이 리포에 함께 들어 있거나 실행 때 내려받는 외부 구성요소다. 각 구성요소는 자기 라이선스를 따르고, 원문이 이 표보다 우선한다. 표는 2026-12-02 main `76c9d9e` 의 리포 파일을 기준으로 적었다.
+팀 Beside 가 쓴 코드·문서·에셋은 [LICENSE](LICENSE)(All rights reserved)를 따른다. 아래는 이 리포에 함께 들어 있거나 실행 때 내려받는 외부 구성요소다. 각 구성요소는 자기 라이선스를 따르고, 원문이 이 표보다 우선한다. 표는 2026-12-02 main `76c9d9e` 의 리포 파일을 기준으로 적었다. 2026-12-03 에 더해진 3D 실험 결과(합성 쌍둥이 보정 · 3DDogs 디퓨전)로 새로 들어온 이미지는 `generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/10_3ddogs/images/c3_scatter.jpg` 하나다. 이 그림은 12-02 에 들어온 `refine_scatter.jpg` 처럼 3DDogs(Surrey, 비상업 연구용 · 재배포 금지) 마커 정답을 표준화한 값과 예측을 팀이 그린 산점도이고, 3DDogs 사진과 개별 정답 값 파일은 리포에 없다(1절 표 `per-experiment/*/images/` 줄, 정리본 '데이터 출처 · 라이선스').
 
 ## 1. 리포에 함께 들어 있는 것
 
@@ -16,7 +16,7 @@
 | `unity/Assets/Beside/Pet/Resources/BesideSounds/bark.wav` | "Barking dog #2"(BigSoundBank ID 2954)에서 짖는 소리 한 번을 잘라 편집 | <https://bigsoundbank.com/barking-dog-2-s2954.html>, 편집 내용은 [SOURCES.txt](unity/Assets/Beside/Pet/Resources/BesideSounds/SOURCES.txt) | CC0 |
 | `backend/src/test/resources/photos/*.jpg` (6장) | Wikimedia Commons 사진 6장(전처리 시험용, 다시 저장해 메타데이터 없음) | 원본 페이지·작성자는 [SOURCES.md](backend/src/test/resources/photos/SOURCES.md) | CC0 1.0 |
 | `generation/experiments/2026-11-26_exp-04/compare-front.png`, `compare-side.png` | 입력 사진 칸에 줄여 실은 Wikimedia Commons 사진 2장: `madsen_1`(Kent Madsen), `taro_2`(Taro the Shiba Inu (Flickr)). 나머지 칸은 팀이 만든 3D 렌더 | 원본 링크는 [exp-04 기록](generation/experiments/2026-11-26_exp-04_ab-input-texture.md) 4.3.1절 '렌더 비교', 사진 목록은 [photos.csv](generation/experiments/2026-11-26_exp-04/photos.csv) | `madsen_1` CC0 1.0, `taro_2` CC BY 2.0 |
-| `generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/*/images/` | 3D 결과 고치기 실험의 대표 이미지 | Oxford-IIIT Pet, CoP3D(Meta). 나머지는 팀이 그린 그래프 — [정리본](generation/experiments/2026-11-02_animallift-refine-eval.md) '데이터 출처 · 라이선스' | Oxford-IIIT Pet 사진에서 나온 것 CC BY-SA 4.0, CoP3D 사진에서 나온 것 CC BY-NC 4.0 |
+| `generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/*/images/` | 3D 결과 고치기 실험의 대표 이미지 | Oxford-IIIT Pet, CoP3D(Meta). `10_3ddogs/images/` 산점도 2장은 3DDogs 마커 값(표준화)으로 그린 그래프. 나머지는 팀이 그린 그래프 — [정리본](generation/experiments/2026-11-02_animallift-refine-eval.md) '데이터 출처 · 라이선스' | Oxford-IIIT Pet 사진에서 나온 것 CC BY-SA 4.0, CoP3D 사진에서 나온 것 CC BY-NC 4.0 |
 | `unity/Assets/Models/n02085782_186 (1)_*` | AnimalLift 시험 출력 1건(SMAL 파생) | Stanford Dogs 이미지 → AnimalLift → SMAL 모델 — 아래 3절 | 연구·비상업 조건 — 아래 3절 |
 
 TextMesh Pro 와 XR Interaction Toolkit 샘플의 라이선스는 Unity Package Manager 가 받은 패키지의 `LICENSE.md`(`com.unity.ugui`, `com.unity.xr.interaction.toolkit`)로 확인했다(2026-12-02). 패키지 자체는 리포에 없고 `unity/Packages/manifest.json` 으로 받는다. AR Mobile 템플릿은 라이선스 파일이 리포에도 패키지 캐시에도 없어, Unity 가 패키지·샘플에 쓰는 Unity Companion License 로 적었다.
