@@ -50,13 +50,13 @@ Unity 는 Spring API 계약(v1)만 보고 Python 서비스를 직접 부르지 �
 | 텍스처 패딩 | **[실험 결과]** `seamGreenRatio@mip2` 0.075 → 0.025 (12장 모두 나아짐) | [exp-04](generation/experiments/2026-11-26_exp-04_ab-input-texture.md) |
 | VM 부하 시험 1~5차 | **[실험 결과]** 5차: 큐 상한 19 판정 통과, 장애 재현 | [docs/perf/load/](docs/perf/load/) |
 | 이중화 계획 전환 훈련 | **[실험 결과]** 바깥에서 잰 끊김 약 65 s · 63 s, 표지 작업 모두 남음 | [failover-drills](docs/ops/2026-11-26_failover-drills.md) |
-| 3D 결과 고치기 실험 (보정 · 디퓨전 · TripoSG) | **[실험 결과]** 서비스에 넣을 근거가 된 조건 없음. 체형 정답이 있는 합성 쌍둥이에서 디퓨전 입력의 체형 오차가 조금 큼(+0.22%p). 보정은 사진 점수가 아주 조금 오르지만(+0.0019) 같은 개를 다른 방향에서 찍은 메시끼리 차이가 두 배(1.66% → 3.25%) | [정리본](generation/experiments/2026-11-02_animallift-refine-eval.md) |
+| 3D 결과 고치기 실험 (보정 · 디퓨전 · TripoSG) | **[실험 결과]** 서비스에 넣을 근거가 된 조건 없음. 체형 정답이 있는 합성 쌍둥이에서 디퓨전 입력의 체형 오차가 조금 크고(+0.22%p) 보정은 더 큼(+0.57%p). 보정은 사진 점수가 아주 조금 오르지만(+0.0019) 같은 개를 다른 방향에서 찍은 메시끼리 차이가 두 배(1.66% → 3.25%) | [정리본](generation/experiments/2026-11-02_animallift-refine-eval.md) |
 
 ## 실험 기록
 
 | 분야 | 위치 | 들어 있는 것 |
 |---|---|---|
-| 3D 생성 | [generation/experiments/](generation/experiments/README.md) | AnimalLift 베이스라인 exp-01 · 생성 모델 비교 · 방해 요소 · 같은 개 일관성 · 입력·텍스처 exp-02~04 · GLB 검사 · 결과 고치기 실험 묶음([실험 13개별](generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/README.md) 방법 · 결과 파일 · 대표 이미지, 기록 원본 31개) |
+| 3D 생성 | [generation/experiments/](generation/experiments/README.md) | AnimalLift 베이스라인 exp-01 · 생성 모델 비교 · 방해 요소 · 같은 개 일관성 · 입력·텍스처 exp-02~04 · GLB 검사 · 결과 고치기 실험 묶음([실험 13개별](generation/experiments/2026-11-02_animallift-refine-eval/per-experiment/README.md) 방법 · 결과 파일 · 대표 이미지, 기록 원본 35개) |
 | 앱 | [unity/experiments/](unity/experiments/README.md) | 털 렌더링 성능(SM-S947N 1대) |
 | 서버 성능 | [docs/perf/](docs/perf/README.md) | 백엔드 단독 성능, VM 부하 시험 1~5차 |
 | 운영 | [docs/ops/](docs/ops/RUNBOOK.md) | 장애 훈련, 스테이징 터뜨려 보기, 계획 전환 훈련, GPU Pod 로그·트레이스 확인, 기기 측정 세션 |
@@ -99,7 +99,7 @@ Beside/
 - **[실험 결과]** 2026-11-27 운영 GLB 3종 검사, 2026-11-28 exp-02~04 생성·자동 지표(사람 블라인드 채점은 [계획], [generation/experiments](generation/experiments/README.md)).
 - **[실험 결과]** 2026-11-29 첫 기기 측정 세션 8회([기록](docs/ops/data/2026-11-29_device-session/README.md)). 앱 `metrics.csv` 10회 중 남은 2회와 `/admin` 올리기는 [docs/CHECKLIST.md](docs/CHECKLIST.md) M9.
 - **Unity [검증됨]** 탭한 곳으로 걸어가기(2026-11-30 구현, 12-01 기기 확인), 상호작용·엎드리기·고개 따라보기(2026-12-01 기기 확인). [unity/README.md](unity/README.md), [unity/CHANGELOG.md](unity/CHANGELOG.md).
-- **[실험 결과]** 2026-11-02 ~ 12-02 3D 결과 고치기 실험 묶음을 리포로 옮김([정리본](generation/experiments/2026-11-02_animallift-refine-eval.md)).
+- **[실험 결과]** 2026-11-02 ~ 12-03 3D 결과 고치기 실험 묶음을 리포로 옮김([정리본](generation/experiments/2026-11-02_animallift-refine-eval.md)).
 - 2026-12-02 발표 전 배포 동결 `demo-1204`(PR #49 병합 뒤, 운영 VM 재배포 없음). 해제는 [deploy/FREEZE](deploy/FREEZE) 를 지우는 커밋.
 - 2026-12-02 보고서·발표 문서를 `docs/report/` 에서 [report/](report/README.md) 로 옮김(링크 함께 고침). 코드 폴더 위치는 그대로다.
 

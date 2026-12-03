@@ -43,8 +43,8 @@
 | CoP3D 실루엣 IoU | [05](../per-experiment/05_cop3d-silhouette-check/README.md) | `cop3d_mv_eval/silcheck/` |
 | 털 없는 메시 CLIP 점검 | [06](../per-experiment/06_mesh-clip-check/README.md) | `cop3d_mv_eval/meshclip_check/` |
 | CoP3D 점군 확인 · 맞추기 | [07](../per-experiment/07_cop3d-pointcloud-fit/README.md) | `cop3d_mv/pointclouds/`, `cop3d_mv/pcfit/` |
-| 합성 쌍둥이 | [08](../per-experiment/08_synthetic-twins/README.md) | `twins/metrics/`, `twins/sources.json` |
+| 합성 쌍둥이 (+보정) | [08](../per-experiment/08_synthetic-twins/README.md) | `twins/metrics/`, `twins/sources.json`, `twins_refine/metrics/`, `twins_refine/refine_work/` |
 | Animal3D | [09](../per-experiment/09_animal3d/README.md) | `animal3d/metrics/`, `animal3d/sources.json` |
-| 3DDogs 1 · 2부 | [10](../per-experiment/10_3ddogs/README.md) | `dogs3d/metrics/`, `data_probe/dogs3d/` |
+| 3DDogs 1 · 2 · 3부 | [10](../per-experiment/10_3ddogs/README.md) | `dogs3d/metrics/`, `data_probe/dogs3d/`, `dogs3d_c3/metrics/` |
 | BITE 방향 일관성 (+보정) | [11](../per-experiment/11_bite-view-consistency/README.md) | `bite/views/metrics/` |
 | CoP3D 바꿔 끼우기 | [12](../per-experiment/12_cop3d-hybrid-swap/README.md) | `cop3d_mv_hybrid/metrics/` |

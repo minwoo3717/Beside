@@ -1,0 +1,34 @@
+{
+ "config": "final_photo",
+ "keypoints": "superanimal",
+ "no_fast": true,
+ "smal_fallback_iou": 0,
+ "pose": "animer always",
+ "conds": {
+  "c2": [
+   "c1",
+   "c2"
+  ]
+ },
+ "fallback": "refinement failed -> unrefined mesh",
+ "sha256_16": {
+  "configs/final_photo.yaml": "4553d6bcbb8d1a4a",
+  "configs/po_gate_earn_dpose.yaml": "67259bcb92b9f276",
+  "configs/po_gate_earn.yaml": "6f5041f6514720e4",
+  "configs/po_depth_gate.yaml": "a8cafdc6619fa4ec",
+  "configs/po_base.yaml": "dccb6902867d91fc",
+  "configs/ho_gate10_kfa_earw.yaml": "bdbbae376aa722ef",
+  "configs/ho_gate10_kfa.yaml": "15c24410dbf41b09",
+  "configs/ho_gate10.yaml": "af0506c0f4080ab7",
+  "configs/handles_only.yaml": "3630239086c35d4c",
+  "configs/varco_base.yaml": "8427c3554cf06805",
+  "refine_pipeline.py": "1e03ef609045de2f",
+  "scripts/run_experiment.py": "6dafd72195006af7",
+  "scripts/refine_shape.py": "27b5d33af6de13ed",
+  "scripts/smal_fit.py": "2b3f58dd9cd2b6b0",
+  "scripts/estimate_depth.py": "cb982dc8574414e6",
+  "alr/shape_refine.py": "0122d203a3df1fee"
+ },
+ "version": "twins-refine 1.0 (2026-12-02)",
+ "inputs": "twins hard (RGB = 흰 배경 렌더, 마스크 = 알파 > 127)"
+}
