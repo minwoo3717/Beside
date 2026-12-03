@@ -1,0 +1,8 @@
+d3d 1.0 (2026-11-30) — 3DDogs 몸 비율 채점 (개 31마리, 마디 upperarm, forearm, thigh, crus, back, neck; 오차 = 정답 표준편차 단위)
+관문: D-1 실패 · D-2 실패  ⚠ 관문을 다 통과하지 못함 → 아래 비교는 규칙상 참고만
+평균 오차: template 0.799 (n=31) · c1 0.879 (n=31) · c3 0.860 (n=31) · avg 0.861 (n=31)
+   주 비교 c3 − c1: -0.018 [-0.068, +0.036] · c3가 나은 개 17/31 → 차이 없음
+   보조 avg − c1: -0.018 [-0.043, +0.009] · avg가 나은 개 20/31 → 차이 없음
+   보조 c3 − template: +0.061 [+0.002, +0.122] · c3가 나은 개 12/31 → 나빠짐
+   보조 c1 − template: +0.080 [-0.001, +0.160] · c1가 나은 개 10/31 → 차이 없음
+참고 (마디별 예측 · 정답 상관): c1 upperarm -0.02 forearm +0.14 thigh -0.12 crus -0.10 back +0.46 neck +0.14 | c3 upperarm -0.17 forearm +0.10 thigh +0.06 crus -0.12 back -0.01 neck +0.06 | avg upperarm -0.08 forearm +0.13 thigh -0.05 crus -0.11 back +0.33 neck +0.11

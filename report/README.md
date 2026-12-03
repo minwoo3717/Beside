@@ -10,6 +10,6 @@
 | [2026-11-30_claims-check.md](2026-11-30_claims-check.md) | 발표 근거표 — 슬라이드별 숫자 · 출처, 피할 과장 |
 | [2026-11-25_mentoring-response.md](2026-11-25_mentoring-response.md) | 멘토링 · 교수님 피드백 대응 |
 | [2026-11-29_grafana-capture-list.md](2026-11-29_grafana-capture-list.md) | 발표용 Grafana 캡처 목록 [계획] |
-| [3D 결과 고치기 실험 정리본](../generation/experiments/2026-11-02_animallift-refine-eval.md) | AnimalLift 결과를 보정 · 디퓨전 · TripoSG로 고치려 한 실험 묶음(2026-11-02 ~ 12-02)의 결과. 최종보고서에는 아직 안 들어가 있다 |
+| [3D 결과 고치기 실험 정리본](../generation/experiments/2026-11-02_animallift-refine-eval.md) | AnimalLift 결과를 보정 · 디퓨전 · TripoSG로 고치려 한 실험 묶음(2026-11-02 ~ 12-03)의 결과. 최종보고서에는 아직 안 들어가 있다 |
 
 제출용 파일(PDF · 한글 · Word 보고서, 발표 덱)을 리포에 둘 때도 이 폴더에 넣는다.
