@@ -1,13 +1,13 @@
 # records — 실험 기록 원본 35개
 
-실험하면서 쓴 노트를 그대로 옮겼다(Claude와 함께 쓴 작업 노트, 2026-11-02 ~ 12-02). 정리본은 [../../2026-11-02_animallift-refine-eval.md](../../2026-11-02_animallift-refine-eval.md).
+실험하면서 쓴 노트를 그대로 옮겼다(Claude와 함께 쓴 작업 노트, 2026-11-02 ~ 12-03). 정리본은 [../../2026-11-02_animallift-refine-eval.md](../../2026-11-02_animallift-refine-eval.md).
 
 ## 읽는 법
 
-- **규칙 문서**(`*_rules_*`)는 결과를 보기 전에 판정 기준을 고정한 것, **결과 문서**(`*_results_*`)는 그 규칙대로 판정한 것이다. 결과를 본 뒤 바꾼 것은 문서 안에 "사후"라고 적혀 있다.
+- **규칙 문서**(`*_rules_*`)는 결과를 보기 전에 판정 기준을 고정한 것, **결과 문서**(`*_results_*`)는 그 규칙대로 판정한 것이다. 결과를 본 뒤 바꾼 것은 문서 안에 "사후"라고 적혀 있다. 관문이 실패해 멈춘 뒤 규칙을 따로 적고 돌린 실행(`d3d_c3_*`)은 "규칙 밖 참고"라고 적혀 있다.
 - 조건 이름(c1~c6b, m3t1 · m1t3)은 [../metrics/README.md](../metrics/README.md)의 조건 표.
-- "계정 A" · "Drive" = 팀 Drive `캡스톤1/캡스톤1`(결과 파일 위치), "계정 B" = 실험을 돌린 Colab 계정. "로컬 `eval/…`" = 그때 Claude 작업 공간이라 지금은 없다. 노트북(`run_*.ipynb`)은 리포 밖. 기록이 가리키는 `eval_data/` 결과 파일 중 CSV · JSON · txt는 [../per-experiment/](../per-experiment/README.md)에 실험별로 복사해 두었다.
-- 공개 리포라서 개인 결제 메모 한 구절만 뺐다(`next_experiment_plan.md`의 실행 환경 줄). 나머지는 원문 그대로다.
+- "계정 A" · "Drive" = 팀 Drive `캡스톤1/캡스톤1`(결과 파일 위치), "계정 B" = 실험을 돌린 Colab 계정. "로컬 `eval/…`" · `/home/claude/…` = 그때 Claude 작업 공간이라 지금은 없다. 노트북(`run_*.ipynb`)은 리포 밖. 기록이 가리키는 `eval_data/` 결과 파일 중 CSV · JSON · txt는 [../per-experiment/](../per-experiment/README.md)에 실험별로 복사해 두었다. 12-03 기록의 "원본 결과 파일은 Drive에만 있음"은 쓸 때의 상태이고, 그 CSV · JSON · txt는 2026-12-03에 [08](../per-experiment/08_synthetic-twins/README.md)의 `metrics/refine/` · [10](../per-experiment/10_3ddogs/README.md)의 `metrics/c3/`로 복사했다.
+- 공개 리포라서 개인 결제 메모 한 구절(`next_experiment_plan.md`의 실행 환경 줄)을 뺐고, `presentation_deck_2026-11-29.md`의 비공개 claude.ai 링크 2개는 '리포 밖' 메모로 바꿨다. 나머지는 원문 그대로다.
 
 ## 목록 (날짜순)
 
