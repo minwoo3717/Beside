@@ -71,3 +71,34 @@ backend/storage/preprocessed/
 # SMAL 파생 데이터 (학술 라이선스, 커밋 금지)
 *.pkl
 **/template-rigged.glb
+
+# 로컬 비밀값: Spring Boot 가 작업 폴더의 config/application-*.properties 를 자동으로 읽는다(웹훅 등). 견본 deploy/.env.example 만 커밋
+backend/config/
+**/.env
+**/.env.bak*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*credentials*.json
+*service-account*.json
+id_rsa*
+id_ed25519*
+.claude/settings.local.json
+.claude/worktrees/
+
+# OS·편집기
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+*.swp
+~$*
+
+# JVM·Node 실행 산출물
+hs_err_pid*.log
+*.hprof
+node_modules/
