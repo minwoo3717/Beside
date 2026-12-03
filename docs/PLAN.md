@@ -1,18 +1,18 @@
 # 단계별 계획 (PLAN)
 
-기준일: **2026-10-06(화) 주차 시작**, 상태 갱신 2026-10-30(#1 머지·4b단계 반영), 2026-11-01(4b 부하·운영 추가), 2026-11-02(k6 v2.3.0 실제 실행으로 스크립트 확인·수정), 2026-11-25(태그 `api-v1.0`·`api-v1.1`·`api-v1.2`, PR #27 병합, 5차 부하 시험, 발표일 2026-12-04 반영). 지금 빠진 것과 담당은 점검표 [CHECKLIST.md](CHECKLIST.md)(2026-10-31, 부하 시험 항목 2026-11-02, 발표까지 남은 일은 0절 2026-11-25, 2026-11-26 갱신). 표기: **[구현됨]** 코드·테스트가 리포에 있음 / **[실험 결과]** 측정값이 기록됨 / **[계획]** 아직 안 함 / **직접 할 일** 코드로 해결되지 않아 사람이 해야 함. 아직 하지 않은 것을 한 것처럼 쓰지 않는다. 이 문서는 주 1회 계약 회의에서 갱신한다.
+기준일: **2026-10-06(화) 주차 시작**, 상태 갱신 2026-10-30(#1 머지·4b단계 반영), 2026-11-01(4b 부하·운영 추가), 2026-11-02(k6 v2.3.0 실제 실행으로 스크립트 확인·수정), 2026-11-25(태그 `api-v1.0`·`api-v1.1`·`api-v1.2`, PR #27 병합, 5차 부하 시험, 발표일 2026-12-04 반영), 2026-12-02(최종: 동결 태그 `demo-1204`(`eca4e59`), 운영 VM main `e222ec1`, 기기 측정 8회, exp-04, gltf-validator). 지금 빠진 것과 담당은 점검표 [CHECKLIST.md](CHECKLIST.md)(맨 위 '최종 점검 결과' 2026-12-02, 발표까지 남은 일은 0절 2026-11-25~12-02). 표기: **[구현됨]** 코드·테스트가 리포에 있음 / **[실험 결과]** 측정값이 기록됨 / **[계획]** 아직 안 함 / **직접 할 일** 코드로 해결되지 않아 사람이 해야 함. 아직 하지 않은 것을 한 것처럼 쓰지 않는다. 이 문서는 주 1회 계약 회의에서 갱신한다.
 
 ## 한눈에 보기
 
-| 단계 | 기간 | 주 담당 | 핵심 산출물 | 상태 (2026-10-31, 2026-11-25 갱신) |
+| 단계 | 기간 | 주 담당 | 핵심 산출물 | 상태 (2026-10-31, 2026-11-25·12-02 갱신) |
 |---|---|---|---|---|
-| 0 계약·Mock 고도화 | 10-06 ~ 10-12 (1주) | Backend, 전 트랙 리뷰 | API v1 동결, Mock 서버 v1, 문서 뼈대 | 계약·코드·문서·H2·events.jsonl·app.js v1 **[구현됨]**. 계약 결정은 2026-11-21(회의 대신 Backend 담당), 태그 `api-v1.0`(3ae3ca1) 2026-11-21 **[구현됨]**. GLB 교체·컴파일 증빙은 **직접 할 일** 남음 |
-| 1 Unity Mock 연동 | 10-13 ~ 10-26 (2주) | Unity | 갤러리 → 업로드 → 폴링 → 다운로드 → 로드 (Mock) | 앱 코드 **머지됨**(#1, 2026-10-14). DoD 증빙(영상·logcat·metrics 10회)이 리포에 없어 [구현됨] 은 증빙 뒤 |
-| 2 AR 배치 | 10-27 ~ 11-09 (2주) | Unity | AR 평면 배치, 스케일/회전, metrics.csv | AR 코드 **머지됨**(#1: 평면 배치·가운데 놓기·1마리 제한·애니메이션 칩 5종·셸 털). FPS 등 [실험 결과] 없음 |
-| 3 AnimalLift 연구 | 10-06 ~ 11-08 (5주, 병행) | 3D Generation | 베이스라인 재현 → `/infer` 연결·**실제 E2E 선행** → 개선 실험 ≥ 2 (순서 변경 10-06) | `/infer` 에 AnimalLift·변환기·자동 리깅 연결 코드 **머지됨**(#1 — 첫 사진 1장만 사용, 리깅은 템플릿이 있을 때만). ~~exp-01~04 기록 없음 = 측정값 0건~~ → 2026-11-25 확인: exp-01(2026-11-17, A40 베이스라인 시간·VRAM) **[실험 결과]**, Unity 트랙 조사 3개(모델 비교·방해 요소·같은 개 일관성) **[실험 결과]**, exp-03 은 틀만 **[계획]**. ~~exp-02(품질)·exp-04 는 없음~~ → 2026-11-26: exp-02·03·04 를 한 세션으로 묶은 [exp-04 계획](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md)과 도구 `generation/tools/eval_*.py` **[구현됨]**, 실제 실행은 0건 **[계획]** |
-| 4 실 연동 | 11-09 ~ 11-22 (2주) | Backend + Generation, Unity 검증 | real 워커 ↔ `/infer`, 실제 GLB 서빙 | real 워커 ↔ `/infer`·실행별 측정 `job_runs`·GPU PC 배치 절차 **[구현됨]**(패스스루 검증). ~~실제 모델 E2E [계획]~~ → VM + Runpod A40 의 실제 모델 E2E **[실험 결과]**(exp-01 2026-11-17, 부하 시험 2~5차). 폰 앱 실제 모델 흐름은 **[계획]** |
-| 4b 배포·확장 | 10-30 ~ 11-22 | Backend (Generation 리뷰) | VM 배포(Docker·Caddy·Tailscale), `/infer` 업로드 모드, GPU 오프라인 대기, 기능 4묶음, 부하·운영(쏘카 수준 목표) | 배포 기반 **[구현됨]**(S1~S4·S10, 2026-10-30), GCP VM 실제 배포 **[구현됨]**(2026-11-13, 처음엔 스텁 → 2026-11-17 부터 Runpod Pod. 2026-11-25 VM 은 main `625c2a5`, 2026-11-26 배포 창 2 뒤 `a44b3ed`), 기능 4묶음은 ~~검토 브랜치 `review/api-v1.1`(계약 회의 전)~~ → `api-v1.2`(PR #27, 2026-11-22 병합, f6dfa66) **[구현됨]**, GPU 는 Runpod Pod + Pod 안 Tailscale 로 결정(2026-11-13): VM ↔ Pod 연결과 AnimalLift 모델 모드 전체 흐름 **[구현됨]**(2026-11-17, A40 EU-SE-1, exp-01 기록), 부하·운영 도구는 `load/socar` 를 main 에 병합(PR #3), VM 위 측정 1차(A 시리즈, mock) **[실험 결과]**(2026-11-18, VM CPU 를 가장 많이 쓴 것은 Caddy, 폴링 규칙상 통과 300·900 RPS 지연 기준 안 유지·1,200 붕괴), 실제 GPU 의 G0r·G1r·G3r 2차(2026-11-18)·G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로) 3차(2026-11-19)·4차(2026-11-19 UTC)·5차(2026-11-21 UTC, 큐 상한 0 대 19, 장애 재현) **[실험 결과]**, 스텁 G1·G2·G3·스텁 F1~F5 **[계획]** |
-| 5 측정·보고 | 11-23 ~ 12-04 발표 (원래 12-06. 2026-11-25 발표일 확인으로 고침, 보고서 제출일은 확인 전) | 전원 | 측정표, 발표, 보고서, 데모 | 서버·추론 측정은 부하 시험 1~5차 **[실험 결과]**. 측정표 3종·앱 측정·품질표·리허설·데모 영상은 **[계획]**. 보고서 초안은 2026-11-25 브랜치 `docs/final-report-2026-11-25` 에서 씀. 남은 일: [CHECKLIST 0절](CHECKLIST.md) |
+| 0 계약·Mock 고도화 | 10-06 ~ 10-12 (1주) | Backend, 전 트랙 리뷰 | API v1 동결, Mock 서버 v1, 문서 뼈대 | 계약·코드·문서·H2·events.jsonl·app.js v1 **[구현됨]**. 계약 결정은 2026-11-21(회의 대신 Backend 담당), 태그 `api-v1.0`(3ae3ca1) 2026-11-21 **[구현됨]**. Mock 샘플 GLB 0바이트는 알려진 한계(Mock 워커만 씀). 컴파일은 [unity/CHANGELOG.md](../unity/CHANGELOG.md) 에 기록(2026-12-01 에디터 컴파일 `error CS` 0)이 있고 스크린샷·빌드 로그 파일은 없다 |
+| 1 Unity Mock 연동 | 10-13 ~ 10-26 (2주) | Unity | 갤러리 → 업로드 → 폴링 → 다운로드 → 로드 (Mock) | 앱 코드 **머지됨**(#1, 2026-10-14). DoD 증빙(영상·logcat·metrics 10회)이 리포에 없어 [구현됨] 은 증빙 뒤. → 2026-11-29 운영 서버(real)로 기기 `metrics.csv` 8회 **[실험 결과]** ([기기 세션 기록](ops/data/2026-11-29_device-session/README.md)), Mock 흐름 영상은 리포에 없다 |
+| 2 AR 배치 | 10-27 ~ 11-09 (2주) | Unity | AR 평면 배치, 스케일/회전, metrics.csv | AR 코드 **머지됨**(#1: 평면 배치·가운데 놓기·1마리 제한·애니메이션 칩 5종·셸 털). ~~FPS 등 [실험 결과] 없음~~ → 2026-11-29 기기 1종(SM-S947N) 8회 `avgFps` 30.0·`minFps` 중앙값 20.0 **[실험 결과]**, 탭 걷기·상호작용 2026-12-01 기기 확인 [검증됨] — [unity/README.md](../unity/README.md) |
+| 3 AnimalLift 연구 | 10-06 ~ 11-08 (5주, 병행) | 3D Generation | 베이스라인 재현 → `/infer` 연결·**실제 E2E 선행** → 개선 실험 ≥ 2 (순서 변경 10-06) | `/infer` 에 AnimalLift·변환기·자동 리깅 연결 코드 **머지됨**(#1 — 첫 사진 1장만 사용, 리깅은 템플릿이 있을 때만). ~~exp-01~04 기록 없음 = 측정값 0건~~ → 2026-11-25 확인: exp-01(2026-11-17, A40 베이스라인 시간·VRAM) **[실험 결과]**, Unity 트랙 조사 3개(모델 비교·방해 요소·같은 개 일관성) **[실험 결과]**, exp-03 은 틀만 **[계획]**. ~~exp-02(품질)·exp-04 는 없음~~ → 2026-11-26: exp-02·03·04 를 한 세션으로 묶은 [exp-04 계획](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md)과 도구 `generation/tools/eval_*.py` **[구현됨]**, ~~실제 실행은 0건 **[계획]**~~ → 2026-11-28 KST 생성·자동 지표 **[실험 결과]**, 사람 채점 **[계획]**. gltf-validator 3종 오류 0(2026-11-27) **[실험 결과]** |
+| 4 실 연동 | 11-09 ~ 11-22 (2주) | Backend + Generation, Unity 검증 | real 워커 ↔ `/infer`, 실제 GLB 서빙 | real 워커 ↔ `/infer`·실행별 측정 `job_runs`·GPU PC 배치 절차 **[구현됨]**(패스스루 검증). ~~실제 모델 E2E [계획]~~ → VM + Runpod A40 의 실제 모델 E2E **[실험 결과]**(exp-01 2026-11-17, 부하 시험 2~5차). ~~폰 앱 실제 모델 흐름은 **[계획]**~~ → 폰 앱으로 운영 서버(실제 모델) 흐름 **[실험 결과]**: 2026-11-27 E2([기록](ops/data/2026-11-27_obs-wave3-apply/README.md))·2026-11-29 기기 세션 8회([기록](ops/data/2026-11-29_device-session/README.md)). 영상은 리포에 없다 |
+| 4b 배포·확장 | 10-30 ~ 11-22 | Backend (Generation 리뷰) | VM 배포(Docker·Caddy·Tailscale), `/infer` 업로드 모드, GPU 오프라인 대기, 기능 4묶음, 부하·운영(쏘카 수준 목표) | 배포 기반 **[구현됨]**(S1~S4·S10, 2026-10-30), GCP VM 실제 배포 **[구현됨]**(2026-11-13, 처음엔 스텁 → 2026-11-17 부터 Runpod Pod. 2026-11-25 VM 은 main `625c2a5`, 2026-11-26 배포 창 2 뒤 `a44b3ed`, 2026-11-27 배포 창 3 뒤 `e222ec1`, 2026-12-02 배포 동결 — 태그 `demo-1204`), 기능 4묶음은 ~~검토 브랜치 `review/api-v1.1`(계약 회의 전)~~ → `api-v1.2`(PR #27, 2026-11-22 병합, f6dfa66) **[구현됨]**, GPU 는 Runpod Pod + Pod 안 Tailscale 로 결정(2026-11-13): VM ↔ Pod 연결과 AnimalLift 모델 모드 전체 흐름 **[구현됨]**(2026-11-17, A40 EU-SE-1, exp-01 기록), 부하·운영 도구는 `load/socar` 를 main 에 병합(PR #3), VM 위 측정 1차(A 시리즈, mock) **[실험 결과]**(2026-11-18, VM CPU 를 가장 많이 쓴 것은 Caddy, 폴링 규칙상 통과 300·900 RPS 지연 기준 안 유지·1,200 붕괴), 실제 GPU 의 G0r·G1r·G3r 2차(2026-11-18)·G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로) 3차(2026-11-19)·4차(2026-11-19 UTC)·5차(2026-11-21 UTC, 큐 상한 0 대 19, 장애 재현) **[실험 결과]**, 스텁 G1·G2·G3·스텁 F1~F5 **[계획]** |
+| 5 측정·보고 | 11-23 ~ 12-04 발표 (원래 12-06. 2026-11-25 발표일 확인으로 고침, 보고서 제출일은 확인 전) | 전원 | 측정표, 발표, 보고서, 데모 | 서버·추론 측정은 부하 시험 1~5차 **[실험 결과]**. ~~측정표 3종·앱 측정·품질표·리허설·데모 영상은 **[계획]**~~ → 측정표 3종(앱은 2026-11-29 기기 8회)은 [report/2026-11-27_measurements.md](../report/2026-11-27_measurements.md) **[실험 결과]**, 품질표는 exp-04 자동 지표 **[실험 결과]**·사람 채점 **[계획]**, 발표 리허설·데모 영상은 **[계획]**. 보고서 초안은 PR #32(2026-11-26 병합)로 들어왔다([report/최종보고서.md](../report/최종보고서.md)). 결과 요약과 남은 일: [CHECKLIST '최종 점검 결과'·0절](CHECKLIST.md) |
 
 ```mermaid
 gantt
@@ -52,8 +52,8 @@ gantt
 | Unity 계약 DTO (`unity/Assets/Beside/Api`) | **[구현됨]** | 알 수 없는 enum → Unknown |
 | FastAPI `/infer` 스텁 (501 + 패스스루) | **[구현됨]** | AnimalLift 실행은 #1(2026-10-14)로 연결됨. 실제 사진 측정은 [계획] |
 | e2e 스크립트 (`scripts/e2e_mock.ps1`, `.sh`) | **[구현됨]** | |
-| 0바이트 `sample-dog.glb` → GLB_SPEC 을 만족하는 유효 GLB 로 교체 | **직접 할 일** | Unity 로드 검증의 전제 |
-| `convert_asset.py` 투입 (`generation/tools/`) | **머지됨**(#1, 2026-10-14) | `rig_transfer.py` 포함. 자동 테스트·gltf-validator 기록은 [계획] |
+| 0바이트 `sample-dog.glb` → GLB_SPEC 을 만족하는 유효 GLB 로 교체 | 알려진 한계 | 리포의 Mock 샘플은 0바이트다. Mock 워커만 쓰고 real·운영 VM 은 쓰지 않는다. Unity 로드는 실제 생성 GLB 로 확인했다(2026-11-29 기기 세션, [기록](ops/data/2026-11-29_device-session/README.md)) |
+| `convert_asset.py` 투입 (`generation/tools/`) | **머지됨**(#1, 2026-10-14) | `rig_transfer.py` 포함. ~~자동 테스트·gltf-validator 기록은 [계획]~~ → 자동 시험은 `generation/inference_service/test_app.py` **[구현됨]**([GLB_SPEC](asset/GLB_SPEC.md) 맨 위 '상태'), gltf-validator 기록 2026-11-27 **[실험 결과]** ([기록](../generation/experiments/2026-11-27_glb-validator.md)) |
 | Unity 프로젝트 생성(패키지 설치) | **머지됨**(#1, Unity 6000.6.0f1) | 컴파일 증빙은 아래 DoD |
 | GPU 서버 확보, 접속 정보 | **결정됨** 2026-10-05: 팀원 개인 PC(GPU 장착). Spring 도 그 PC 에 함께 배치(당시 REVIEW_CHECKLIST #6 (a) 제안). → 2026-11-13 GPU 는 Runpod Pod, 2026-11-21 #6 은 (b) 업로드 모드로 결정(경로 모드는 같은 호스트용으로 남음) | Java 17·리포 클론(ASCII 경로)·방화벽·IP 공유는 **직접 할 일** — [backend/README](../backend/README.md) 'GPU PC 에 real 배치', `scripts/run_real.ps1` |
 | 메모리 저장소 → **H2 파일 DB** (Job + Idempotency-Key 영속화) | **[구현됨]** 2026-10-04 | `JobPersistenceTest`. 재시작 때 진행 중이던 작업은 FAILED(`INTERNAL_ERROR`) → 앱이 retry |
@@ -63,9 +63,9 @@ gantt
 완료 기준(DoD):
 - [x] 계약 회의에서 REVIEW_CHECKLIST 결정 → `CHANGELOG.md` 반영 → `git tag api-v1.0` — 결정은 2026-11-21 계약 회의 대신 Backend 담당이 #1~#23 을 정해 결정 칸·CHANGELOG 에 적었다. v1.0 몫의 결정 반영(openapi·코드·문서)은 [구현됨](`feat/contract-v1.0` → main, `JobV1ContractTest` 통과). 2026-11-25 확인(`git tag -l`): 태그 `api-v1.0`(3ae3ca1, 2026-11-21), `api-v1.1`(fe10683, 2026-11-21), `api-v1.2`(f6dfa66, 2026-11-22)
 - [x] `cd backend; .\gradlew.bat test` 전부 통과, `node --test backend/src/test/js/mock-mvp.test.cjs` 통과 (2026-10-04 확인)
-- [ ] `scripts/e2e_mock.ps1` 이 bytes > 0 인 GLB 를 받는다 (샘플 교체 후)
+- [ ] `scripts/e2e_mock.ps1` 이 bytes > 0 인 GLB 를 받는다 (샘플 교체 후) — 알려진 한계: 리포의 Mock 샘플이 0바이트다
 - [x] 서버 재시작 후 기존 jobId 조회가 200 (H2) — 2026-10-04 jar 강제 종료·재시작으로 확인. 같은 Idempotency-Key 도 같은 jobId
-- [ ] Unity 프로젝트에서 `Assets/Beside` 가 오류 없이 컴파일된다
+- [ ] Unity 프로젝트에서 `Assets/Beside` 가 오류 없이 컴파일된다 — [unity/CHANGELOG.md](../unity/CHANGELOG.md) 에 2026-12-01 에디터 컴파일 `error CS` 0 기록이 있다. 스크린샷·빌드 로그 파일은 리포에 없다
 
 ## 1단계 — Unity Mock 연동 (2026-10-13 ~ 10-26)
 
@@ -84,7 +84,7 @@ DoD:
 - [ ] Android 실기기에서 PC Mock 서버로 전체 흐름 성공 (영상 + `adb logcat`)
 - [ ] 파일명 `fail` 사진으로 FAILED → 문구 → retry → 다시 FAILED 흐름이 크래시 없이 동작
 - [ ] 서버 꺼짐 / 404 / 409 / 413 각각 문구 표시
-- [ ] `metrics.csv` 5개 열, 10회 측정값 표 **[실험 결과]** 로 기록
+- [ ] `metrics.csv` 5개 열, 10회 측정값 표 **[실험 결과]** 로 기록 — 2026-11-29 8회(Mock 이 아니라 운영 서버 real, [기기 세션 기록](ops/data/2026-11-29_device-session/README.md))
 
 ## 2단계 — AR 배치 (2026-10-27 ~ 11-09)
 
@@ -93,9 +93,9 @@ DoD:
 산출물: AR Foundation 평면 감지 → 탭 배치(원점 = 발바닥 접지) → 기본 스케일 0.6, 핀치 0.2~1.5, 회전 → 초기 정면이 카메라를 향함 → `avgFps, minFps, memMB` 기록 → (선택) `hair` 토글(→ 2026-11-21 #4 로 `hair` variant 는 계약에서 뺐다. 털은 base GLB 안 털 맵으로 앱이 셸 털을 그린다, #14).
 
 DoD:
-- [ ] 실기기 바닥 평면 배치, 30초 측정 `avgFps` (목표 ≥ 30, 제안값) **[실험 결과]**
+- [ ] 실기기 바닥 평면 배치, 30초 측정 `avgFps` (목표 ≥ 30, 제안값) **[실험 결과]** — 2026-11-29 8회 모두 30.0(프레임 상한으로 봄 [가설], 기기 1종)
 - [ ] 스케일·회전·재배치 조작
-- [ ] `metrics.csv` 10열 모두 채움, 기기 2종 이상
+- [ ] `metrics.csv` 10열 모두 채움, 기기 2종 이상 — 2026-11-29 10열 8회, 기기 1종(SM-S947N)
 
 ## 3단계 — AnimalLift 연구 (2026-10-06 ~ 11-08, 병행)
 
@@ -111,10 +111,10 @@ DoD:
 | 10-27 ~ 11-08 | 개선 실험 ≥ 2건 — 실패 사례 → 가설 → 개선 → 비교. 개선안마다 E2E 로 폰에서 확인, `modelVersion` 으로 구분. 후보(확정 아님): 입력 전처리(배경 제거·크롭 — Spring 쪽 [구현됨] 2026-11-05 브랜치 `feat/preprocess`, 3D 비교는 [generation/experiments/2026-11-05_exp-03_input-preprocess.md](../generation/experiments/2026-11-05_exp-03_input-preprocess.md) [계획]), 입력 장수, 텍스처 해상도, 메시 후처리(decimation) | exp-03, exp-04 |
 
 DoD:
-- [ ] exp-01 ~ exp-04 기록, 표 채움 **[실험 결과]** (실제 E2E 의 `job_runs` CSV 와 `events.jsonl` 사본을 exp 폴더에) — 2026-11-25: exp-01 만 [실험 결과](2026-11-17, 품질 칸은 빔), exp-03 은 틀만 [계획], ~~exp-02·exp-04 없음~~ → 2026-11-26: exp-02·03·04 를 한 세션으로 묶은 계획 문서와 도구(`eval_*.py`) [구현됨], 실제 실행은 0건 [계획]. Unity 트랙 조사 3개는 TEMPLATE 순서를 따르지 않은 조사 기록이다([generation/experiments](../generation/experiments/README.md))
+- [ ] exp-01 ~ exp-04 기록, 표 채움 **[실험 결과]** (실제 E2E 의 `job_runs` CSV 와 `events.jsonl` 사본을 exp 폴더에) — 2026-11-25: exp-01 만 [실험 결과](2026-11-17, 품질 칸은 빔), exp-03 은 틀만 [계획], ~~exp-02·exp-04 없음~~ → 2026-11-26: exp-02·03·04 를 한 세션으로 묶은 계획 문서와 도구(`eval_*.py`) [구현됨], 실제 실행은 0건 [계획] → 2026-11-28 KST [exp-04](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md) 생성·자동 지표 [실험 결과], 사람 채점 [계획]. Unity 트랙 조사 3개는 TEMPLATE 순서를 따르지 않은 조사 기록이다([generation/experiments](../generation/experiments/README.md))
 - [ ] 베이스라인 수치와 환경 명시 — 2026-11-25: 시간·VRAM·환경은 exp-01(A40, CC0 사진 3장) [실험 결과]. 우리 사진 3마리 이상(exp-02)은 [계획]
 - [ ] 품질 6항목 평균(평가자 2명 이상) baseline vs 개선안
-- [ ] GLB_SPEC 통과 GLB 3건 이상, gltf-validator 오류 0
+- [x] GLB_SPEC 통과 GLB 3건 이상, gltf-validator 오류 0 — 2026-11-27 운영 GLB 3종(정적·털 맵·리깅) 오류 0·경고 0 **[실험 결과]** ([기록](../generation/experiments/2026-11-27_glb-validator.md))
 
 ## 4단계 — 실 연동 (2026-11-09 ~ 11-22)
 
@@ -128,12 +128,12 @@ DoD:
 | 실행별 측정 `job_runs`(서버 타이밍 + `/infer` 수치 + `passthrough`·`modelVersion`·`glbBytes`), `events.jsonl` 19 필드 | **[구현됨]** 2026-10-06 | `JobPersistenceTest`·`JobEventsTest`·`RealJobWorkerTest`. 측정표는 real 프로파일 h2-console 에서 `CSVWRITE`(METRICS §1.1). `/infer` 선택 필드 `modelVersion` 추가(내부 계약) |
 | 배포 구성 | **결정됨** 2026-10-05 + 절차 **[구현됨]** 2026-10-06 | 팀원 GPU PC 한 대에 Spring + 추론 서비스(같은 호스트, 당시 #6 (a) 제안). `scripts/run_real.ps1`, [backend/README](../backend/README.md) 'GPU PC 에 real 배치'. 실제 설치는 10-20 주 **직접 할 일**. 그 뒤 VM 배치(4b)로 바뀌어 업로드 모드를 `InferenceClient` 에 더했고 **[구현됨]**(4b S2), 2026-11-21 #6 을 (b) 업로드 모드(사진 멀티파트 → JSON `glbUrl` → `GET`/`DELETE /artifacts`)로 결정했다. 같은 호스트 배치는 경로 모드 그대로 |
 | 실제 AnimalLift 모델로 전체 흐름 | **[실험 결과]** — VM 업로드 모드(4b S2) + Runpod A40 으로 exp-01(2026-11-17, VM 경유 3건(사진 3장) + Pod 직접 1건)과 2차 부하 시험(2026-11-18, 539건, 사진 1장 반복, [perf/load/2026-11-18_vm-2nd.md](perf/load/2026-11-18_vm-2nd.md))·3차(2026-11-19, 실제 모델 완료 328건, [perf/load/2026-11-19_vm-3rd.md](perf/load/2026-11-19_vm-3rd.md))·4차(2026-11-19 UTC, k6 실행 안 실제 모델 완료 361건, [perf/load/2026-11-20_vm-4th.md](perf/load/2026-11-20_vm-4th.md))·5차(2026-11-21 UTC, 털 맵 GLB, 상한 19 실행에서 접수 286건 모두 COMPLETED, [perf/load/2026-11-21_vm-5th.md](perf/load/2026-11-21_vm-5th.md)). 사진 10장 이상·품질 채점(exp-02)은 [계획] | 모델 연결 코드는 #1 로 머지됨 |
-| Unity 에서 real 프로파일 전체 흐름 | **[계획]** — 600초 대기·`progress` null 처리는 앱(#1)에 있음, 실기기 real 흐름 기록 없음 | |
+| Unity 에서 real 프로파일 전체 흐름 | **[실험 결과]** — 2026-11-29 기기 세션: 운영 서버(`prod,real`) + Runpod A40 으로 8회(SM-S947N 1대, [기록](ops/data/2026-11-29_device-session/README.md)). 2026-11-27 E2 도 같은 흐름이다([기록](ops/data/2026-11-27_obs-wave3-apply/README.md)). ~~실기기 real 흐름 기록 없음~~ | 600초 대기·`progress` null 처리는 앱(#1)에 있다 |
 
 DoD:
 - [ ] `--spring.profiles.active=real` 로 `e2e_mock.ps1` 이 실제 생성 GLB 를 받는다 (패스스루 샘플로는 2026-10-04 확인)
 - [x] 실패 경로 4종(`INFERENCE_FAILED / INFERENCE_TIMEOUT / INFERENCE_UNAVAILABLE / CONVERSION_FAILED`) 테스트 — 2026-10-04 `RealJobWorkerTest`(가짜 `/infer`), 실제 스텁으로 `INFERENCE_UNAVAILABLE`·`CONVERSION_FAILED` 재확인
-- [ ] Unity 실기기에서 실제 모델 AR 배치 (영상)
+- [ ] Unity 실기기에서 실제 모델 AR 배치 (영상) — 배치는 2026-11-29 기기 세션 8회 **[실험 결과]**, 영상은 리포에 없다
 - [x] `events.jsonl` 작업 10건 이상 **[실험 결과]** — 2026-11-18 2차 부하 시험 539건(사진 1장 반복, [perf/load/2026-11-18_vm-2nd.md](perf/load/2026-11-18_vm-2nd.md))
 
 ## 4b단계 — 배포·확장 (2026-10-30 ~ 11-22)
@@ -158,7 +158,7 @@ DoD:
 | S9 | 반려동물 보관함(웹) | openapi 추가 | 〃 |
 | S10 | 문서 동기화(#1 머지 반영), 실측 10건+ | 없음 | 문서 동기화 **[구현됨]**, 실측 10건+ **[실험 결과]**(2026-11-18, 539건, 사진 1장 반복. 사진 10장 이상은 [계획]) |
 
-직접 할 일: ~~VM 생성, 도메인, `deploy/.env`~~(2026-11-13 GCP e2-standard-2·50GB, Ubuntu 24.04 로 끝남), ~~Runpod 크레딧 구매 → Tailscale 계정과 로그인 승인(VM·Pod) → Pod 에서 `deploy/runpod/start_pod.sh` → AnimalLift 설치·모델 모드 1건~~(2026-11-17 끝남, exp-01). 남은 것: Runpod Secret 값에서 `INFERENCE_TOKEN=` 떼기, 폰 앱으로 1건, 사진 10장 이상(같은 사진 539건은 2026-11-18 2차 부하 시험).
+직접 할 일: ~~VM 생성, 도메인, `deploy/.env`~~(2026-11-13 GCP e2-standard-2·50GB, Ubuntu 24.04 로 끝남), ~~Runpod 크레딧 구매 → Tailscale 계정과 로그인 승인(VM·Pod) → Pod 에서 `deploy/runpod/start_pod.sh` → AnimalLift 설치·모델 모드 1건~~(2026-11-17 끝남, exp-01). 남은 것: Runpod Secret 값에서 `INFERENCE_TOKEN=` 떼기, ~~폰 앱으로 1건~~(2026-11-27·29 기기에서 함), 사진 10장 이상(같은 사진 539건은 2026-11-18 2차 부하 시험).
 
 ### 부하·운영 — 쏘카 수준 목표 (2026-11-01 추가)
 
@@ -184,13 +184,13 @@ DoD:
 
 담당 전원. 의존: 4단계.
 
-기간: 원래 12-06 까지였다. 2026-11-25 발표일(2026-12-04, 금)을 확인해 발표일까지로 고쳤다. 보고서 제출일은 아직 확인 전이다(직접 할 일). 배포 동결 12-01·리허설 12-01 은 [CHECKLIST 0절](CHECKLIST.md) 일정의 [제안]이다.
+기간: 원래 12-06 까지였다. 2026-11-25 발표일(2026-12-04, 금)을 확인해 발표일까지로 고쳤다. 보고서 제출일은 아직 확인 전이다(직접 할 일). ~~배포 동결 12-01·리허설 12-01 은 [CHECKLIST 0절](CHECKLIST.md) 일정의 [제안]이다.~~ → 배포 동결은 2026-12-02 에 했다: `deploy/FREEZE` 커밋과 태그 `demo-1204`(`eca4e59`), 운영 VM 재배포 없음(main `e222ec1` 그대로). GPU 리허설 2회차는 [CHECKLIST 0절](CHECKLIST.md) M16 [사람].
 
 산출물: METRICS 전 항목 측정표(서버·추론·앱), 품질 평가표, 발표 자료·보고서(**문제 → 구현 → 실험 → 결과 → 개선**), 데모 영상.
 
 DoD:
-- [ ] 측정표 3종 + 환경 명시, 실험 기록과 숫자 일치 — 2026-11-25: 서버·추론은 부하 시험 1~5차 **[실험 결과]**, 앱(기기)은 0건
-- [ ] 발표 리허설 1회, 보고서 초안 리뷰 — 2026-11-25: 보고서 초안은 브랜치 `docs/final-report-2026-11-25` 에서 씀, 리허설은 [계획]
+- [ ] 측정표 3종 + 환경 명시, 실험 기록과 숫자 일치 — 2026-11-25: 서버·추론은 부하 시험 1~5차 **[실험 결과]**, 앱(기기)은 0건 → 2026-11-29 앱(기기) 8회 **[실험 결과]**, 세 표는 [report/2026-11-27_measurements.md](../report/2026-11-27_measurements.md). 앱은 10회·기기 2종이 [계획]
+- [ ] 발표 리허설 1회, 보고서 초안 리뷰 — 2026-11-25: 보고서 초안은 브랜치 `docs/final-report-2026-11-25` 에서 씀 → PR #32 로 병합(2026-11-26, [report/최종보고서.md](../report/최종보고서.md)), 리허설은 [계획]
 - [ ] Animation·Rigging 은 "향후 과제"로만 기술 — 충돌: 리깅·애니메이션 코드는 #1 로 머지됐고, PR #30(`625c2a5`, 2026-11-22)으로 리깅 템플릿 정점 번호를 변환기 출력에 맞추는 도구가 들어왔다(목적: 서버 결과에 애니메이션. 운영 결과에 리깅이 붙었다는 것은 2026-11-25 종합의 [조사]). 발표·보고서에서 어떻게 쓸지는 팀 결정(직접 할 일, CHECKLIST 0절 M2)
 
 ---

@@ -1,0 +1,17 @@
+Copyright (c) 2026 Team Beside (이민우, 이상헌, 정병학). All rights reserved.
+
+[한국어]
+
+이 저장소에서 팀 Beside 가 작성한 코드, 문서, 에셋의 저작권은 팀 Beside(이민우, 이상헌, 정병학)에 있다.
+
+이 저장소는 중앙대학교 소프트웨어학부 캡스톤디자인 평가와 열람을 위해 공개한다. 저작권자의 허락 없이 복제, 수정, 배포, 재사용할 수 있는 라이선스는 주지 않는다.
+
+이 저장소에 함께 들어 있거나 실행 때 내려받는 제3자 구성요소(글꼴, 플러그인, Unity 패키지 샘플·템플릿, 소리, 사진, 모델 등)는 각자의 라이선스를 따른다. 목록과 조건은 THIRD_PARTY_NOTICES.md 에 있다.
+
+[English]
+
+The code, documents, and assets written by Team Beside in this repository are copyright (c) 2026 Team Beside (이민우, 이상헌, 정병학). All rights reserved.
+
+This repository is published for the evaluation and viewing of the capstone design course of the School of Software, Chung-Ang University. No license is granted to copy, modify, distribute, or otherwise reuse it without prior permission from the copyright holders.
+
+Third-party components included in this repository or downloaded at run time (fonts, plugins, Unity package samples and templates, sounds, photos, models, and others) remain under their own licenses. See THIRD_PARTY_NOTICES.md for the list and terms.

@@ -27,17 +27,19 @@
 | 작업 하나 | 같은 명령에 `grep <jobId>`. 워커 줄은 `"jobId"`(prod) 또는 `job=<jobId>`(텍스트)이고, 접수 줄 `Job created: <jobId>` 의 요청 id 로 만든 요청도 찾는다 [구현됨: 적용] 배포 창 1. 2026-11-26 같은 작업의 크롭·PROCESSING·COMPLETED 줄에 `jobId` 가 있었다(워커 줄의 `requestId` 는 비어 있다) |
 | 오류 응답 수 | `exec -T backend curl -s localhost:8081/actuator/prometheus \| grep ^beside_api_errors_total`(status·code 별). 5xx 는 로그에 `Internal error: ... requestId=<id>` 와 스택 [구현됨: 적용] 배포 창 1. 운영에서 5xx 줄은 아직 보지 못했다 |
 | VM 감시(R4) | `journalctl -u beside-watchdog -n 20 --no-pager`(정상이면 비어 있다), 디스코드 🔁(재시작)·✅(재시작 뒤 정상) |
-| Pod | 2026-11-27 부터 Pod 를 `BESIDE_TELEMETRY_VM` 으로 켰다면 Grafana 'Beside 로그' 또는 Explore 의 Loki `{service="inference", env="prod"}`(`file`=inference.log·start.log·supervisor.log, `host`=Pod 이름, ERROR 와 스택이 한 항목, `|= "<jobId>"`·`|= "trace=<32hex>"`)와 Tempo `{resource.service.name="beside-inference"}` [구현됨], Pod 확인 [계획]. 보내는 쪽 상태는 Pod `/workspace/beside-logs/ship_logs.log`. 보내지 않는 Pod(또는 보내기가 멈췄을 때)는 Runpod 콘솔, Pod `/workspace/beside-logs/{inference,start,supervisor}.log`, `curl -s 127.0.0.1:8002/healthz` |
+| Pod | 2026-11-27 부터 Pod 를 `BESIDE_TELEMETRY_VM` 으로 켰다면 Grafana 'Beside 로그' 또는 Explore 의 Loki `{service="inference", env="prod"}`(`file`=inference.log·start.log·supervisor.log, `host`=Pod 이름, ERROR 와 스택이 한 항목, `|= "<jobId>"`·`|= "trace=<32hex>"`)와 Tempo `{resource.service.name="beside-inference"}` [구현됨], Pod 확인 [실험 결과] 2026-11-27 E4 — [기록](data/2026-11-27_obs-wave3-apply/README.md). 보내는 쪽 상태는 Pod `/workspace/beside-logs/ship_logs.log`. 보내지 않는 Pod(또는 보내기가 멈췄을 때)는 Runpod 콘솔, Pod `/workspace/beside-logs/{inference,start,supervisor}.log`, `curl -s 127.0.0.1:8002/healthz` |
 | 문의 번호(앱 오류 화면) | 아래 '문의 번호로 한 요청 따라가기' |
 | 앱 오류 `app_error` | 아래 '앱 오류 sig 로 원인 찾기' |
 
-### 문의 번호로 한 요청 따라가기 (2026-11-27 [구현됨], 운영은 배포 창 3 뒤)
+### 문의 번호로 한 요청 따라가기 (2026-11-27 [구현됨: 적용] 배포 창 3)
 
 앱 오류 화면의 "문의 번호 yyyyyyyy" 는 그 흐름의 `X-Request-Id`(32자 hex) 앞 8자이고, 그 흐름의 업로드·retry·cancel·GLB 내려받기는 같은 값을 trace id 로 쓴다(`traceparent`, [CONTRACT.md](../CONTRACT.md) §2).
 
 1. Grafana **Beside 로그** → '찾기' 행의 `q` 에 8자를 넣는다. Caddy 접근 줄(`request.headers.X-Request-Id`)·backend 줄(`requestId`·`traceId`)·Pod 를 보낸다면 inference 줄(`trace=`)이 나온다. 같은 시각대로 좁히면 8자로도 충분하다.
 2. backend 줄을 펼쳐 `traceId`(= 전체 흐름 id)를 누르면 Tempo 트레이스: 서버 span `http post /api/v1/jobs` → `beside.upload.check`·`save` → `beside.job.dispatch-wait` → `beside.job.run`(크롭·슬롯 대기·추론 호출·GLB·저장) → (Pod 가 보내면) Python `POST /infer/upload` → lock-wait·predict·convert·rig. 어느 막대가 긴지·빨간지가 막힌 단계다.
 3. 앱은 span 을 보내지 않아 서버 span 의 부모가 '없음'으로 보이는 것이 정상이다. 서버가 재시작해 업로드를 잊은 작업은 작업 실행이 따로 된 트레이스(링크 `beside.dispatched.trace_id`)라 `jobId` 로 찾는다.
+
+- 운영 확인 [실험 결과]: 2026-11-27 기기 확인(E2)에서 앱 오류 화면의 문의 번호 `930d812c` 로 Loki 에서 backend 줄 2개와 Caddy 400 줄 1개가 바로 나왔다. 같은 날 Pod 확인(E4)에서 작업 1건이 backend·GPU 서버 span 21개의 한 trace 로 Tempo 에 들어왔다 — [기록](data/2026-11-27_obs-wave3-apply/README.md).
 
 ### 앱 오류 sig 로 원인 찾기 (2026-11-27 [구현됨], 기기 확인 [계획])
 
@@ -183,10 +185,10 @@
 
 2026-11-25 사용자 결정은 "일찍 켜기 + 녹화 영상" 이다. 같은 볼륨의 예비 Pod 를 시연 시간에 함께 두는 방법([REDUNDANCY.md](REDUNDANCY.md) §6 Phase G 의 G-c)은 쓰지 않는다. 리허설 기록은 [data/2026-11-25_demo-gpu-rehearsal](data/2026-11-25_demo-gpu-rehearsal/README.md) 에 있다.
 
-1. **동결일(12/01 [제안])에 시연 코드를 고정한다** [계획]
-   - 그날 main 에 태그 `demo-1204` 를 단다. 태그는 사용자가 정한다.
+1. **시연 코드를 고정한다** — 동결 [구현됨: 적용] 2026-12-02
+   - 태그 `demo-1204` 는 PR #49 병합(`8b39504`) 뒤의 동결 커밋 `eca4e59` 에 달았다(`deploy/FREEZE` 첫 줄 `demo-1204 2026-12-02 발표 전 동결`). 처음 제안한 동결일은 12/01 이었다.
    - 시연 주간에 만드는 Pod 의 시작 명령은 `checkout -q -B main origin/main` 대신 `checkout -q -B main demo-1204` 를 쓴다. 나머지는 위 2번의 자동 시작 명령과 같다.
-   - 위 2번의 세 Pod 처럼 `origin/main` 을 받는 시작 명령으로 켜면, 동결 뒤 병합된 코드가 시연 Pod 에 들어간다.
+   - 위 2번의 세 Pod 처럼 `origin/main` 을 받는 시작 명령으로 켜면, 동결 뒤 병합된 코드가 시연 Pod 에 들어간다(2026-12-02 에 이미 PR #48·#50·#51 이 태그 뒤 main 에 병합됐다).
    - 태그와 `deploy/FREEZE`([deploy/README.md](../../deploy/README.md) '배포 동결')를 올린 뒤, 개발 PC 에서 `BESIDE_VM=beside-gcp scripts/demo_check.sh --freeze-only demo-1204` 를 돌린다. 태그(로컬과 origin)·wave3 포함·VM 커밋·태그의 FREEZE 를 한 줄씩 본다.
    - VM 커밋은 VM 이 돌리는 부분만 태그와 비교한다(`backend/`, `runpod/`·`gcp/`(Cloud Shell·개발 PC 에서 실행)·`FREEZE`·`*.md` 를 뺀 `deploy/`). 그래서 동결 커밋을 VM 에 다시 배포하지 않아도 된다. `generation/`·`deploy/runpod/` 는 Pod 의 `codeCommit` 으로 본다.
    - Pod 가 아직 없으면 Pod 단계는 WARN 이다. 스크립트와 가짜 시험(`scripts/test_demo_check.sh`)은 [구현됨], 실제 실행은 [계획].
@@ -215,9 +217,12 @@
   - 같은 볼륨으로 Pod 하나 더 켜기
   - `.env` 의 `INFERENCE_BASE_URL` 바꾸기
 
-### 기기 측정 세션 — 도구 [구현됨], 기기 세션 [계획]
+### 기기 측정 세션 — 도구 [구현됨], 기기 세션 2026-11-29 1회 [실험 결과], 남은 것 [계획]
 
-실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인, 실기기는 아직)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다. 이 절차로 기기 세션을 돈 적은 아직 없다 [계획].
+실기기 앱 `metrics.csv`([METRICS.md](../METRICS.md) §3)를 모아 [측정 보고](../../report/2026-11-27_measurements.md) 3절을 채운다. 도구는 [scripts/device_session.ps1](../../scripts/device_session.ps1)(2026-11-29 가짜 adb 로 check·logcat-start·pull-metrics 실행 확인)과 [scripts/metrics_summary.py](../../scripts/metrics_summary.py)(시험 `scripts/test_metrics_summary.py`, CI)다.
+
+- 2026-11-29 팀원이 이 절차로 실기기 세션을 1회 했다: SM-S947N, 운영 서버(`prod,real`), 측정 8회(목표 10회) [실험 결과] — [기록](data/2026-11-29_device-session/README.md).
+- 남은 것 [계획]: 측정 2회, 녹화 파일, `upload-metrics`(아래 7번), 기기 2종 이상.
 
 - 개발 PC(Windows)에서 리포 루트를 현재 폴더로 두고 한다. adb 는 `-Adb` → PATH → `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe` 순서로 찾는다. 기기가 여러 대면 `-Serial`.
 - 출력은 `scripts/out/device/<시각>/`(gitignore)에 남는다. 새 폴더는 `logcat-start` 가 만들고, 다른 명령은 가장 최근 폴더를 쓴다(`-Session <시각>` 으로 고른다).
@@ -245,7 +250,7 @@
 
 ## 남은 일 [계획]
 - 2026-11-25 확인으로 이 목록에서 뺀 것(끝난 일):
-  - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05~07:08 UTC 배포)였고, 지금 VM 은 `a44b3ed`(배포 창 2, 2026-11-26 00:04~00:08 UTC)다. 두 커밋 모두 `application-real.properties:17` 이 `120000` 이다.
+  - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05~07:08 UTC 배포)였고, 2026-11-26 에는 `a44b3ed`(배포 창 2, 2026-11-26 00:04~00:08 UTC)였다. 2026-11-27 배포 창 3 뒤 운영 VM 은 `e222ec1` 이다. 세 커밋 모두 `application-real.properties:17` 이 `120000` 이다.
   - FD16b·FD4·FD5·FD9 의 고침은 PR #22 로 병합하고 VM 에 배포했다(2026-11-20 15:53 UTC, VM 감시 재설치 포함) [적용]. Pod 를 main 으로 다시 켜기(`instanceId`)와 FD16b·FD5·FD9 다시 재현은 [5차 부하 시험](../perf/load/2026-11-21_vm-5th.md) 7절(2026-11-21)에서 했다 [실험 결과]. 단 운영 backend 가 아니라 훈련 backend 였고, 알림(🧱 포함)은 팀 채널이 아니라 VM 안 훈련 수집기로 갔다. FD16b 는 `instanceId` 길만, FD9 는 `docker pause` 로만 봤다.
   - 스냅샷 일정이 만든 스냅샷: READY 5개(`beside-vm-asia-northeast3-a-20261120191411-6ww5dte2` ~ `beside-vm-asia-northeast3-a-20261124191411-l434mv0g`, 매일 19:14 UTC, `gcloud compute snapshots list`). 첫 것은 2026-11-20 19:14 UTC 다.
 - 아직 재현하지 않은 것: FD4(디스크 가득 참 → `INTERNAL_ERROR`), FD16b 의 다른 두 길(120 s 시간 초과, GLB 내려받기 60 s 무응답), FD9 진짜 블랙홀(연결 자체가 안 됨), 운영 R4 가 🧱 를 팀 채널로 보내는 것.

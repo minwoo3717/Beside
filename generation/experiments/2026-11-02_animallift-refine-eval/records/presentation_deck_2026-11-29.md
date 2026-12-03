@@ -23,7 +23,7 @@
 
 # 발표 슬라이드 (2026-11-29) — "사진 한 장으로 만든 강아지 3D, 더 좋아졌을까?"
 
-- 덱: Slides 아티팩트 https://claude.ai/artifact/EssXcoWAo8wMcsyLz1A7oQ (18장, 모든 장에 발표자 노트)
+- 덱: Slides 아티팩트 (발표 덱은 리포 밖) (18장, 모든 장에 발표자 노트)
 - 채워 넣을 것: 표지의 `[발표자 · 팀명]`
 - 숫자는 모두 이 프로젝트 문서에서 가져옴: `experiment_synthesis.md`, `eval_decision_2026-11-20.md`, `cop3d_results_2026-11-26.md`, `method_like_diffusion.md`, `mesh_clip_check_2026-11-27.md`, `pcfit_rules_2026-11-27.md`, `twins_rules_2026-11-27.md`, `twins_results_2026-11-29.md`
 

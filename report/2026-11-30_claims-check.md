@@ -2,9 +2,10 @@
 
 12/04 최종 발표와 보고서에서 세 트랙(Backend·Unity·3D 생성)이 같은 숫자를 같은 조건으로 말하게 하는 기준표다. [PLAN](../docs/PLAN.md) 5단계 산출물 '측정표 3종 + 환경, 실험 기록과 숫자 일치' 중 비어 있던 부분을 채운다.
 
-- **새로 잰 것은 없다.** 모든 숫자는 출처 문서의 값을 원문대로 옮겼다. 출처는 `파일:줄`(2026-11-30, 브랜치 `feat/pet-walk-2026-11-30` 의 `bb23130` 기준)이다.
+- **새로 잰 것은 없다.** 모든 숫자는 출처 문서의 값을 원문대로 옮겼다. 출처는 `파일:줄` 이고, 줄 번호는 발표 전 동결 태그 `demo-1204`(`eca4e59`) 기준이다. 처음에는 2026-11-30 `bb23130` 기준으로 썼고, 2026-12-02 에 그 뒤 밀린 두 곳(§4 6·17번의 `unity/README.md` 줄)을 고쳤다. main 에서는 그 뒤 고친 문서의 줄이 밀릴 수 있으니 태그에서 연다. 태그에서는 이 폴더의 문서가 `docs/report/` 에 있다.
+- **2026-12-02 고침**: 과장 17번(걸어가기)을 2026-12-01 기기 확인([검증됨], 세부 경우는 [계획])에 맞췄다. `unity/experiments/` 가 [실험 결과] 기록 위치가 되어(2026-12-02 결정, 루트 CLAUDE.md) 털 측정의 'S11 결정 전' 표시를 뺐다. 과장 5번에 라이선스 결정(S9, 2026-12-02)을 적었다.
 - **계약 파일**(openapi.yaml·GLB_SPEC.md·METRICS.md)은 바꾸지 않았다.
-- **표기**: [측정표](2026-11-27_measurements.md)와 같다. [실험 결과]·[계산]·[가설]·[가정·파생]·[제안값]·[적용]·[구현됨]·[미검증]·[계획].
+- **표기**: [측정표](2026-11-27_measurements.md)와 같다. [실험 결과]·[계산]·[가설]·[가정·파생]·[제안값]·[적용]·[구현됨]·[검증됨]·[미검증]·[계획]. [검증됨]·[미검증] 은 Unity 트랙의 기기 확인 표기다([unity/README.md](../unity/README.md)).
 
 ## 0. 이 문서와 기존 문서의 관계
 
@@ -17,7 +18,7 @@
 | 3. 발표에서 피할 과장 목록 | 없음. 최종보고서 5절 '한계' 표와 슬라이드 초안의 '정직하게' 줄에 흩어져 있다 | §4 에 새로 만들었다 |
 
 처음 요청의 배경 중 지금과 다른 것이 있다.
-- 'origin/Unity 브랜치에만 있다' 던 털 측정·모델 비교·일관성·견고성 기록은 지금 main 에 있다(`unity/experiments/2026-11-03_fur-benchmark.md`, `generation/experiments/2026-11-04_model-comparison.md` 등, `git ls-tree origin/main`). 그래서 '브랜치 기록' 표시 대신 각 기록의 상태 표기를 따른다. 털 측정은 아직 S11 결정 전이다([docs/CHECKLIST.md:56](../docs/CHECKLIST.md)).
+- 'origin/Unity 브랜치에만 있다' 던 털 측정·모델 비교·일관성·견고성 기록은 지금 main 에 있다(`unity/experiments/2026-11-03_fur-benchmark.md`, `generation/experiments/2026-11-04_model-comparison.md` 등, `git ls-tree origin/main`). 그래서 '브랜치 기록' 표시 대신 각 기록의 상태 표기를 따른다. 털 측정은 2026-11-30 에는 S11 결정 전이었고([docs/CHECKLIST.md:56](../docs/CHECKLIST.md)), 2026-12-02 결정으로 `unity/experiments/` 도 [실험 결과] 기록 위치가 됐다(루트 [CLAUDE.md](../CLAUDE.md) 상태 표기).
 - '앱 metrics.csv 0건' 은 2026-11-29 기기 세션으로 8회가 되었다([docs/ops/data/2026-11-29_device-session/README.md:31](../docs/ops/data/2026-11-29_device-session/README.md)).
 
 ## 1. 측정표의 빈칸 [계획]
@@ -60,8 +61,8 @@
 | 9~11 후보 | 텍스처 패딩으로 섬 가장자리 초록이 줄었다 | `seamGreenRatio@mip2` 0.075 → 0.025, 12장 모두 | [실험 결과] | [generation/experiments/2026-11-26_exp-04_ab-input-texture.md:165](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md) |
 | 9~11 후보 | (참고) Claude 블라인드 채점도 같은 방향 | `textureArtifacts` 3.00 → 3.92, 12장 중 11장. 사람 평가 아님 | [실험 결과: 참고] | [generation/experiments/2026-11-26_exp-04_ab-input-texture.md:10·168](../generation/experiments/2026-11-26_exp-04_ab-input-texture.md) |
 | 9~11 또는 20 | A40 에서 사진 한 장 추론 | `inferMs` 중앙값 3,761 ms(평균 3,989, p95 4,326), 539건 | [실험 결과] | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:8·68·72](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md) |
-| 12 | 쉘 털은 겹 수에 비례한다 | 가까이 1겹당 1.33 ms, 30 FPS 예산 26.7 ms 안에서 약 18겹 | [실험 결과] — S11 결정 전 | [unity/experiments/2026-11-03_fur-benchmark.md:16](../unity/experiments/2026-11-03_fur-benchmark.md) |
-| 12 | 최적화 효과(가까이) | 쉘 수 자동 조절 −45%, 셰이더 v2 −16% | [실험 결과] — S11 결정 전 | [unity/experiments/2026-11-03_fur-benchmark.md:19](../unity/experiments/2026-11-03_fur-benchmark.md) |
+| 12 | 쉘 털은 겹 수에 비례한다 | 가까이 1겹당 1.33 ms, 30 FPS 예산 26.7 ms 안에서 약 18겹 | [실험 결과] | [unity/experiments/2026-11-03_fur-benchmark.md:16](../unity/experiments/2026-11-03_fur-benchmark.md) |
+| 12 | 최적화 효과(가까이) | 쉘 수 자동 조절 −45%, 셰이더 v2 −16% | [실험 결과] | [unity/experiments/2026-11-03_fur-benchmark.md:19](../unity/experiments/2026-11-03_fur-benchmark.md) |
 | 13 | 실기기에서 업로드부터 첫 AR 배치까지 | `e2eMs` 중앙값 21,121 ms(18,633~23,660), 8회 | [실험 결과] | [docs/ops/data/2026-11-29_device-session/README.md:31·41](../docs/ops/data/2026-11-29_device-session/README.md) |
 | 13 | 그중 서버를 기다린 시간 | `waitMs` 12,561 ms, 몫 중앙값 60.3 % | [실험 결과] | [docs/ops/data/2026-11-29_device-session/README.md:38·51](../docs/ops/data/2026-11-29_device-session/README.md) |
 | 13 | 앱 쪽 구간은 모두 1 s 미만 | `uploadMs` 537.5 · `downloadMs` 130 · `loadMs` 71 ms | [실험 결과] | [docs/ops/data/2026-11-29_device-session/README.md:37·39·40](../docs/ops/data/2026-11-29_device-session/README.md) |
@@ -95,8 +96,8 @@
 | 2 | "539건으로 다양한 사진을 검증했다" | 539건은 CC0 사진 1장(`dog.jpg`)의 **반복**이라 출력이 같다. 사진에 따른 시간·메모리 차이는 재지 않았다 | [docs/perf/load/2026-11-18_vm-2nd.md:13·297](../docs/perf/load/2026-11-18_vm-2nd.md) |
 | 3 | "큐 상한으로 운영 서버의 과부하를 막고 있다" | 큐 상한 N 19 는 구현하고 5차 시험에서 쟀다. **운영 서버는 꺼 두었다**(`admission.max-pending=0`). 5차는 `Retry-After` 167 s 로 시험했고 결정값은 165 s 다 | [docs/perf/load/2026-11-20_queue-cap.md:158](../docs/perf/load/2026-11-20_queue-cap.md), [deploy/README.md:164](../deploy/README.md), [docs/perf/load/2026-11-21_vm-5th.md:35·44](../docs/perf/load/2026-11-21_vm-5th.md) |
 | 4 | "한국 사용자 기준 응답 시간이다" | 부하 발생기는 **미국 서부**(Runpod US-CA-2)였다. 서울 VM 까지 왕복 약 153 ms 가 클라이언트 지연에 들어 있다. 전환 끊김도 같은 곳에서 쟀다 | [docs/perf/load/2026-11-18_vm-1st.md:9·40](../docs/perf/load/2026-11-18_vm-1st.md), [docs/ops/2026-11-26_failover-drills.md:33](../docs/ops/2026-11-26_failover-drills.md) |
-| 5 | "바로 상용 서비스로 낼 수 있다" | 체크포인트 `latest.pt` 의 라이선스 태그는 **CC BY-NC 2.0**(비상업)이다. 공개 리포의 AnimalLift 출력과 함께 라이선스 결정(S9)이 열려 있다 | [generation/inference_service/ANIMALLIFT_SETUP.md:134](../generation/inference_service/ANIMALLIFT_SETUP.md), [docs/CHECKLIST.md:54](../docs/CHECKLIST.md) |
-| 6 | "앱은 10월부터 실기기에서 검증됐다" | unity/README 의 '[검증됨] 실제 Android 기기' 줄은 **기기·날짜·영상 증빙이 리포에 없다**. 리포에 증빙이 있는 첫 실기기 측정은 2026-11-29 세션이다 | [unity/README.md:74](../unity/README.md), [docs/ops/data/2026-11-29_device-session/README.md:1·3](../docs/ops/data/2026-11-29_device-session/README.md) |
+| 5 | "바로 상용 서비스로 낼 수 있다" | 체크포인트 `latest.pt` 의 라이선스 태그는 **CC BY-NC 2.0**(비상업)이다. 라이선스 결정(S9, 2026-11-30 에는 열려 있었음)은 2026-12-02 에 했다: 팀 코드는 평가·열람용 공개(All rights reserved)이고, 리포의 SMAL 파생 AnimalLift 시험 출력은 연구·비상업 조건이다 | [generation/inference_service/ANIMALLIFT_SETUP.md:134](../generation/inference_service/ANIMALLIFT_SETUP.md), [docs/CHECKLIST.md:54](../docs/CHECKLIST.md), [LICENSE](../LICENSE), [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 3절 |
+| 6 | "앱은 10월부터 실기기에서 검증됐다" | unity/README 의 '[검증됨] 실제 Android 기기' 줄은 **기기·날짜·영상 증빙이 리포에 없다**. 리포에 증빙이 있는 첫 실기기 측정은 2026-11-29 세션이다 | [unity/README.md:81](../unity/README.md), [docs/ops/data/2026-11-29_device-session/README.md:1·3](../docs/ops/data/2026-11-29_device-session/README.md) |
 | 7 | "폰에서 30 FPS 로 여유 있게 돈다" | `avgFps` 8회 모두 30.0 은 프레임 상한으로 본다 [가설]. 여유는 모른다 | [docs/ops/data/2026-11-29_device-session/README.md:42·56](../docs/ops/data/2026-11-29_device-session/README.md) |
 | 8 | "앱에서 21초 만에 3D 가 생성된다" | `e2eMs` 21,121 ms 는 업로드부터 **첫 AR 배치**까지다. 평면 찾기·탭 대기 7,570 ms 가 들어 있고, 서버를 기다린 것은 `waitMs` 12,561 ms 다 | [docs/ops/data/2026-11-29_device-session/README.md:38·41·50](../docs/ops/data/2026-11-29_device-session/README.md) |
 | 9 | "3D 생성은 3.8초면 된다" | `inferMs` 3,761 ms 는 GPU 추론만이다. 한 건 처리(`processingMs`) 중앙값은 8.09 s 다(4차, 전송 등 포함) | [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:72](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md), [docs/perf/load/2026-11-20_vm-4th.md:38](../docs/perf/load/2026-11-20_vm-4th.md) |
@@ -105,9 +106,9 @@
 | 12 | "서버가 스파이크(약 920 RPS)를 버틴다" | mock 워커로 API 계층만 쟀다. 900 요청/s 에서 지연 기준은 지켰지만 drop 509건(0.19 %), CPU 85.8 % 였고, 규칙상 마지막 통과는 300 요청/s 다. 약 920 RPS 는 T3 스파이크에 GPU 포화가 겹친 가정값이다 [가정·파생] | [docs/perf/load/2026-11-18_vm-1st.md:9·14·177](../docs/perf/load/2026-11-18_vm-1st.md), [docs/perf/load/TRAFFIC_MODEL.md:22](../docs/perf/load/TRAFFIC_MODEL.md) |
 | 13 | "서버가 죽어도 65초면 넘어간다" | 잰 것은 원본이 살아 있을 때의 **계획 전환**이다. GPU 없이 healthz 만, 방향마다 1회다. 원본이 죽은 비계획 전환은 Phase 2 [계획]이고, 그때 운영 RPO 는 약 5~8분이다 | [docs/ops/2026-11-26_failover-drills.md:21·22·33](../docs/ops/2026-11-26_failover-drills.md), [docs/ops/REDUNDANCY.md:6·68](../docs/ops/REDUNDANCY.md) |
 | 14 | "장애 18가지를 모두 막았다" | 18가지를 **재현**했다. 블록 1 추론은 훈련 스텁이었다. VM 이 통째로 죽을 때의 외부 가동 감시(R3)는 0개다 | [docs/ops/2026-11-20_failure-drills.md:1·52·145](../docs/ops/2026-11-20_failure-drills.md) |
-| 15 | "앱의 털은 1겹당 1.33 ms 다" | 연구용 프로젝트(브랜치 `Unity` 4e6f190) 코드로, 플래그십 1대에서 쟀다. main 코드로는 다시 재지 않았다. 인용 자체가 S11 결정 전이다 | [unity/experiments/2026-11-03_fur-benchmark.md:8·16·121](../unity/experiments/2026-11-03_fur-benchmark.md), [docs/CHECKLIST.md:56](../docs/CHECKLIST.md) |
+| 15 | "앱의 털은 1겹당 1.33 ms 다" | 연구용 프로젝트(브랜치 `Unity` 4e6f190) 코드로, 플래그십 1대에서 쟀다. main 코드로는 다시 재지 않았다 | [unity/experiments/2026-11-03_fur-benchmark.md:8·16·121](../unity/experiments/2026-11-03_fur-benchmark.md) |
 | 16 | "AnimalLift 는 5.31 s, 서비스에서는 3.76 s 로 빨라졌다" | 5.31 s 는 RTX 4060 Ti 에서 로딩을 뺀 1장당 시간이고, 3,761 ms 는 A40 의 `inferMs` 다. 정의와 GPU 가 달라 잇지 않는다 | [generation/experiments/2026-11-04_model-comparison.md:7·24·32](../generation/experiments/2026-11-04_model-comparison.md), [generation/experiments/2026-11-17_exp-01_baseline-runpod.md:72](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md) |
-| 17 | "탭한 곳으로 강아지가 걸어간다"(시연에서 기능처럼) | `PetWalker` 는 [미검증]이다. batchmode 컴파일만 확인했다 | [unity/README.md:68](../unity/README.md) |
+| 17 | "어디를 탭해도 강아지가 알아서 걸어간다" | 2026-12-01 기기에서 '이동'을 켜고 바닥을 탭해 걸어가는 것을 확인했다 [검증됨]. 강아지·버튼 위 탭, 거절 안내(높이·거리), 벽·탁자 같은 세부 경우는 [계획] 이다. 바닥 인식이 수평 전용이라 벽을 탭하면 벽 너머 쪽으로 걸어간다(한계) | [unity/README.md:74·238-245](../unity/README.md), [unity/CHANGELOG.md:22](../unity/CHANGELOG.md) |
 | 18 | "모든 결과에 뼈대·애니메이션이 붙는다" | 리깅은 `BESIDE_RIG_TEMPLATE` 이 있을 때만 붙는다. 템플릿은 리포 밖이다 | [generation/inference_service/ANIMALLIFT_SETUP.md:63](../generation/inference_service/ANIMALLIFT_SETUP.md), [generation/README.md:35](../generation/README.md) |
 | 19 | "사진 검사가 정확하다" | 개 사진 6장에서 사람 기대와 같았다. 잘못 거절·잘못 통과 비율은 말할 수 없다 | [docs/preprocess/2026-11-05_photo-check.md:5·42](../docs/preprocess/2026-11-05_photo-check.md) |
 | 20 | "실제 반려동물 사진으로 쟀다" | 기기 세션·일관성 조사 사진은 **AI 생성**이다. 부하 시험은 CC0 공개 사진 1장이다 | [docs/ops/data/2026-11-29_device-session/README.md:16](../docs/ops/data/2026-11-29_device-session/README.md), [generation/experiments/2026-11-05_animallift-consistency.md:7](../generation/experiments/2026-11-05_animallift-consistency.md), [docs/perf/load/2026-11-18_vm-2nd.md:13](../docs/perf/load/2026-11-18_vm-2nd.md) |
@@ -119,7 +120,7 @@
 
 | 곳 | 어긋남 | 맞는 값 | 처리 |
 |---|---|---|---|
-| [최종보고서.md](최종보고서.md) 5절 한계 표 | '앱·기기 측정 0건' | 2026-11-29 기기 세션 8회([docs/ops/data/2026-11-29_device-session/README.md:1·31](../docs/ops/data/2026-11-29_device-session/README.md)) | 고침. 같은 이유로 3절 Unity 행의 '`metrics.csv` 가 리포에 없다' 와 6.4절 아래 M9 행도 고쳤다. 머리말에 '2026-11-30 고침' 줄을 넣었다 |
+| [최종보고서.md](최종보고서.md) 5절 한계 표 | '앱·기기 측정 0건' | 2026-11-29 기기 세션 8회([docs/ops/data/2026-11-29_device-session/README.md:1·31](../docs/ops/data/2026-11-29_device-session/README.md)) | 고침. 같은 이유로 3절 Unity 행의 '`metrics.csv` 가 리포에 없다' 와 6.4절 아래 M9 행도 고쳤다. 머리말(2026-12-02 부터 맨 끝 '변경 이력')에 '2026-11-30 고침' 줄을 넣었다 |
 | [최종보고서.md](최종보고서.md) 5절 한계 표 '사진은 첫 1장만' | `app.py:776` `image_paths[0]` | 지금은 [generation/inference_service/app.py:1036](../generation/inference_service/app.py) | 고침 |
 | [2026-11-27_slides-outline.md:131](2026-11-27_slides-outline.md) | v9 6장 메모의 '털색 0.96, 모양 0.65' | 기록은 털색 AUC 0.98, 모양 0.64다([generation/experiments/2026-11-05_animallift-consistency.md:14](../generation/experiments/2026-11-05_animallift-consistency.md)). 0.96 은 털색 '식별 96%' 일 수 있다([:37](../generation/experiments/2026-11-05_animallift-consistency.md)) [가설] | 고침: 기록 값을 쓰라고 적었다 |
 | [2026-11-27_slides-outline.md:116·117·140](2026-11-27_slides-outline.md) | v9 숫자 '배경 제거 0.49 → 0.44', '상황 차이 0.33~0.62', '털 약 92,000 삼각형(12배)' | 리포에서 출처를 찾지 못했다. 출처를 찾기 전에는 화면에 쓰지 않는다 | 남김. 초안에 이미 '출처 확인 [사람]' 으로 적혀 있다 |

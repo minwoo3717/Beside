@@ -34,8 +34,12 @@ Unity Android 앱(ARCore, glTFast) ↔ Spring Boot 공개 API(Job 상태·저장
 Beside/
 ├─ CLAUDE.md                      # 이 파일 (공통 규칙)
 ├─ README.md                      # 프로젝트 소개와 진입점
+├─ LICENSE                        # 팀 코드·문서: All rights reserved (캡스톤 평가·열람용 공개)
+├─ THIRD_PARTY_NOTICES.md         # 외부 구성요소(글꼴·NativeGallery·Unity 샘플·소리·사진·모델)의 출처와 라이선스
+├─ .github/workflows/backend-ci.yml  # CI: gradle·node·Python·셸 시험, docker build, compose/Caddy 설정 검사
 ├─ report/                        # 보고서·발표 자료: 최종보고서, 슬라이드 초안, 측정표, 발표 근거표, 멘토링 대응 (2026-12-02 docs/report/ 에서 옮김)
 ├─ docs/
+│  ├─ README.md                   # docs 색인: 읽는 순서, 폴더별 설명, 상태 표기 정의 전체
 │  ├─ CONTRACT.md                 # 계약 통합본 (사람이 읽는 한 파일: API·오류 코드·GLB·측정·/infer·변경 규칙)
 │  ├─ ARCHITECTURE.md             # 시스템 그림(mermaid), 데이터 흐름, 프로파일
 │  ├─ PLAN.md                     # 단계별 계획·주차·담당·완료 기준(DoD)
@@ -45,12 +49,31 @@ Beside/
 │  ├─ api/ERROR_CODES.md          # error.code 목록과 앱 표시 문구
 │  ├─ api/CHANGELOG.md            # 계약 변경 이력 (git tag api-v1.x 와 짝)
 │  ├─ api/REVIEW_CHECKLIST.md     # 계약 회의 검토 안건
-│  └─ asset/GLB_SPEC.md           # GLB 에셋 계약
+│  ├─ asset/GLB_SPEC.md           # GLB 에셋 계약
+│  ├─ ops/                        # 운영: RUNBOOK(장애 대응)·SLO·REDUNDANCY(이중화)·POSTMORTEM_TEMPLATE, 훈련 기록(장애·스테이징·계획 전환·backend 정지), postmortems/, data/(원시 기록)
+│  ├─ perf/                       # 성능: 백엔드 단독 성능(README·보고서 PDF·notes/·data/), load/(VM 부하 시험 1~5차·큐 상한·TRAFFIC_MODEL, data/)
+│  ├─ deploy/                     # 배포 기록: DEPLOY_LOG.md(운영 VM 배포 이력), 날짜별 기록 (절차는 deploy/README.md)
+│  ├─ preprocess/                 # 대표 사진 검사 기록과 data/
+│  └─ review/                     # 코드 리뷰 기록
 ├─ backend/                       # Spring Boot 3.2 / Java 17 — v0(/api/jobs, 동결) + v1(/api/v1) + Mock/Real 워커
 ├─ unity/                         # Unity 6 Android AR 앱 프로젝트 (앱 코드는 Assets/Beside/, 털 측정 전용 Assets/Beside/FurLab/). docs/·experiments/·CHANGELOG.md = Unity 트랙 문서(Assets 밖)
-├─ generation/                    # 3D 트랙: inference_service/(FastAPI + AnimalLift), tools/(convert_asset.py·rig_transfer.py), experiments/(실험 기록)
-├─ deploy/                        # VM 배포: docker-compose.yml, Caddyfile, .env.example, 절차 README
-└─ scripts/                       # e2e_mock.ps1 / e2e_mock.sh(curl 전체 흐름), run_real.*, start_inference_wsl.sh, deploy_vm.sh, analyze_fur_bench.py·make_rating_set.py(털 측정 분석)
+├─ generation/                    # 3D 트랙: inference_service/(FastAPI + AnimalLift), tools/(convert_asset.py·rig_transfer.py·reorder_rig_template.py, 평가 eval_*·render_compare.py·fetch_eval_photos.py), experiments/(실험 기록)
+├─ deploy/                        # VM 배포: docker-compose.yml(+ loadtest), Caddyfile, .env.example, 절차 README, FREEZE(발표 전 배포 동결 표시)
+│  ├─ backup/                     # VM 백업 유닛·타이머, 메타데이터 차단, 오프사이트(버킷) 백업
+│  ├─ gcp/                        # GCP 스크립트: VM 만들기·복제, 백업 버킷, 스냅샷 일정, 외부 가동 감시
+│  ├─ monitoring/                 # Prometheus·Grafana(대시보드·알림)·Loki·Alloy·Tempo 설정
+│  ├─ runpod/                     # GPU Pod: AnimalLift 설치, 시작·감독 스크립트, 로그 보내기
+│  ├─ standby/                    # 대기 VM 복제 초기화
+│  ├─ watchdog/                   # VM 감시 서비스·타이머
+│  └─ loadtest/                   # 부하 시험 절차 README, 훈련용 compose 덮어쓰기(drill)
+└─ scripts/                       # 색인 scripts/README.md. e2e_mock.ps1 / e2e_mock.sh(curl 전체 흐름), run_real.*, start_inference_wsl.sh, analyze_fur_bench.py·make_rating_set.py(털 측정 분석)
+   ├─ (운영)                      # deploy_vm.sh(VM 배포·동결 가드), demo_check.sh(동결·발표 당일 점검), check_public_routes.sh(공개 경로 검사), fetch_models.*(전처리 모델)
+   ├─ (이중화)                    # failover_vm.sh(대기 VM 으로 넘기기·되돌리기), sync_standby.sh(대기 VM 을 운영 커밋·이미지에 맞추기)
+   ├─ (기기·Unity)                # device_session.ps1(기기 측정 세션), build_demo_apk.ps1(시연 APK), metrics_summary.py(앱 metrics.csv 요약)
+   ├─ (시험·일회성)               # test_*.sh·test_metrics_summary.py(가짜 ssh·docker·gcloud 로 운영 스크립트 판단 시험, CI), queue_cap_local.ps1(큐 상한 로컬 확인, 일회성)
+   ├─ load/                       # k6 부하 시험 시나리오·collect.py·분석
+   ├─ perf/                       # 백엔드 버전별 성능 측정·PDF 보고서
+   └─ fault/                      # 장애 훈련 재현 도구(일회성)
 ```
 
 ## 계약 변경 규칙 (API v1)
@@ -68,10 +91,15 @@ Beside/
 문서·보고서·커밋 설명에서 다음 세 표기를 구분한다.
 
 - **[구현됨]** 코드와 테스트가 이 리포에 있고 실행된다.
-- **[실험 결과]** 측정값과 조건이 `generation/experiments/` 또는 `docs/`에 기록되어 있다.
+- **[실험 결과]** 측정값과 조건이 `generation/experiments/`, `unity/experiments/` 또는 `docs/`에 기록되어 있다.
 - **[계획]** 아직 하지 않았다.
 
-아직 하지 않은 것을 한 것처럼 쓰지 않는다. 숫자 상한(삼각형 수, 파일 크기 등) 중 "제안값"으로 표시된 것은 계약 회의에서 확정하기 전까지 임시값이다.
+Unity 트랙은 기기 확인 여부를 보조 표기로 함께 적는다.
+
+- **[검증됨]** 팀원이 에디터 또는 실기기에서 확인했다. 날짜·기기를 함께 적는다.
+- **[미검증]** 코드는 main 에 있고 컴파일만 확인했다. 에디터 Play·기기 확인은 아직이다.
+
+그 밖의 보조 표기([적용]·[계산]·[가설]·[제안값] 등)의 뜻은 [docs/README.md](docs/README.md)에 모았다. 아직 하지 않은 것을 한 것처럼 쓰지 않는다. 숫자 상한(삼각형 수, 파일 크기 등) 중 "제안값"으로 표시된 것은 계약 회의에서 확정하기 전까지 임시값이다.
 
 ## 실행·테스트 요약
 

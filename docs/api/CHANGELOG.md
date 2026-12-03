@@ -69,6 +69,8 @@ v1.0 에 작업 대기열 상한을 더한 것이다. 2026-11-21 안건 #21 결�
 
 ## 다음 태그 전 추가 (태그 없음)
 
+아래 2026-11-26·27 추가분(제품 이벤트, `X-Request-Id`, `traceparent`, `ProductEvent.name` 12 → 15·`screen` 8 → 10, 관리 퍼널 응답 필드)은 태그 없음 — 발표 뒤 계약 회의에서 `api-v1.3` 으로 정한다 **[계획]**. 그때까지 [openapi.yaml](openapi.yaml) `info.version` 은 1.2.0 이다. 코드는 main 에 있고 운영 VM 에서 돈다(배포 창 1 main `d5f4a32`, 배포 창 3 main `e222ec1`).
+
 ### 2026-11-21 — 안건 #1~#23 결정 중 v1.0 뒤 몫 (계약 회의 대신 Backend 담당 결정)
 
 v1.0 몫은 위 'v1.0 — 2026-11-21 확정'(태그 `api-v1.0`), v1.1 몫은 위 'v1.1 — 2026-11-21' 절이다. 아래에서 `api-v1.1` 과 `api-v1.2`(둘 다 main 병합·태그 끝 — 2026-11-25 확인: `git tag -l`)를 뺀 나머지는 반영 [계획].
@@ -94,7 +96,7 @@ v1.0 몫은 위 'v1.0 — 2026-11-21 확정'(태그 `api-v1.0`), v1.1 몫은 위
 - 규칙: 서버 전체 요청 수 상한(토큰 버킷 초당 50 묶음)을 넘은 묶음은 202 로 `accepted 0` 을 돌려주고 저장하지 않는다(새 상태 코드를 만들지 않으려고, 429 `RATE_LIMITED` 는 #22 예약 그대로). 같은 `sessionId`·`seq` 는 한 번만 저장한다. 개인정보(IP·파일 이름·서버 주소·공유 토큰·자유 글)는 받지 않는다. 보존 30일(#23 자동 삭제 전까지 손으로).
 - 측정 이름(추가, [METRICS.md](../METRICS.md) §6): 이벤트 이름·속성 표, Prometheus `beside_app_events_total{name,platform}`, `beside_app_events_dropped_total{reason}`.
 - 배포(Caddy, 계약 밖): `POST /api/v1/events` 만 공개, 같은 경로의 다른 method 와 관리 API 는 Basic 인증 뒤(`deploy/test_caddy_routes.sh`).
-- 구현 상태: 서버(`EventV1Controller`·`ProductEventService`)·관리 페이지 '세션 퍼널'·공유 뷰어 신호·Unity `ProductEvents` **[구현됨]**(브랜치 `w7/product-events`, backend 시험·node 시험 통과, Unity 는 Roslyn 컴파일만). main 병합(PR #34 `d5f4a32`)과 운영 VM 배포(배포 창 1, 2026-11-25 17:16~17:21 UTC)는 끝났다 **[구현됨: 적용]**. 기기 확인과 운영에서 쌓인 이벤트·퍼널 수치 확인은 [계획].
+- 구현 상태: 서버(`EventV1Controller`·`ProductEventService`)·관리 페이지 '세션 퍼널'·공유 뷰어 신호·Unity `ProductEvents` **[구현됨]**(브랜치 `w7/product-events`, backend 시험·node 시험 통과, Unity 는 Roslyn 컴파일만). main 병합(PR #34 `d5f4a32`)과 운영 VM 배포(배포 창 1, 2026-11-25 17:16~17:21 UTC)는 끝났다 **[구현됨: 적용]**. 기기 확인은 2026-11-27 SM-S947N 에서 보낸 이벤트 43건(dropped 0)과 운영 관리 API 의 퍼널로 했다 **[실험 결과]** — [기록](../ops/data/2026-11-27_obs-wave3-apply/README.md) E2. 실사용에서 쌓인 수치는 [계획].
 
 ### 2026-11-27 — 추적 헤더·제품 이벤트·퍼널 필드 (모두 추가, v1.3 후보)
 
@@ -108,4 +110,4 @@ v1.0 몫은 위 'v1.0 — 2026-11-21 확정'(태그 `api-v1.0`), v1.1 몫은 위
 - 중단(삭제 아님): `photo_saved` — 앱은 2026-11-27 부터 보내지 않는다(AR 타일이 '불러오기'로 바뀜). 이름은 enum 에 남긴다.
 - 응답 필드 추가(`GET /api/v1/admin/funnel`, tag admin): `AdminFunnelStep.droppedSessions`, `AdminFunnel.lastScreens[]`(새 `AdminFunnelScreen {screen, sessions}`), `dropReasons[]`(새 `AdminFunnelReason {event, key, value, sessions}`), `librarySteps[]`(불러오기 퍼널 5단계), `jobs`(새 `AdminJobCompletion {created, completed, failed, canceled, inProgress, completionPct}` — 작업 기준 완료율, 취소 = FAILED+CANCELED). 이탈 분석은 마지막 이벤트가 to 와 지금 중 이른 때보다 30분 넘게 앞인 세션만 본다. 정의는 `adminFunnel` 설명. 새 필드에는 enum 을 달지 않았다.
 - 측정 이름([METRICS.md](../METRICS.md) §6): `beside_app_events_total` 의 `name` 이 15개(× platform 2 = 30 조합). 이름 변경은 없다.
-- 구현 상태 **[구현됨]**(브랜치 `feat/obs-wave3`): openapi `609e84c`·`0e0236f`, 서버 `ProductEventCatalog`·퍼널·작업 완료율·관리 페이지(`0ab57bc`·`870143f`·`82660e2`·`7a2d81d`), trace 구조(`f4e33c0`), Unity `traceparent`·이벤트(`8bb5914`·`35f6de6`, batchmode 컴파일만). 시험: backend 전체(`JobV1ContractTest`·`TracingPropagationTest`·`ProductEvents*`), `node --test backend/src/test/js/*.cjs`. main 병합·운영 배포(배포 창 3)·에디터·기기 확인은 [계획].
+- 구현 상태 **[구현됨]** — main `e222ec1`(PR #42): openapi `609e84c`·`0e0236f`, 서버 `ProductEventCatalog`·퍼널·작업 완료율·관리 페이지(`0ab57bc`·`870143f`·`82660e2`·`7a2d81d`), trace 구조(`f4e33c0`), Unity `traceparent`·이벤트(`8bb5914`·`35f6de6`, batchmode 컴파일). 시험: backend 전체(`JobV1ContractTest`·`TracingPropagationTest`·`ProductEvents*`), `node --test backend/src/test/js/*.cjs`. 운영 VM 적용은 배포 창 3(2026-11-27 14:59~15:02 UTC) **[구현됨: 적용]**. 기기 확인(main `e222ec1` 로 만든 APK, SM-S947N: 이벤트 43건·`library`·`camera` 화면·`saved_dog_*`·`model_placed` 의 `again`·`source`, 기기 작업의 `requestId` = `traceId`)은 **[실험 결과]** — [기록](../ops/data/2026-11-27_obs-wave3-apply/README.md) E2. `app_error` 는 그 확인에서 0건이라 기기 확인 [계획].

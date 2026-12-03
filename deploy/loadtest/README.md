@@ -7,8 +7,8 @@
 | 항목 | 상태 |
 |---|---|
 | [docker-compose.loadtest.yml](../docker-compose.loadtest.yml)(backend 덮어쓰기), 이 문서 | 파일 **[구현됨]**. 환경변수 → Spring 속성 대응은 `application*.properties`·`@Value` 이름을 읽어 확인했다. 덮어쓰기 결과(`docker compose ... config`)는 CI(PR #3)에서 확인했고, 2026-11-18~19 VM 1·2·3차에서 실제로 썼다 |
-| k6 스크립트·`collect.py`·`failure/f3_throttled.py`([scripts/load/](../../scripts/load/)) | **[구현됨]**(단위 테스트는 [scripts/load/README.md](../../scripts/load/README.md) '상태'). 2026-11-18 전까지 실제 k6 는 v2.3.0 하나로, 개발 PC 루프백에서만 돌렸다: 로컬 mock jar, 대역 스텁·대역 Prometheus, 짧게 줄인 단계로 끝난 방식 판정·가드·A2 시드·F3 도우미 등의 동작을 본 것이고 **용량 결과가 아니다**. 2026-11-18 에 VM 에서 처음 돌렸다(A0·A1·A2·A3 small·A4 축소, 부하 발생기는 Runpod CPU Pod, k6 v2.3.0 linux) **[실험 결과]** — [docs/perf/load/2026-11-18_vm-1st.md](../../docs/perf/load/2026-11-18_vm-1st.md). 실제 GPU 의 G0r·G1r·G3r 는 2026-11-18 2차 **[실험 결과]** — [docs/perf/load/2026-11-18_vm-2nd.md](../../docs/perf/load/2026-11-18_vm-2nd.md). G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로)는 2026-11-19 3차 **[실험 결과]** — [docs/perf/load/2026-11-19_vm-3rd.md](../../docs/perf/load/2026-11-19_vm-3rd.md). 새 시작 기본값의 G0r, 같은 Pod 의 c=1 과부하·c=2(Pod 요청별 시간 기록), PR #11 Pod 의 F1b-real 은 2026-11-19 UTC 4차 **[실험 결과]** — [docs/perf/load/2026-11-20_vm-4th.md](../../docs/perf/load/2026-11-20_vm-4th.md). 컨테이너 안 경로(5번의 F3 남은 파일 확인)·스텁 G·스텁 F1~F5·A3 large·A5·A6 은 **[계획]** |
-| 아래 절차 전체(VM 에서 띄우기, 합성 GLB, k6, 수집, 복구, 운영 DB 확인 SQL) | 1~7번을 2026-11-18 main `b6c0e6c` 의 VM 에서 처음 실행했다(A 시리즈, 02:54~06:3x UTC). 운영 H2 sha256 이 백업 때와 같았고 6번 (2) 의 H2 Shell 조회가 VM 컨테이너에서 `LT_JOBS = 0` 을 냈다. 공개 경로 시험 61개(Caddy 404·401 규칙을 공개 주소로 확인하는 세션 스크립트) 통과. 이 셋의 원본 출력은 리포에 없다(백업·해시는 VM 과 개발 PC). 이번에 달리 한 것: k6 를 개발 PC 가 아니라 Runpod CPU Pod 에서 돌려 가드(`PROM_URL`)를 쓰지 않았고, Grafana 는 띄우지 않았다. 실제 GPU 절차(아래 '실제 GPU(Runpod A40) 실행')는 2차·3차·4차에서 실행했다. 스텁 G 시리즈·스텁 F1~F5 절차는 **[계획]** |
+| k6 스크립트·`collect.py`·`failure/f3_throttled.py`([scripts/load/](../../scripts/load/)) | **[구현됨]**(단위 테스트는 [scripts/load/README.md](../../scripts/load/README.md) '상태'). 2026-11-18 전까지 실제 k6 는 v2.3.0 하나로, 개발 PC 루프백에서만 돌렸다: 로컬 mock jar, 대역 스텁·대역 Prometheus, 짧게 줄인 단계로 끝난 방식 판정·가드·A2 시드·F3 도우미 등의 동작을 본 것이고 **용량 결과가 아니다**. 2026-11-18 에 VM 에서 처음 돌렸다(A0·A1·A2·A3 small·A4 축소, 부하 발생기는 Runpod CPU Pod, k6 v2.3.0 linux) **[실험 결과]** — [docs/perf/load/2026-11-18_vm-1st.md](../../docs/perf/load/2026-11-18_vm-1st.md). 실제 GPU 의 G0r·G1r·G3r 는 2026-11-18 2차 **[실험 결과]** — [docs/perf/load/2026-11-18_vm-2nd.md](../../docs/perf/load/2026-11-18_vm-2nd.md). G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로)는 2026-11-19 3차 **[실험 결과]** — [docs/perf/load/2026-11-19_vm-3rd.md](../../docs/perf/load/2026-11-19_vm-3rd.md). 새 시작 기본값의 G0r, 같은 Pod 의 c=1 과부하·c=2(Pod 요청별 시간 기록), PR #11 Pod 의 F1b-real 은 2026-11-19 UTC 4차 **[실험 결과]** — [docs/perf/load/2026-11-20_vm-4th.md](../../docs/perf/load/2026-11-20_vm-4th.md). 큐 상한 0 대 19(아래 '상한을 켠 G3')와 장애 재현 FD16b·F1b·FD9·FD5 는 2026-11-21 UTC 5차 **[실험 결과]** — [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 컨테이너 안 경로(5번의 F3 남은 파일 확인)·스텁 G·스텁 F1~F5·A3 large·A5·A6 은 **[계획]** |
+| 아래 절차 전체(VM 에서 띄우기, 합성 GLB, k6, 수집, 복구, 운영 DB 확인 SQL) | 1~7번을 2026-11-18 main `b6c0e6c` 의 VM 에서 처음 실행했다(A 시리즈, 02:54~06:3x UTC). 운영 H2 sha256 이 백업 때와 같았고 6번 (2) 의 H2 Shell 조회가 VM 컨테이너에서 `LT_JOBS = 0` 을 냈다. 공개 경로 시험 61개(Caddy 404·401 규칙을 공개 주소로 확인하는 세션 스크립트) 통과. 이 셋의 원본 출력은 리포에 없다(백업·해시는 VM 과 개발 PC). 이번에 달리 한 것: k6 를 개발 PC 가 아니라 Runpod CPU Pod 에서 돌려 가드(`PROM_URL`)를 쓰지 않았고, Grafana 는 띄우지 않았다. 실제 GPU 절차(아래 '실제 GPU(Runpod A40) 실행')는 2차·3차·4차·5차에서 실행했다. 스텁 G 시리즈·스텁 F1~F5 절차는 **[계획]** |
 
 ## 지키는 것
 
@@ -50,6 +50,11 @@ backend 서비스만 바꾼다. caddy·`caddy_data`(인증서)·prometheus·graf
 | `LOADTEST_ADMISSION_RETRY_AFTER_SECONDS` | `ADMISSION_RETRYAFTERSECONDS` → `admission.retry-after-seconds` | `165` | 상한이 거절할 때의 `Retry-After` 초. N 과 함께 다시 계산한다(c=1·N 19 가 2026-11-21 #21 결정 값) |
 | (볼륨) | `beside-loadtest-storage:/app/storage` | — | 부하 작업·사진·`events.jsonl` 은 여기에만 쌓인다. 운영 `beside-storage` 는 붙지 않는다. 전처리 모델 `/app/models`(읽기 전용)는 기본 파일 그대로 붙는다 |
 
+장애 훈련용 덮어쓰기 두 개가 이 폴더에 더 있다. 이 절차에서는 쓰지 않고, 2026-11-20 장애 훈련과 2026-11-21 5차의 장애 재현에서 [scripts/fault/vm_drill.sh](../../scripts/fault/vm_drill.sh) 가 `~/fault` 로 복사한 사본을 붙였다(일회성, [scripts/fault/README.md](../../scripts/fault/README.md)):
+
+- [docker-compose.drill.yml](docker-compose.drill.yml): 부하 덮어쓰기 뒤에 셋째로 붙인다. backend 의 웹훅을 닿지 않는 주소(`DRILL_WEBHOOK_URL`, 기본 TEST-NET-1)로 두고, H2 백업(`DRILL_BACKUP_*`, FD5 에서만 켬)과 DB 파일이 없을 때 만들기(`DRILL_DB_CREATE_IF_MISSING`)를 바꾼다.
+- [docker-compose.drill-loop.yml](docker-compose.drill-loop.yml): FD4(디스크 가득 참) 전용 넷째 덮어쓰기. 시험 저장소를 `vm_drill.sh loop-setup` 이 만든 300 MB 루프 장치 `/mnt/lt-full` 로 바꾼다.
+
 ### 시리즈별 값
 
 | 시리즈 | VM 쪽(셸 환경변수) | 스텁 쪽(G·F 만, `generation/inference_service` 패스스루) |
@@ -59,7 +64,7 @@ backend 서비스만 바꾼다. caddy·`caddy_data`(인증서)·prometheus·graf
 | G1 (큐 이론, c=1, T=10초) | `LOADTEST_PROFILES=real,prod LOADTEST_INFERENCE_BASE_URL=http://<스텁>:8001 LOADTEST_INFERENCE_TOKEN=<스텁 토큰>` | `BESIDE_PASSTHROUGH_DELAY_MS=10000 BESIDE_PASSTHROUGH_SLOTS=1` |
 | G2 (c = 1, 2, 4) | G1 + `LOADTEST_INFERENCE_MAX_CONCURRENCY=<c>` | `BESIDE_PASSTHROUGH_SLOTS=<c>` |
 | G3 (과부하 ρ=1.5) | G1 과 같음(도착률은 k6 가 정한다) | G1 과 같음 |
-| G3 상한 켬 (안건 #21, **[계획]**) | G3 + `LOADTEST_ADMISSION_MAX_PENDING=<N> LOADTEST_ADMISSION_RETRY_AFTER_SECONDS=<R>`(아래 '상한을 켠 G3') | G3 과 같음 |
+| G3 상한 켬 (안건 #21, 5차에서 실행 **[실험 결과]**) | G3 + `LOADTEST_ADMISSION_MAX_PENDING=<N> LOADTEST_ADMISSION_RETRY_AFTER_SECONDS=<R>`(아래 '상한을 켠 G3') | G3 과 같음 |
 | F1a (생성 실패 20 %) | G1 과 같음 | `BESIDE_PASSTHROUGH_FAIL_RATE=0.2` |
 | F1b (타임아웃) | G1 + `LOADTEST_INFERENCE_TIMEOUT_MS=20000` | `BESIDE_PASSTHROUGH_DELAY_MS=10000 BESIDE_PASSTHROUGH_SLOTS=1 BESIDE_PASSTHROUGH_SLOW_TOKEN=slow BESIDE_PASSTHROUGH_SLOW_MS=30000`, `BESIDE_PASSTHROUGH_FAIL_TOKEN` 은 설정하지 않는다. slow 사진 이름은 k6 가 만든다(아래 'F1b 명령') |
 | F2 (GPU 꺼짐·backend 재시작) | G1 + `LOADTEST_INFERENCE_OFFLINE_WAIT_MS=1800000` | 시험 중 스텁을 끄고 다시 켠다 |
@@ -253,7 +258,9 @@ k6 run -e BASE_URL=https://<도메인> -e RUN_ID=$RUN_ID -e RTT_BASE_MS=<A0 의 
 - 스텁은 Spring 이 끊은 뒤에도 30초를 다 채우며 슬롯을 쥔다. 그래서 바로 뒤 작업이 그만큼 기다렸다가 같이 시간 초과될 수 있다(TRAFFIC_MODEL 의 'MODEL_LOCK 문제로 실패가 예상'). 그러면 그대로 기록한다.
 - **곧바로 보통 G1 을 한 번** 돌린다. backend·스텁은 그대로 두고 `newrun g1postf1b1` 로 새 RUN_ID 와 새 결과 폴더를 정해 `-e RHO=0.7 -e SLOTS=1 -e T_SEC=10` 을 준다(FAIL_TOKEN·FAIL_RATIO 없이). 이름에 `slow` 가 없으므로 모두 10초 작업이다. 모든 흐름이 COMPLETED 이고 `INFERENCE_TIMEOUT` 이 0 이며 retry 가 없으면(`meta.measuredRetries` 0) F1b 뒤에 연쇄 실패가 남지 않은 것이다. retry 가 있으면 요약이 큐 재계산을 빼고 `N retries: ...` 줄을 남긴다.
 
-### 상한을 켠 G3 (안건 #21, 2026-11-21 결정) — VM 실행은 [계획]
+### 상한을 켠 G3 (안건 #21, 2026-11-21 결정) — 5차(2026-11-21)에서 실행 [실험 결과]
+
+5차(2026-11-21 UTC)에서 같은 Pod·같은 요청 λ 로 상한 0(`g3cap0`)과 상한 19(`g3cap19`, `Retry-After` 167 s) 실행을 돌렸다 **[실험 결과]**. 상한 19 실행은 합격 기준 1~5 를 통과했다. 결과와 `Retry-After` 값(167 s 계산, 결정값 165 s 유지)은 [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 아래는 그때 쓴 절차다.
 
 대기열 상한(대기 작업 + 접수 중 요청이 N 이상이면 v1 생성·retry 를 503 `QUEUE_FULL` + `Retry-After` 로 바로 거절)을 켠 과부하 실행이다. 상한 코드는 PR #19(`api-v1.1`)로 main 에 들어간다. 그래서 **그 main 이 VM 에 배포된 이미지에서만** 돌린다. VM 에서 다른 브랜치를 빌드하지 않는다(compose 프로젝트 이름이 고정이라 운영 컨테이너를 바꾼다). 이 실행이 5차 부하 시험이고, 운영에서 상한을 켜는 것은 이 시험과 Unity 새 빌드 뒤다. 값과 근거·결정은 [docs/perf/load/2026-11-20_queue-cap.md](../../docs/perf/load/2026-11-20_queue-cap.md) 9절.
 

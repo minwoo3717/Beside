@@ -32,7 +32,7 @@
 - 트래픽이 적은 시간에는 몇 건이 백분위를 크게 흔든다. 그래서 알림은 '확실히 나쁜' 선(Spring 조회 0.5 s·앞단 조회 1 s, 업로드 5 s)에 둔다. 조회 알림은 2026-11-26 훈련 뒤 1 s 에서 0.5 s 로 줄였다(평소 0.01~0.02 s).
 - 목표 달성 여부는 대시보드에서 기간 단위로 본다.
 
-**관측 도구 자체의 감시 (2026-11-27 더함)** — 규칙 파일 [구현됨], 운영 적용은 배포 창 3 [계획]
+**관측 도구 자체의 감시 (2026-11-27 더함)** — 규칙 파일 [구현됨], 운영 적용 [구현됨: 적용] 배포 창 3(2026-11-27 14:59~15:02 UTC, main `e222ec1`, Grafana 알림 18개) — [기록](data/2026-11-27_obs-wave3-apply/README.md)
 - 왜: 로그·트레이스 수집기가 죽으면 로그 알림이 조용해질 뿐 아무도 모른다(지금까지 수집기가 죽어도 알림이 없었다).
 - 알림 4개(SLI 가 아니라 도구 감시라 위 표에 넣지 않는다). 규칙은 13개 → 17개. 같은 날 GPU Pod 의 ERROR 로그 알림 1개를 더해 18개(아래 표 마지막 줄).
 
@@ -47,7 +47,7 @@
 - `up` 은 Prometheus 가 세 컨테이너의 `/metrics` 를 읽어 만든다([prometheus.yml](../../deploy/monitoring/prometheus.yml) 의 job `loki`·`alloy`·`tempo`).
 - 로그가 0줄 들어오는 것을 보는 규칙은 두지 않는다. 조용한 밤에도 울리기 때문이다(VM 감시 `beside-watchdog.sh` 도 `docker exec` 로 backend 컨테이너 안의 Actuator health(관리 포트 8081)를 물어 Caddy 줄을 만들지 않는다).
 - 같은 날 로그 알림이 부하 시험에 울리지 않게 고쳤다. backend 로그 알림 2개는 env 라벨이 `loadtest`·`local` 인 줄을 뺀다(env 가 없는 옛 줄은 계속 본다). 앞단 응답 알림은 k6 요청(`X-Request-Id` 가 `lt-` 로 시작)을 뺀다. 이 Caddy 질의를 실제 Caddy 줄로 확인하는 것은 [계획]이다.
-- GPU Pod 알림은 Pod 의 `ship_logs.py` 가 tailnet 으로 VM 의 Alloy(3500)에 보낸 줄을 본다. Alloy 가 `service="inference"` 로 고정하고 수준을 줄 맨 앞에서 읽는다(`WARNING`→`WARN`, `CRITICAL`→`ERROR`). env 는 Pod 의 `BESIDE_TELEMETRY_ENV`(기본 `prod`)라 부하 시험 Pod 는 `loadtest` 로 두거나 아예 보내지 않는다. 운영 Pod 에서 줄이 들어오는 것을 보는 것은 [계획](E4).
+- GPU Pod 알림은 Pod 의 `ship_logs.py` 가 tailnet 으로 VM 의 Alloy(3500)에 보낸 줄을 본다. Alloy 가 `service="inference"` 로 고정하고 수준을 줄 맨 앞에서 읽는다(`WARNING`→`WARN`, `CRITICAL`→`ERROR`). env 는 Pod 의 `BESIDE_TELEMETRY_ENV`(기본 `prod`)라 부하 시험 Pod 는 `loadtest` 로 두거나 아예 보내지 않는다. Pod 가 보낸 줄이 VM 의 Loki 에 `service="inference"`·`env=prod` 로 들어오는 것은 2026-11-27 Pod 확인 E4 에서 봤다 [실험 결과] — [기록](data/2026-11-27_obs-wave3-apply/README.md).
 
 **아직 하지 않은 것** [계획]
 - SLI 를 기간 단위로 보여 주는 대시보드 패널

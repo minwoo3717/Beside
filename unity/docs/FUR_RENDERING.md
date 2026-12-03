@@ -1,6 +1,6 @@
 # 털 표현 (Fur Rendering)
 
-상태: 쉘 털 v2·그림자 바닥면·GLB 털 맵 읽기 **[미검증]**(코드는 main 에 있지만 Unity 시험이 없고 main 에서는 컴파일만 확인. 쉘 털 v2·그림자 바닥면은 연구용 프로젝트에서 브랜치 코드로 기기 확인), 성능 **[실험 결과]**(브랜치 `Unity` 코드, SM-S947N 1대. 기록 위치 `unity/experiments/` 를 루트 CLAUDE.md 의 [실험 결과] 정의(`generation/experiments/`·`docs/` 기록)에 넣을지는 결정 전), 화질 옵션·부위별 털 **[계획]**. 코드는 `unity/Assets/Beside/Loader/`(앱)와 `unity/Assets/Beside/FurLab/`(측정 전용). 2026-11-17 브랜치 `Unity` 에 쓴 문서를 2026-11-21 main 에 옮기며 서버 쪽 설명을 main 의 변환기에 맞췄다. main 에 합친 코드의 에디터·기기 확인은 [계획].
+상태: 쉘 털 v2·그림자 바닥면·GLB 털 맵 읽기 **[검증됨]** — main 에 옮긴 뒤 2026-11-27 SM-S947N 에서 운영 서버 모델의 털을 보고 고친 기록(코·눈 털은 서버 `BESIDE_HAIR_META` 로 고친 뒤 다시 확인, [기록](../../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '털 설정')과 2026-11-30 그림자 바닥면 값을 기기에서 맞춘 기록([CHANGELOG.md](../CHANGELOG.md) 2026-11-27·2026-12-01)이 있다. 그 전 기기 확인은 연구용 프로젝트에서 브랜치 코드로 했다. Unity 자동 시험은 없다. 성능 **[실험 결과]** — 브랜치 `Unity` 코드, SM-S947N 1대([experiments](../experiments/README.md). `unity/experiments/` 를 [실험 결과] 기록 위치로 넣기로 했다 — 2026-12-02 결정, 루트 CLAUDE.md 상태 표기 규칙). main 코드로 다시 잰 성능, 화질 옵션·부위별 털은 **[계획]**. 코드는 `unity/Assets/Beside/Loader/`(앱)와 `unity/Assets/Beside/FurLab/`(측정 전용). 2026-11-17 브랜치 `Unity` 에 쓴 문서를 2026-11-21 main 에 옮기며 서버 쪽 설명을 main 의 변환기에 맞췄다. 기기 기록의 자세한 내용은 [unity/README.md](../README.md) '상태'.
 
 AnimalLift가 만든 강아지 모델(정점 4,310개, 삼각형 7,774개, 색 텍스처 1장)에 털을 입히는 방법과 코드 구조를 정리한다. 측정값은 [experiments/2026-11-03_fur-benchmark.md](../experiments/2026-11-03_fur-benchmark.md)에 있다.
 

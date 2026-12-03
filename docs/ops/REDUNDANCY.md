@@ -6,7 +6,7 @@
     - 데이터는 넘길 때 원본에서 복사한다. 원본이 죽은 경우의 비계획 전환(D-2)과 5분 당겨 오기는 Phase 2 다 [계획].
   - GPU 는 **Pod 안 자동 재시작 + 새 Pod 복구 절차**로 한다.
   - 두 대를 동시에 돌리는 active-active 나 hot standby 는 지금 하지 않는다.
-  - 2026-11-25: [6절](#6-다음-단계-계획-2026-11-25-계획)에 다음 단계 계획(warm standby 단계안)을 세움.
+  - 2026-11-25: [6절](#6-다음-단계-계획과-진행-2026-11-25-계획-phase-1-실행-2026-11-26)에 다음 단계 계획(warm standby 단계안)을 세움.
   - 2026-11-26: 사용자 결정으로 발표 전 Phase 1 까지 실행한다(멘토링 '이중화는 최대한 실제로'). 1-1 5분 백업 **[적용]**(2026-11-25 17:16~17:21 UTC 배포 창 1), 1-2·1-3 대기 VM `beside-standby` 만듦(2026-11-25 17:22~17:40 UTC, Tailscale 로그인 2026-11-26 15:27 UTC 무렵), 1-4 스크립트 [구현됨], 1-5 전환 훈련 D-1·D-3 **[실험 결과]** (2026-11-26 15:48~16:01 UTC. GPU 부분은 [계획]).
 - **근거**: [장애 훈련 결과](2026-11-20_failure-drills.md), [런북](RUNBOOK.md).
 - **표기**:
@@ -86,7 +86,7 @@
 - 스냅샷 일정이 만든 스냅샷은 2026-11-25 확인했다: READY 5개(`beside-vm-asia-northeast3-a-20261120191411-6ww5dte2` ~ `beside-vm-asia-northeast3-a-20261124191411-l434mv0g`, 매일 19:14 UTC, `gcloud compute snapshots list`). 첫 것은 2026-11-20 19:14 UTC 다. 스냅샷으로 VM 을 다시 세우는 것은 FD6(훈련용 수동 스냅샷)에서만 연습했다.
 - 외부 가동 감시 알림은 채널을 만든 뒤 켠다 [계획]. 2026-11-25 에도 가동 감시는 0개다.
 
-## 6. 다음 단계 계획 (2026-11-25) [계획]
+## 6. 다음 단계 계획과 진행 (2026-11-25 계획, Phase 1 실행 2026-11-26)
 
 - **상태**: 2026-11-25 에는 계획만 세웠다(그날 사용자 결정). 2026-11-26 사용자 결정으로 발표 전 Phase 1 까지 실행한다. 진행: 1-1 [적용], 1-2·1-3 대기 VM 만듦(`deploy/gcp/clone_vm.sh create standby now` → `deploy/standby/clone_init.sh standby`, 스냅샷 `beside-vm-standby-20261125-172254`, Tailscale 로그인 2026-11-26 15:27 UTC 무렵), 1-4 `scripts/failover_vm.sh --planned` [구현됨](가짜 gcloud·ssh 시험), 1-5 D-1·D-3 [실험 결과] (아래 2026-11-26 15:48 줄). Phase 2·3 은 발표 뒤. 2026-11-26 13:17~13:37 UTC: `scripts/sync_standby.sh` 로 대기 VM 을 `a44b3ed`·이미지에 맞추고, `failover_vm.sh` DRY_RUN 점검이 커밋·이미지·빌드 표시를 통과했다. 그때는 Tailscale 로그인 전이라 실제 실행이면 멈췄다. 15:27 UTC 무렵 로그인을 승인했고, 15:29 UTC DRY_RUN 은 tailnet 까지 모든 검사를 통과했다. 대기 VM 에서 GPU Pod 로 닿는지는 Pod 가 꺼져 있어 아직 보지 못했다([준비 기록](data/2026-11-26_failover-prep/README.md)). 2026-11-26 15:48~16:01 UTC: D-1(운영 → 대기)과 D-3(되돌리기)을 운영에서 했다 [실험 결과] ([훈련 기록](2026-11-26_failover-drills.md)).
   - 바깥(Runpod CPU Pod, US-CA-2)에서 1초마다 잰 끊김: D-1 65.0~68.1 s, D-3 63.0~64.1 s. 목표 ≤ 3분 [제안값] 안이다.
@@ -100,7 +100,7 @@
     - 전환 2단계는 볼륨의 `backup/`(backend 의 5분 H2 zip)을 복사하지 않는다. 그래서 넘긴 직후 대상의 VM 밖 백업 1~2번이 신선도 검사(20분)에 걸려 실패하고, 감시가 '백업 멈춤' 을 알린다. backend 의 첫 5분 백업이 생기면 풀린다. → 2026-11-27: 2단계가 가장 새 zip 1개도 복사한다 [구현됨] (가짜 명령 시험, 실제 전환으로는 확인 전).
     - 넘길 때 PENDING·PROCESSING 이던 작업은 대상에서 `INTERNAL_ERROR` 가 된다. → 2026-11-27: 0단계가 원본 대기열이 0 이 아니면 멈춘다(`BESIDE_ALLOW_QUEUE=1` 로 넘김) [구현됨].
     - Grafana 알림 상태와 Prometheus·Loki·Tempo 기록은 VM 마다 따로다. 넘기면 대상의 옛 상태가 이어지고, 운영 VM 그래프에는 넘겨 있던 시간이 빈다.
-    - `compose stop backend` 에서 backend 가 Docker 기본 10 s 안에 끝나지 않고 SIGKILL(종료 코드 137)로 죽었다(D-3 에서 확인). → 2026-11-27: 원인(Spring 이 실행 중 @Async 작업을 30 s 기다림)을 찾아 고쳤다 [구현됨] ([backend 정지 기록](2026-11-27_backend-stop.md)). VM 확인은 배포 뒤 [계획].
+    - `compose stop backend` 에서 backend 가 Docker 기본 10 s 안에 끝나지 않고 SIGKILL(종료 코드 137)로 죽었다(D-3 에서 확인). → 2026-11-27: 원인(Spring 이 실행 중 @Async 작업을 30 s 기다림)을 찾아 고쳤다 [구현됨] ([backend 정지 기록](2026-11-27_backend-stop.md)). 운영 VM 에서도 2026-11-27 배포(main `2569998`, PR #40) 뒤 `docker compose stop backend` 가 1.18 s·종료 코드 143 으로 끝났다 [실험 결과] (같은 기록 '운영 VM 적용').
   - `standby_pull.sh`(Phase 2 W6)는 없다 [계획]. 대기 VM 의 데이터는 스냅샷 시점 그대로이고, 계획 전환 때 `failover_vm.sh` 가 원본에서 복사한다.
   - 서비스 계정: `clone_vm.sh` 는 계정 없이 만든다(`--no-service-account --no-scopes`). 지금 대기 VM 에는 `beside-backup@`(storage-rw·logging-write·monitoring-write)이 붙어 있다(2026-11-26 `gcloud compute instances describe` 확인. 마지막 시작 2026-11-25 17:28:23 UTC 로 보아 만든 직후 멈춰서 붙인 것으로 보인다). 그래서 넘긴 뒤 VM 밖 백업 계정은 있다. 이 붙이기는 스크립트에 없는 손 단계다. 다시 만들 때는 RUNBOOK 'VM 다시 세우기' 1번의 값으로 붙인다(이미 있는 VM 은 멈춤 → `set-service-account` → 시작).
 - **근거**: 2026-11-25 읽기 전용 조사. 원문은 [data/2026-11-25_redundancy-design/](data/2026-11-25_redundancy-design/).

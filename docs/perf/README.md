@@ -4,8 +4,9 @@
 
 - **[구현됨]** 측정·보고서 도구 `scripts/perf/`(Python 표준 라이브러리, 단위 테스트 `python -m unittest discover -s scripts/perf -p "test_*.py"`).
 - **[실험 결과]** `data/` 의 원시 결과와 [backend-perf-report.pdf](backend-perf-report.pdf). 측정 조건(PC, JVM 옵션, 고정 CPU, 다른 프로그램의 부하, 명령)은 각 데이터 폴더의 `run.json` 과 보고서 '측정 방법'에 있다.
+  - 원시 JSON(`run.json`·`<라벨>-r<반복>.json`)과 보고서 PDF 부록의 로컬 절대 경로는 측정 PC 의 경로다. 기록 그대로 둔다.
 - **[계획]** 이 벤치마크 도구로 클라우드 VM, VM ↔ GPU PC(Tailscale), 실제 AnimalLift 추론, Unity 쪽 측정을 재는 것: [notes/20-next-version.md](notes/20-next-version.md).
-  - 2026-11-25 확인: 이 가운데 VM ↔ GPU 전송 시간과 실제 추론 시간은 이 도구가 아니라 아래 부하 시험 2~5차(Runpod A40 Pod, Tailscale)와 [exp-01](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md)에서 따로 쟀다 **[실험 결과]**. 앱 `metrics.csv` 측정은 아직 0건이다(METRICS.md 머리의 [계획]).
+  - 2026-11-25 확인: 이 가운데 VM ↔ GPU 전송 시간과 실제 추론 시간은 이 도구가 아니라 아래 부하 시험 2~5차(Runpod A40 Pod, Tailscale)와 [exp-01](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md)에서 따로 쟀다 **[실험 결과]**. 앱 `metrics.csv` 는 2026-11-29 실기기 세션에서 8회 모았다 **[실험 결과]** — [기록](../ops/data/2026-11-29_device-session/README.md).
 
 부하 시험(k6, 배포 VM)은 이 벤치마크와 따로 둔다. 쏘카 수준 목표 트래픽 모델·합격 기준·시험 구성은 [load/TRAFFIC_MODEL.md](load/TRAFFIC_MODEL.md), 원시 결과는 k6 실행마다 `load/data/<YYYY-MM-DD_HHMM>-<RUN_ID>/`, 스크립트는 [scripts/load/](../../scripts/load/)에 있다. 루프백 벤치마크는 같은 PC 에서 버전끼리 비교한 값이고 부하 시험 값(`load.*`)은 VM 에서 잰 용량이라, 한 표에 섞거나 서로 대신해 인용하지 않는다. 부하 문서는 `notes/` 에 넣지 않는다(`report.py` 가 `notes/*.md` 를 모두 이 보고서에 넣는다).
 
@@ -20,6 +21,9 @@
 | 5차 | [load/2026-11-21_vm-5th.md](load/2026-11-21_vm-5th.md) | 털 맵 GLB 의 S_busy 8.81 s, 큐 상한 0 대 19(`g3cap19` 합격 기준 1~5 통과), 장애 재현 FD16b·F1b·FD9·FD5(훈련 backend) |
 
 큐 상한 회의 자료는 [load/2026-11-20_queue-cap.md](load/2026-11-20_queue-cap.md) 다.
+
+- `load/data/2026-11-25_1743-s1a` ~ `2026-11-25_1856-s2d` 의 6개는 스테이징 장애 훈련 실행이다(용량 결과 아님, `run.json` 의 status 가 '인용하지 않는다 — 훈련 실행'). 설명은 [../ops/2026-11-26_staging-drills.md](../ops/2026-11-26_staging-drills.md).
+- 실행 폴더의 `attachments/` 는 `scripts/load/collect.py --attach` 가 복사한 사본이다. 원본은 같은 실행의 `vm/`·`gpu/` 에 있고 git blob 도 같다. `run.json` 의 `attachments` 가 크기·sha256 으로 고정하므로 지우거나 옮기지 않는다.
 
 ## 파일
 

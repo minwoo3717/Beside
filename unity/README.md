@@ -7,17 +7,21 @@ unity/
 ├─ CLAUDE.md
 ├─ README.md
 ├─ CHANGELOG.md                # Unity 트랙 날짜별 변경
-├─ docs/FUR_RENDERING.md       # 털 방식·구조·설정값·한계
+├─ docs/
+│  ├─ FUR_RENDERING.md         # 털 방식·구조·설정값·한계
+│  └─ ui-preview/              # 디자인 UI 웹 재현 (serve.py·index.html·app.js·style.css)
 ├─ experiments/                # 앱 쪽 실험 기록 (털 렌더링 성능 등)
 ├─ Packages/                   # manifest.json (설치 패키지 목록)
 ├─ ProjectSettings/            # Android 빌드 설정, XR 설정, Define Symbols
 └─ Assets/
-   ├─ Scenes/SampleScene.unity # 유일한 씬. 빌드에 포함
-   ├─ MobileARTemplateAssets/  # Unity AR Mobile 템플릿(ObjectSpawner, 메뉴, 코칭 UI)
-   ├─ Samples/XR Interaction Toolkit/3.5.1/
+   ├─ Scenes/SampleScene.unity # 앱 씬은 이것 하나(빌드 목록도 이것 하나). 다른 .unity 3개는 템플릿·샘플 씬
+   ├─ MobileARTemplateAssets/  # Unity AR Mobile 템플릿(ObjectSpawner, 메뉴, 코칭 UI). 팀 에셋이 섞여 있다(아래 '외부·팀 경계')
+   ├─ Samples/XR Interaction Toolkit/3.5.1/  # XRI 샘플(Starter Assets·AR Starter Assets). 폴더 이름은 3.5.1, 설치 패키지는 3.6.0
    ├─ Plugins/NativeGallery/   # 갤러리 선택 플러그인 (unitypackage 로 설치)
-   ├─ Models/                  # 테스트용 강아지 모델·텍스처·털 지도
+   ├─ Models/                  # Dog_Mat(로더 기본 머티리얼) + SMAL 파생 시험 샘플 n02085782_186 (1)_*(아래 '외부·팀 경계')
    └─ Beside/
+      ├─ AppIcon/                 # Android 적응형 앱 아이콘 (2026-11-28)
+      ├─ Editor/BesideBuild.cs    # 시연 APK 빌드 (메뉴 Beside > Build Demo APK, 아래 '시연 APK')
       ├─ Api/
       │  ├─ ApiV1Routes.cs        # 경로 상수와 URL 빌더 (= docs/api/openapi.yaml)
       │  ├─ ApiEnums.cs           # JobStatus / AssetVariant + Unknown 처리
@@ -26,6 +30,7 @@ unity/
       │  ├─ BesideApiClient.cs    # UnityWebRequest 경계: 업로드·조회·다운로드·retry·healthz
       │  └─ ErrorMessages.cs      # error.code → 사용자 문구, 재시도 가능 여부 (= ERROR_CODES.md)
       ├─ Job/JobManager.cs        # 업로드 → 폴링 → 캐시/다운로드 → 로드 수명주기, 복원, retry, 측정, 서버 주소 변경
+      ├─ Library/ModelLibrary.cs  # 저장한 강아지 (최대 5마리, persistentDataPath/library)
       ├─ Loader/
       │  ├─ RuntimeModelLoader.cs # glTFast 로드, 정면·크기·바닥·콜라이더 보정, 머티리얼 교체, 스포너 등록,
       │  │                        #   GLB 속 털 맵 읽기(extras.beside), 그림자 바닥면, 털 붙이기
@@ -43,6 +48,8 @@ unity/
       │  └─ Resources/BesideSounds/ # bark.wav (CC0, 출처 SOURCES.txt)
       ├─ Metrics/
       │  ├─ MetricsRecorder.cs    # metrics.csv 기록, 구간별 JSON 로그, FPS·메모리 샘플링
+      │  ├─ ProductEvents.cs      # 제품 이벤트 (POST /api/v1/events, events.jsonl 오프라인 보관, 실행 중 스스로 생김)
+      │  ├─ AppErrorReporter.cs   # 앱 오류를 sig(해시)로 app_error 이벤트에 (메시지 원문은 보내지 않음)
       │  └─ FpsOverlay.cs         # 화면 FPS 표시 (세 손가락 탭으로 켜고 끔)
       ├─ FurLab/                  # 털 성능 측정 전용 (가닥·핀 털, 측정 패널, 결과 공유, 자세 굽기 공유 FurPose). 사용법은 FurLab/README.md
       ├─ AR/
@@ -56,19 +63,26 @@ unity/
          ├─ UiKit.cs              # uGUI 위젯 빌더
          ├─ PhotoPicker.cs        # NativeGallery 선택 / 에디터 경로 / 화면 캡처 대체
          ├─ ModelPreview.cs       # 배치 전 3D 미리보기 (RenderTexture)
+         ├─ Resources/BesideUI/   # Fonts(Noto Sans KR, OFL)·Icons(선 아이콘, 홈 예시 그림 dog_*)·Examples(사진 3장, 웹 미리보기만 씀)
          └─ Designed/
             ├─ DesignKit.cs       # 디자인 토큰, 둥근 위젯
             ├─ LongPress.cs       # 버튼 길게 누르기(0.5 s) → 설명
             └─ DesignedUIController.cs # 시안 적용 UI: 홈·사진 확인·만드는 중·미리보기·AR·실패·서버 설정
 ```
 
+## 외부·팀 경계
+
+팀 코드는 `Assets/Beside/` 다. `Samples/`(XR Interaction Toolkit 샘플)·`MobileARTemplateAssets/`(Unity AR Mobile 템플릿)·`TextMesh Pro/`·`Plugins/`(NativeGallery) 는 Unity 템플릿·패키지 샘플·외부 플러그인을 가져온 것이다. 예외로 `MobileARTemplateAssets/Models/`(`Dog_Fur_Mat`·`dog_hair_length`·`dog_hair_flow`)와 `MobileARTemplateAssets/Prefabs/` 의 `RuntimeShell`·`besideObj` 는 팀 에셋이다(씬이 `RuntimeShell`·`Dog_Fur_Mat`·두 털 맵을 참조한다). 외부 구성요소의 출처·라이선스는 루트 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
+`Assets/Models/n02085782_186 (1)_*`(메시 `mesh.obj`·텍스처 `uv.png`·털 데이터 `hair.npz`·`hair.png`)는 Stanford Dogs 사진으로 AnimalLift 가 만든 SMAL 파생 시험 샘플이다(2026-10-14 PR #1 `e0e1c2b`). [CLAUDE.md](CLAUDE.md) 의 'SMAL 파생 데이터는 커밋하지 않는다' 규칙의 알려진 예외로 남겨 둔다(2026-12-02 결정). 앱 씬이 쓰는 것은 `uv.png` 뿐이다(`Dog_Mat`·`Dog_Fur_Mat` 의 `_BaseMap`). `mesh.obj` 는 씬에서 참조하지 않는 `besideObj.prefab` 만 쓰고, `hair.npz`·`hair.png` 는 참조가 없다(2026-12-02 `.meta` GUID 검색). 출처(Stanford Dogs 사진 → AnimalLift → SMAL 모델)와 연구·비상업 조건은 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
+
 ## 상태
 
 - **[구현됨]** 계약 DTO (`Assets/Beside/Api/*.cs`): [openapi.yaml](../docs/api/openapi.yaml) v1 과 필드 이름 1:1. 알 수 없는 `status`/`variant` 는 `Unknown`.
 - **[구현됨]** API 클라이언트: multipart 업로드(`Idempotency-Key`, `X-Request-Id`), 상태 조회, `DownloadHandlerFile` 다운로드, `POST /retry`, `healthz`, `ErrorResponse` 봉투 파싱.
 - **[구현됨]** JobManager: 업로드 → 2초 폴링 → `persistentDataPath/models/{jobId}-base.glb` 캐시 확인 → 다운로드 → GLB 매직 검증 → glTFast 로드 → ObjectSpawner 0번 칸 교체. 앱 재실행 시 저장된 jobId 로 복원, 서버 실패는 `/retry`, 앱 실패는 재실행, 업로드 실패는 같은 사진을 같은 `Idempotency-Key` 로 다시 보낸다. 생성 중 취소하면 로드 중이던 모델은 등록하지 않고 버린다. **서버 주소를 앱에서 바꿔 저장**(`SetBaseUrl`, PlayerPrefs).
-- **[구현됨]** 런타임 로더: 정면 보정(`modelFacing`, 머리 → +Z), 최장 축 0.6 m 정규화(기본), 발바닥 원점, BoxCollider, glTFast 머티리얼 → URP/Lit 교체(빌드 셰이더 누락 방지), 쉘 털 v2·그림자 바닥면(아래 [미검증] 줄). 새 모델이 0번 칸을 바꾸면 이전 모델(템플릿·import·머티리얼·털 지도)을 해제한다(배치된 복사본이 남아 있으면 둔다).
-- **[미검증]** 쉘 털 v2·그림자 바닥면(브랜치 `Unity` 4e6f190, 2026-11-21 main 에 옮김. main 에 합친 코드는 컴파일만 확인했고, 기기 확인은 연구용 프로젝트에서 브랜치 코드로 했다 — 아래 [검증됨] 줄): 그림자 바닥면은 배치 뒤 바닥 점을 숨겨도 펫 아래 그림자를 남긴다(템플릿 아래 Quad, `ShadowCatcher_Mat`, 콜라이더 없음). 쉘 털 v2 는 GLB 털 맵(`extras.beside`)으로 그 개의 털을 그린다. GLB 에 TANGENT 가 있으면 털이 결 방향으로 눕는다 — **main 의 변환기 GLB 에는 TANGENT 가 없어 지금은 털 결을 끄고 법선 쪽으로 세운다**([docs/FUR_RENDERING.md](docs/FUR_RENDERING.md) §1). 펫이 화면의 20%→60% 를 차지하면 쉘을 20겹→10겹으로 줄인다. 리깅 메시는 프레임당 한 번 `BakeMesh` 해 공유하고(`FurPose`), 크기 1 행렬 + `_FurUnitScale` 로 그려 리깅 모델 털이 약 0.36배로 작게 그려지던 문제를 고쳤다. 지워진 모델의 굽기 메시는 `OnDestroy` 에서 해제한다.
+- **[구현됨]** 런타임 로더: 정면 보정(`modelFacing`, 머리 → +Z), 최장 축 0.6 m 정규화(기본), 발바닥 원점, BoxCollider, glTFast 머티리얼 → URP/Lit 교체(빌드 셰이더 누락 방지), 쉘 털 v2·그림자 바닥면(아래 쉘 털 v2 줄). 새 모델이 0번 칸을 바꾸면 이전 모델(템플릿·import·머티리얼·털 지도)을 해제한다(배치된 복사본이 남아 있으면 둔다).
+- **[검증됨]** 쉘 털 v2·그림자 바닥면(브랜치 `Unity` 4e6f190, 2026-11-21 main 에 옮김. 기기 기록은 이 줄 끝): 그림자 바닥면은 배치 뒤 바닥 점을 숨겨도 펫 아래 그림자를 남긴다(템플릿 아래 Quad, `ShadowCatcher_Mat`, 콜라이더 없음). 쉘 털 v2 는 GLB 털 맵(`extras.beside`)으로 그 개의 털을 그린다. GLB 에 TANGENT 가 있으면 털이 결 방향으로 눕는다 — **main 의 변환기 GLB 에는 TANGENT 가 없어 지금은 털 결을 끄고 법선 쪽으로 세운다**([docs/FUR_RENDERING.md](docs/FUR_RENDERING.md) §1). 펫이 화면의 20%→60% 를 차지하면 쉘을 20겹→10겹으로 줄인다. 리깅 메시는 프레임당 한 번 `BakeMesh` 해 공유하고(`FurPose`), 크기 1 행렬 + `_FurUnitScale` 로 그려 리깅 모델 털이 약 0.36배로 작게 그려지던 문제를 고쳤다. 지워진 모델의 굽기 메시는 `OnDestroy` 에서 해제한다. main 에 옮긴 뒤의 기기 기록: 2026-11-27 SM-S947N 기기 확인 피드백으로 미리보기 털·TANGENT 없는 GLB 의 빗질·이음매 털 길이·그림자 해상도를 고쳤다(로컬 복사본에서 확인한 뒤 옮긴 코드는 컴파일만 다시 확인, [CHANGELOG.md](CHANGELOG.md) 2026-11-27). 같은 날 운영 서버가 만든 모델의 털을 SM-S947N 에서 보고 코·눈 털을 서버 설정 `BESIDE_HAIR_META` 로 고친 뒤 다시 확인했다(2026-11-28 KST 보고, [기록](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '털 설정'). 그림자 바닥면 크기·가장자리 흐림은 2026-11-30 기기에서 맞췄다(CHANGELOG 2026-12-01). 그 전 기기 확인은 연구용 프로젝트에서 브랜치 코드로 했다(아래 연구용 프로젝트 줄). 쉘 수 자동 조절의 FPS 를 main 코드로 기기에서 잰 기록은 없다 [계획].
 - **[미검증]** 털 측정 도구 FurLab(측정 전용. main 에 합친 코드는 컴파일만 확인했고, 아래 [실험 결과] 는 연구용 프로젝트에서 브랜치 코드로 잰 것): 털 방식(없음·노멀맵·쉘·핀·가닥)과 최적화 조건을 바꿔 가며 펫 1마리당 GPU 시간(msPerPet)을 잰다. 네 손가락 탭(에디터 F9)으로 패널을 연다. FPS 표시(`FpsOverlay`)는 세 손가락 탭.
 - **[구현됨]** 리깅 GLB 애니메이션: glTFast 레거시 Animation 으로 클립 재생, AR 화면 "상호작용" 버튼(2026-12-01, 아래 [검증됨] 줄 — 그 전의 동작 칩 다섯 개를 바꿈). 에디터 단축키 1~5.
 - **[검증됨]** 탭한 곳으로 걸어가기(`PetWalker`, 2026-11-30. 2026-12-01 기기에서 '이동'을 켜고 바닥 탭으로 걸어가기 확인. 거절 안내 같은 세부 경우는 아래 테스트 시나리오의 [계획] 줄): 리깅 강아지를 놓은 뒤 바닥을 짧게 탭하면 그쪽으로 몸을 돌려 `Walk` 로 걸어가고, 도착하면 `Idle`. `Walk` 는 제자리 클립이라 루트를 옮긴다. 속도는 강아지마다 처음 걸을 때 `Walk` 클립에서 발이 바닥에 닿은 채 뒤로 가는 속도로 잰다(값이 이상하면 몸 길이 × 0.7 /s). 강아지·버튼 위 탭, 끌기·핀치·비틀기는 걷기가 아니다. 인식된 면이 강아지 발보다 10 cm 넘게 높거나 낮거나 3 m 넘게 멀면 안내만 띄운다. 끄는 방법은 코드 상수 `PetWalker.TapToWalk` 뿐이다. 탭 걷기는 제품 이벤트 `animation_play` 로 세지 않는다. 한계: 바닥 인식이 수평 전용(씬 `m_DetectionMode: 1`)이라 벽을 탭하면 3 m 안일 때 벽 너머 쪽으로, 평면으로 인식되지 않은 탁자를 탭하면 탁자 아래 바닥 쪽으로 걸어간다(벽을 뚫고 지나간다). 2026-12-01부터 "상호작용 > 이동"을 켰을 때만 걷는다.
@@ -76,24 +90,25 @@ unity/
 - **[구현됨]** AR 배치 규칙: 1마리 제한(추가 터치 무시), 바닥에만 배치(벽·천장 차단), 배치 후 바닥 점 숨김, **"AR로 배치하기" 이후에만 바닥 인식**(다른 화면에서는 인식 중지, 진입 시 세션 리셋).
 - **[구현됨]** 측정: 구간별 JSON 로그(`[BesideMetric]`), `metrics.csv`(e2eMs 는 첫 AR 배치 시점), 배치 후 30초 FPS·메모리.
 - **[구현됨]** UI 두 종류: 기본 UI(`MainUIController`)와 디자인 UI(`DesignedUIController`). 둘 다 붙이고 하나만 켠다(화면은 `OnEnable` 에서 생성되므로 꺼진 쪽은 나타나지 않는다). 디자인 UI: 갤러리 선택, 사진 확인, 진행 단계, 미리보기, AR 3단계 안내, 상단 안내 닫기(×), 하단 버튼 숨기기/보기, 서버 설정 화면, 템플릿 UI 자동 숨김.
-- **[미검증]** 디자인 UI 시안 E(2026-11-22, "Beside 앱 UI 개선 시안"): 밝은 회색 바탕·흰 카드·남색 강조, Noto Sans KR(`Assets/Beside/UI/Resources/BesideUI/Fonts`, OFL), 선 아이콘 14개, 7개 화면 전체. 홈에 **이어보기 카드**("만들던 모델이 있어요", 작업 첫 사진 썸네일)와 **좋은 사진 예시 3장**, 미리보기 3D 배경은 흰 카드색. 디자인 UI 가 켜져 있으면 저장된 작업을 앱 시작 때 자동으로 이어 가지 않고 홈 카드에서 고르게 한다(`offerResumeOnHome` → `JobManager.ResumeOnStart = false`, 기본 UI 는 그대로 자동 복원). 컴파일은 Unity 2021.3 참조 DLL + uGUI 2018.3 + 외부 패키지 대체 스텁으로만 확인했다: 바꾼 코드의 오류 0, 남은 오류 8개는 모두 그 참조에 없는 Unity 6 API(`Image.pixelsPerUnitMultiplier`, `PostWwwForm` 등, 기존 코드에서도 같음). Unity 6 편집기 컴파일·에디터 Play·기기 확인은 [계획].
-- **[참고용]** 디자인 UI 웹 재현(`unity/docs/ui-preview/`, `python3 unity/docs/ui-preview/serve.py 5173`): 7개 화면을 Unity 코드의 문구·색·크기와 같은 글꼴·아이콘·예시 사진(`Resources/BesideUI` 를 그대로 읽음)으로 옮겨 눌러 보는 브라우저 미리보기. 3D 모델·카메라·생성 서버는 그림과 가짜 진행(약 12초)으로 대신하므로 Unity 화면 확인을 대신하지 않는다. 이 폴더의 파일을 고치면 열린 페이지가 1초 안에 저절로 다시 읽히고(`/live-version`), css·js 주소에 수정 시각을 붙이고 캐시를 막아(`no-store`) 새로고침하면 항상 최신 파일을 받는다.
-- **[검증됨]** 실제 Android 기기: 바닥 인식·배치·조작, 서버 GLB 런타임 로드, v1 Mock 서버 전체 흐름(갤러리 → 생성 → 미리보기 → AR 배치), AR 화면 진입 후 바닥 인식. 2026-10-14 PR #1(`e0e1c2b`) 때 적은 줄이고, **증빙이 리포에 없다**: 기기 이름·날짜·빌드 커밋·영상·logcat·`metrics.csv` 가 없다(2026-11-25 확인: `git ls-files`, [CHANGELOG.md](CHANGELOG.md)). 그 뒤 main 코드(2026-11-20 리뷰 수정, 2026-11-21 포트, 2026-11-22 시안 E)로는 기기 확인 전이다(아래 [미검증] 줄).
+- **[검증됨]** 디자인 UI 시안 E(2026-11-22, "Beside 앱 UI 개선 시안"): 밝은 회색 바탕·흰 카드·남색 강조, Noto Sans KR(`Assets/Beside/UI/Resources/BesideUI/Fonts`, OFL, `DesignKit` 이 Resources 에서 바로 읽음), 선 아이콘 14개, 7개 화면 전체. 홈에 **이어보기 카드**("만들던 모델이 있어요", 작업 첫 사진 썸네일)와 **사진 예시 3칸**(2026-11-28 부터 사진 대신 그림 `Icons/dog_*`), 미리보기 3D 배경은 흰 카드색. 디자인 UI 가 켜져 있으면 저장된 작업을 앱 시작 때 자동으로 이어 가지 않고 홈 카드에서 고르게 한다(`offerResumeOnHome` → `JobManager.ResumeOnStart = false`, 기본 UI 는 그대로 자동 복원). 기기 기록: 2026-11-27 main `e222ec1` APK 로 SM-S947N 에서 운영 서버 흐름을 돌며 화면 `home`·`settings`·`confirm`·`progress`·`preview`·`ar`·`library`·`camera`·`error` 를 지났다([기록](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '기기 확인 E2'), 2026-11-28 홈 예시 그림·핀치 확대 제거·앱 아이콘을 SM-S947N 에서 확인, 2026-12-01 상호작용 버튼을 기기에서 확인([CHANGELOG.md](CHANGELOG.md)). 2026-11-22 당시 컴파일은 Unity 2021.3 참조 DLL + uGUI 2018.3 + 외부 패키지 대체 스텁으로만 했고, 그 뒤 Unity 6000.6.0f1 로 컴파일했다(CHANGELOG 2026-11-25 Roslyn·11-27 batchmode·12-01 에디터).
+- **[참고용]** 디자인 UI 웹 재현(`unity/docs/ui-preview/`, `python3 unity/docs/ui-preview/serve.py 5173`): 7개 화면을 Unity 코드의 문구·색·크기와 같은 글꼴·아이콘·예시 사진(`Resources/BesideUI` 를 그대로 읽음)으로 옮겨 눌러 보는 브라우저 미리보기. 홈 예시는 아직 사진이다(앱은 2026-11-28 부터 그림, 맞추기는 [계획] — CHANGELOG 2026-11-28). 3D 모델·카메라·생성 서버는 그림과 가짜 진행(약 12초)으로 대신하므로 Unity 화면 확인을 대신하지 않는다. 이 폴더의 파일을 고치면 열린 페이지가 1초 안에 저절로 다시 읽히고(`/live-version`), css·js 주소에 수정 시각을 붙이고 캐시를 막아(`no-store`) 새로고침하면 항상 최신 파일을 받는다.
+- **[검증됨]** 실제 Android 기기: 바닥 인식·배치·조작, 서버 GLB 런타임 로드, v1 Mock 서버 전체 흐름(갤러리 → 생성 → 미리보기 → AR 배치), AR 화면 진입 후 바닥 인식. 2026-10-14 PR #1(`e0e1c2b`) 때 적은 줄이고, **증빙이 리포에 없다**: 기기 이름·날짜·빌드 커밋·영상·logcat·`metrics.csv` 가 없다(2026-11-25 확인: `git ls-files`, [CHANGELOG.md](CHANGELOG.md)). 증빙이 리포에 있는 main 빌드의 기기 기록은 다음 줄이다.
+- **[검증됨]** main 빌드로 실제 기기(SM-S947N) 전체 흐름: 2026-11-27 main `e222ec1` APK 로 운영 서버(`https://beside-team.duckdns.org`)에 갤러리·카메라 사진 → 생성 → 미리보기 → AR 배치, 저장한 강아지 불러오기, 사진 검사 거절 오류 화면과 문의 번호, 제품 이벤트 전송(옛 주소로 실패한 이벤트를 남겼다가 다시 보냄)을 확인했다([기록](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '기기 확인 E2'). 2026-11-29 기기 측정 세션(PR #44 반영 빌드, 운영 서버, 리깅·털 맵 GLB)에서 녹화 회차 2회를 뺀 측정 8회 **[실험 결과]**: `e2eMs` 중앙값 21,121 ms, `avgFps` 8회 모두 30.0([기록](../docs/ops/data/2026-11-29_device-session/README.md)). 기기는 1종뿐이고 화면 녹화 파일은 리포에 없다.
 - **[검증됨]** 에디터: 리깅 GLB 애니메이션·정면·크기, 동작 버튼, 배치 제한·벽 차단·바닥 점 숨김, `metrics.csv` 기록. 같은 PR #1 때 적은 줄이고, 날짜·커밋·기록 같은 증빙이 리포에 없다(2026-11-25 확인).
-- **[검증됨]** (연구용 프로젝트 Beside_Reserch, 브랜치 `Unity` 코드, 2026-11-01~03, SM-S947N) 리깅 모델 털(애니메이션 중 크기·위치), 그림자 바닥면, 그 프로젝트의 서버(`embed_hair.py`: TANGENT 있음, 결 맵 G 부호 뒤집기 없음)가 넣은 GLB 털 맵 적용. **main 에 합친 코드와 main 변환기(PR #25) GLB 로는 확인하지 않았다.**
-- **[실험 결과]** 털 렌더링 성능(브랜치 코드, SM-S947N 1대, MSAA 4x): [experiments/2026-11-03_fur-benchmark.md](experiments/2026-11-03_fur-benchmark.md). 기록이 `unity/experiments/` 에 있어 루트 CLAUDE.md 의 [실험 결과] 정의(`generation/experiments/`·`docs/` 기록) 밖이다 — 이 폴더를 정의에 넣을지는 결정 전([experiments/README.md](experiments/README.md)). 앱 기본값(쉘 20겹 + 자동 조절)은 펫이 화면 87% 일 때 13.5 ms, 20% 일 때 4.2 ms.
-- **[미검증]** 브랜치 `Unity` 포트(2026-11-21: 쉘 털 v2·FurLab·그림자 바닥면·FpsOverlay·씬, MSAA 4x, Graphics API OpenGLES3 + Vulkan)는 Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다: 오류 0, 경고 39 — 같은 방법으로 컴파일한 main 과 같은 경고다(줄 번호만 다름. 포트가 처음 더한 FurLab 의 `FindFirstObjectByType` 4·`ShellFurRenderer.bakedFrame` 미사용 1 은 리뷰 뒤 고침). 정의 기호 `BESIDE_NATIVEGALLERY` 를 더하거나 Android 처럼 `UNITY_EDITOR` 를 빼고 `UNITY_ANDROID` 를 더해도 오류 0. 에디터 Play·기기 확인은 [계획](아래 "브랜치 Unity 포트 다시 시험").
-- **[미검증]** 2026-11-20 코드 리뷰 수정(다운로드 오류 응답 처리, 업로드 실패 재시도, 취소한 로드 버림, 이전 모델·확인 화면 썸네일 해제, 기본 UI "새로 만들기" 의 배치 모델 지우기)은 Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다(오류 0, 경고는 main 과 같은 36개). 에디터 Play·기기 확인 전이다.
-- **[미검증]** 대기열 상한(503 `QUEUE_FULL` + `Retry-After`, 안건 #21 2026-11-21 결정·`api-v1.1`, 운영 서버는 이 대응이 든 새 빌드를 깐 뒤에 켠다 — [ERROR_CODES.md](../docs/api/ERROR_CODES.md) '대기열 상한') 대응: 문구, 다시 시도 대상, `Retry-After`(양의 정수 초) 동안 "다시 시도" 와 새 사진 생성("처음부터" 뒤) 잠금과 남은 시간 표시, 자동 재전송 없음. 거절된 생성은 같은 사진·같은 `Idempotency-Key` 로, 거절된 `/retry` 는 `/retry` 로 다시 보낸다. Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다: 오류 0, 경고 39줄(CS0618 36 + UAC1001 3), 같은 방법으로 컴파일한 main 과 같음(줄 번호만 다름). 에디터 Play·기기 확인은 [계획](아래 "대기열 상한" 시나리오).
-- **[미검증]** main 병합 코드의 리깅 모델 털·쉘 털 v2·서버 GLB 털 맵(기기), 중저가 기기 FPS, Cloudflare 터널 경유 전체 흐름, 실패 시나리오(fail.jpg, 서버 종료, 생성 중 앱 종료), 기기 `metrics.csv` 회수. [PLAN.md](../docs/PLAN.md) 3·4단계.
-- **[계획]** 화질 옵션(낮음: 노멀맵 / 중간: 쉘 8겹 / 높음: 쉘 20겹 + 자동 조절, 3차 멘토링 제안), 털 색 보존·귀 가장자리 초록 번짐(서버 `--pad-texture` 선택 기능을 켤지 결정), 털 결용 TANGENT(서버 또는 앱)와 결 맵 G 부호 결정, 부위별 털(꼬리·귀만 가닥), 블라인드 화질 평가. 리깅 다음 단계(아래 "리깅 GLB" 참고): 실제 사진 E2E 측정, 자세 따라하기. 그 밖에 터치 상호작용, 분류 모델(Jev) 연동, 크래시 수집(Sentry/Crashlytics).
+- **[검증됨]** (연구용 프로젝트 Beside_Reserch, 브랜치 `Unity` 코드, 2026-11-01~03, SM-S947N) 리깅 모델 털(애니메이션 중 크기·위치), 그림자 바닥면, 그 프로젝트의 서버(`embed_hair.py`: TANGENT 있음, 결 맵 G 부호 뒤집기 없음)가 넣은 GLB 털 맵 적용. main 코드와 main 변환기(PR #25) GLB 로 본 기록은 위 쉘 털 v2 줄(2026-11-27 뒤).
+- **[실험 결과]** 털 렌더링 성능(브랜치 코드, SM-S947N 1대, MSAA 4x): [experiments/2026-11-03_fur-benchmark.md](experiments/2026-11-03_fur-benchmark.md). `unity/experiments/` 를 [실험 결과] 기록 위치로 넣기로 했다(2026-12-02 결정, 루트 [CLAUDE.md](../CLAUDE.md) 상태 표기 규칙, [experiments/README.md](experiments/README.md)). 앱 기본값(쉘 20겹 + 자동 조절)은 펫이 화면 87% 일 때 13.5 ms, 20% 일 때 4.2 ms.
+- **[미검증]** 브랜치 `Unity` 포트(2026-11-21: 쉘 털 v2·FurLab·그림자 바닥면·FpsOverlay·씬, MSAA 4x, Graphics API OpenGLES3 + Vulkan)는 Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다: 오류 0, 경고 39 — 같은 방법으로 컴파일한 main 과 같은 경고다(줄 번호만 다름. 포트가 처음 더한 FurLab 의 `FindFirstObjectByType` 4·`ShellFurRenderer.bakedFrame` 미사용 1 은 리뷰 뒤 고침). 정의 기호 `BESIDE_NATIVEGALLERY` 를 더하거나 Android 처럼 `UNITY_EDITOR` 를 빼고 `UNITY_ANDROID` 를 더해도 오류 0. 그 뒤 쉘 털 v2·그림자 바닥면은 main 빌드로 기기에서 봤다(위 쉘 털 v2 줄). FurLab·FpsOverlay 와 아래 표의 나머지 줄은 [계획] — 아래 "브랜치 Unity 포트 다시 시험" 절.
+- **[미검증]** 2026-11-20 코드 리뷰 수정(다운로드 오류 응답 처리, 업로드 실패 재시도, 취소한 로드 버림, 이전 모델·확인 화면 썸네일 해제, 기본 UI "새로 만들기" 의 배치 모델 지우기)은 Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다(오류 0, 경고는 main 과 같은 36개). 이 코드가 든 main 빌드가 기기에서 정상 흐름을 돈 기록은 있지만(위 main 빌드 줄), 이 오류·취소 경우를 기기에서 따로 시험한 기록은 없다 [계획].
+- **[미검증]** 대기열 상한(503 `QUEUE_FULL` + `Retry-After`, 안건 #21 2026-11-21 결정·`api-v1.1`, 운영 서버는 이 대응이 든 새 빌드를 깐 뒤에 켠다 — [ERROR_CODES.md](../docs/api/ERROR_CODES.md) '대기열 상한') 대응: 문구, 다시 시도 대상, `Retry-After`(양의 정수 초) 동안 "다시 시도" 와 새 사진 생성("처음부터" 뒤) 잠금과 남은 시간 표시, 자동 재전송 없음. 거절된 생성은 같은 사진·같은 `Idempotency-Key` 로, 거절된 `/retry` 는 `/retry` 로 다시 보낸다. Unity 6000.6.0f1 의 Roslyn 으로 Assembly-CSharp 컴파일만 확인했다: 오류 0, 경고 39줄(CS0618 36 + UAC1001 3), 같은 방법으로 컴파일한 main 과 같음(줄 번호만 다름). 에디터 Play·기기 확인은 [계획] — 아래 "대기열 상한" 시나리오.
+- **[미검증]** 중저가 기기 FPS(기기 기록은 SM-S947N 1종뿐), Cloudflare 터널 경유 전체 흐름, 실패 시나리오(fail.jpg, 서버 종료, 생성 중 앱 종료), 기기 `metrics.csv` 남은 2회(2026-11-29 세션은 8회, [CHECKLIST](../docs/CHECKLIST.md) M9). [PLAN.md](../docs/PLAN.md) 3·4단계.
+- **[계획]** 화질 옵션(낮음: 노멀맵 / 중간: 쉘 8겹 / 높음: 쉘 20겹 + 자동 조절, 3차 멘토링 제안), 털 색 보존·귀 가장자리 초록 번짐(서버 `--pad-texture` 선택 기능을 켤지 결정), 털 결용 TANGENT(서버 또는 앱)와 결 맵 G 부호 결정, 부위별 털(꼬리·귀만 가닥), 블라인드 화질 평가. 리깅 다음 단계(아래 "리깅 GLB" 참고): 실제 사진 E2E 측정, 자세 따라하기. 그 밖에 분류 모델(Jev) 연동, 크래시 수집(Sentry/Crashlytics).
 
 ## 환경 (실제 프로젝트 값)
 
 | 항목 | 값 |
 |---|---|
 | Unity | **6 (6000.6.0f1)**, AR Mobile 템플릿 (URP). 다른 6000.x 버전으로 열면 업그레이드 안내가 뜬다. 2022.3 이하로는 열 수 없다 |
-| 패키지 | AR Foundation 6.6.x · Google ARCore XR Plugin 6.6.x · XR Interaction Toolkit 3.5.1 (Starter Assets, AR Starter Assets 샘플) · Input System 1.20 · glTFast (`com.unity.cloud.gltfast`) · Newtonsoft Json (`com.unity.nuget.newtonsoft-json`) · NativeGallery (yasirkula, unitypackage) |
+| 패키지 | AR Foundation 6.6.x · Google ARCore XR Plugin 6.6.x · XR Interaction Toolkit 3.6.0 (Starter Assets, AR Starter Assets 샘플은 `Assets/Samples/XR Interaction Toolkit/3.5.1/` 폴더) · Input System 1.20 · glTFast (`com.unity.cloud.gltfast`) · Newtonsoft Json (`com.unity.nuget.newtonsoft-json`) · NativeGallery (yasirkula, unitypackage) |
 | Scripting Define Symbols | `BESIDE_NATIVEGALLERY` — NativeGallery 가 설치된 경우에만. 없으면 갤러리 코드가 꺼진 채 컴파일되고 화면 캡처가 사진을 대신한다. `BESIDE_NATIVESHARE` — FurLab 결과 공유(NativeShare 플러그인, 선택, 지금은 정의 안 됨) |
 | Android | Minimum API Level **34**(`ProjectSettings.asset` 의 `AndroidMinSdkVersion: 34`, 2026-10-14 PR #1 `e0e1c2b` 부터. 템플릿 기본값 24 가 아니다. 의도한 값인지는 확인 전 — 2026-11-25 확인). API 34 = Android 14 라 그보다 낮은 기기에는 설치되지 않는다. Scripting Backend IL2CPP, ARM64 |
 | Graphics API | Auto 끔, **OpenGLES3 를 맨 위, Vulkan 을 그 아래**(2026-11-21 브랜치 `Unity` 값으로 바꿈, 전에는 OpenGLES3 만). Vulkan 만 두면 SM-S947N 에서 AR 카메라 화면이 검게 나온다(2026-11-02 확인) |
@@ -118,13 +133,13 @@ JSON 역직렬화는 Newtonsoft 를 쓴다. `JsonUtility` 는 `progress`(nullabl
 
 | 오브젝트 | 컴포넌트 | 설정 |
 |---|---|---|
-| `ModelLoader` | `RuntimeModelLoader` | Shell Prefab = `RuntimeShell`, Replace Slot 0, **Normalize Mode LongestAxis, Target Size 0.6, Model Facing PlusZ** (리깅 GLB 기준. 예전 OBJ 기반 샘플은 Height 0.4 / MinusX), Base Material Template = `Dog_Mat`, **Shadow Catcher Material = `ShadowCatcher_Mat`, Shadow Quad Scale 1.6**, Fur Material Template = `Dog_Fur_Mat`, Fur Shell Count 20, Fallback Hair 칸 비움(GLB 에 털 맵이 없으면 털을 끔), Test 칸 비움 |
-| `Beside` | `JobManager` | Base Url = 빌드 기본 주소(아래 연결 절차). 앱 서버 설정에서 저장한 주소가 있으면 그쪽이 우선 |
+| `ModelLoader` | `RuntimeModelLoader` | Shell Prefab = `RuntimeShell`, Replace Slot 0, **Normalize Mode LongestAxis, Target Size 0.6, Model Facing PlusZ** (리깅 GLB 기준. 예전 OBJ 기반 샘플은 Height 0.4 / MinusX), Base Material Template = `Dog_Mat`, **Shadow Catcher Material = `ShadowCatcher_Mat`, Shadow Quad Scale 2.2**(2026-11-30 기기에서 맞춘 값 — CHANGELOG 2026-12-01, 코드 기본값 1.6), Fur Material Template = `Dog_Fur_Mat`, Fur Shell Count 20, Fallback Hair 칸 비움(GLB 에 털 맵이 없으면 털을 끔), Test 칸 비움 |
+| `Beside` | `JobManager` | Base Url = 빌드 기본 주소(2026-11-28 부터 `https://beside-team.duckdns.org`, 아래 연결 절차). 앱 서버 설정에서 저장한 주소가 있으면 그쪽이 우선 |
 | `Beside` | `PhotoPicker` | Editor Test Image Paths 에 에디터용 테스트 사진 절대 경로 (선택) |
 | `Beside` | `ModelPreview`, `ARGuidance`, `MetricsRecorder` | 기본값 |
 | `Beside` | `SpawnLimiter` | Max Instances 1, Mode Block, Floor Only 체크, Verbose(확인 후 해제) |
 | `Beside` | `PlaneVisibility` | Hide When Placed 체크 |
-| `Beside` | `DesignedUIController` **또는** `MainUIController` | 하나만 체크. 디자인 UI: Font(Noto Sans KR TTF, 선택), Hero Image(선택), Show AR Instructions, Reshow On New Message, **Scan Only In AR** 체크, Hide Template Objects |
+| `Beside` | `DesignedUIController` **또는** `MainUIController` | 하나만 체크. 디자인 UI: Font(Noto Sans KR TTF, 선택 — 비우면 Resources 의 Noto Sans KR), Show AR Instructions, Reshow On New Message, **Scan Only In AR** 체크, Hide Template Objects |
 | `Beside` | `PlaneScanGate`, `CenterPlacer`, `PetAnimationPlayer` | 디자인 UI 가 없으면 자동으로 붙인다. 수동 추가 불필요 |
 | `XR Origin (AR Rig)` | `ARPlaneManager` | **Detection Mode = Horizontal** (벽 인식 안 함) |
 | `XR Origin > Camera Offset > Object Spawner` | `ObjectSpawner` | **Apply Random Angle At Spawn 해제** (정면이 카메라를 향함) |
@@ -143,7 +158,7 @@ JSON 역직렬화는 Newtonsoft 를 쓴다. `JsonUtility` 는 `progress`(nullabl
 2. 폰 USB 디버깅 켜고 연결. adb 는 Unity 에 포함: `C:\Program Files\Unity\Hub\Editor\6000.6.0f1\Editor\Data\PlaybackEngines\AndroidPlayer\SDK\platform-tools\adb.exe`.
 3. `.\adb devices` 로 `device` 확인 후 `.\adb reverse tcp:8080 tcp:8080`.
 4. 폰 브라우저에서 `http://localhost:8080/api/v1/healthz` 가 `{"status":"ok","profile":"mock","workerType":"mock"}` 를 보이면 연결된 것이다.
-5. 서버 주소 = `http://localhost:8080` (에디터와 같음).
+5. 서버 주소 = `http://localhost:8080` (에디터에서 로컬 서버를 쓸 때와 같음).
 6. USB 를 뽑거나 폰을 재부팅하면 reverse 가 풀린다. 다시 3번.
 
 ### B. 같은 Wi-Fi
@@ -164,7 +179,7 @@ JSON 역직렬화는 Newtonsoft 를 쓴다. `JsonUtility` 는 `progress`(nullabl
 
 ### D. 흐름 사전 점검
 
-PC 에서 `.\scripts\e2e_mock.ps1 -BaseUrl http://localhost:8080` 으로 서버 쪽 전체 흐름을 먼저 확인한다. Mock 서버가 결과로 내주는 `backend/storage/results/sample-dog.glb` 는 **리포에서는 0 B 빈 파일**이다(2026-11-25 확인: blob `e69de29`, 2026-10-01 `4ea8dbb` 부터 바뀐 적 없음. `e2e_mock.ps1` 이 0바이트 경고를 낸다). 앱에서 모델까지 보려면 각자 PC 에서 이 파일을 유효한 GLB(리깅 GLB 등)로 바꿔 둔다 — 커밋하지 않는 이유와 방법은 아래 "리깅 GLB".
+PC 에서 `.\scripts\e2e_mock.ps1 -BaseUrl http://localhost:8080` 으로 서버 쪽 전체 흐름을 먼저 확인한다. **알려진 한계**: Mock 서버가 결과로 내주는 `backend/storage/results/sample-dog.glb` 는 **리포에서는 0 B 빈 파일**이다(2026-11-25 확인: blob `e69de29`, 2026-10-01 `4ea8dbb` 부터 바뀐 적 없음. `e2e_mock.ps1` 이 0바이트 경고를 낸다). 앱에서 모델까지 보려면 각자 PC 에서 이 파일을 유효한 GLB(리깅 GLB 등)로 바꿔 둔다 — 커밋하지 않는 이유와 방법은 아래 "리깅 GLB".
 
 ## 빌드 (Android)
 
@@ -179,7 +194,7 @@ APK 만 만들려면 **Build** 로 `.apk` 를 저장해 `adb install -r 파일.a
 
 ### 시연 APK
 
-발표용 APK 는 씬 파일을 고치지 않고 명령 하나로 만든다(`Assets/Beside/Editor/BesideBuild.cs`, 컴파일 확인 [구현됨] 2026-11-28, 기기 빌드 [계획]). 씬의 `JobManager` 주소(`http://localhost:8080`)는 그대로 두고, 빌드되는 씬 사본에만 시연 서버 주소를 넣는다.
+발표용 APK 는 씬 파일을 고치지 않고 명령 하나로 만든다(`Assets/Beside/Editor/BesideBuild.cs`, 컴파일 확인 [구현됨] 2026-11-28, 기기 빌드 [계획]). 씬의 `JobManager` 주소(2026-11-28 부터 `https://beside-team.duckdns.org`)는 그대로 두고, 빌드되는 씬 사본에만 시연 서버 주소(`-BaseUrl`)를 넣는다.
 
 ```powershell
 .\scripts\build_demo_apk.ps1                          # 주소 = https://beside-team.duckdns.org
@@ -274,9 +289,9 @@ cd backend
 - **이미 깔린 옛 빌드**(이 변경 전)는 `QUEUE_FULL` 을 모르는 코드로 본다. 일반 문구 "문제가 생겼어요. 잠시 후 다시 시도해 주세요." 를 보이고, 기본 UI 는 "(다시 시도할 수 없어요. 새 사진으로 시작해 주세요.)" 와 "처음부터" 만, 디자인 UI 는 '다시 시도: 불가' 에 버튼을 숨긴다. 처음부터 다시 만들면 새 `Idempotency-Key` 로 사진 전체를 다시 올리고, 대기열이 차 있으면 또 거절된다. 거절된 `/retry` 의 FAILED 작업은 버려진다. 그래서 **운영 서버에서 상한을 켜기 전에 팀·시연 기기에 이 빌드를 깔고 빌드·커밋을 기록한다.**
 - `Retry-After` 는 메모리에만 둔다. 앱을 다시 켜면 잊는다: 거절된 생성은 사진도 메모리에만 있어 사라지고, 거절된 `/retry` 는 저장된 jobId 로 복원되어 바로 다시 시도할 수 있다(대기열이 아직 차 있으면 서버가 다시 503).
 
-### 브랜치 Unity 포트 다시 시험 (2026-11-21, 모두 [계획])
+### 브랜치 Unity 포트 다시 시험 (2026-11-21)
 
-브랜치 `Unity` 의 쉘 털 v2·FurLab·그림자 바닥면을 main 에 합친 빌드로 다시 확인한다. 위 "테스트 시나리오" 와 "대기열 상한" 도 이 빌드로 한 번 더 돈다. 결과(기기·빌드 커밋·Graphics API·MSAA)는 이 README 상태 줄과 [CHANGELOG.md](CHANGELOG.md) 에 적는다.
+브랜치 `Unity` 의 쉘 털 v2·FurLab·그림자 바닥면을 main 에 합친 빌드로 다시 확인한다. 위 "테스트 시나리오" 와 "대기열 상한" 도 이 빌드로 한 번 더 돈다. 결과(기기·빌드 커밋·Graphics API·MSAA)는 이 README 상태 줄과 [CHANGELOG.md](CHANGELOG.md) 에 적는다. 2026-11-27 뒤 main 빌드의 기기 기록이 생긴 것은 '서버 털'(운영 서버 모델)과 '그림자 바닥면'(2026-11-30 크기 조정)이다(위 쉘 털 v2 줄). 표의 나머지 줄은 [계획].
 
 | 시나리오 | 방법 | 기대 결과 |
 |---|---|---|
@@ -306,12 +321,12 @@ AnimalLift(SMAL 계열 canonical 메시) 출력에 SMAL 뼈대·웨이트를 입
 | 텍스처 | 1장(`pet_body`), 기존 OBJ 와 같은 UV 라 털 지도 공용 |
 
 - **SMAL 은 학술용 라이선스**라 리깅 GLB 도 파생물로 취급해 공개 레포에 커밋하지 않는다. `sample-dog.glb` 는 이미 추적 중인 파일이므로 `.gitignore` 만으로는 부족하다: 로컬은 `git update-index --assume-unchanged backend/storage/results/sample-dog.glb`, 레포에서 빼려면 백엔드 담당과 `git rm --cached` 후 `.gitignore`.
-- 털 지도 전달(2026-11-21 안건 #4·#14 결정): 서버 GLB 하나(`base.glb`) 안 `extras.beside` 에 털 맵 두 장과 `furLength` 가 들어간다([GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md)). 변환기·리깅 쪽은 PR #25 로 **[구현됨]**(브랜치 `feat/contract-v1.0` 에 합침, 2026-11-21 main 병합). 5차 부하 시험(2026-11-21)에서 볼륨 리포를 main `fe10683` 에 맞춘 Pod 가 만든 GLB 에 털 맵 두 장(`hair_length`·`hair_flow`)과 `furLength` 0.02041 이 들어 있었다 **[실험 결과]**([vm-5th](../docs/perf/load/2026-11-21_vm-5th.md) 1절 '털 맵 확인'). 지금 운영에 붙이는 Pod 가 어느 커밋으로 도는지는 기록이 없다(Pod 를 켤 때 main 을 받는 점은 [GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md) '알려진 점'). 앱은 이 맵을 **작업 흐름(`JobManager` 가 내려받은 GLB 바이트)에서만** 읽는다(`RuntimeModelLoader.TryReadEmbeddedHair`). `ModelLoader` 의 Test Glb Url(URL·로컬 경로)로 연 GLB 는 안의 털 맵을 읽지 않으므로, 그 경로로 털을 보려면 지금처럼 Test Hair Length/Flow Url(로컬 PNG)을 함께 준다(먼저 앱에서 "처음부터"로 저장된 작업을 지운다). 서버 모델의 털을 기기에서 본 기록은 없다 **[계획]**.
-- 다음 단계: ① ~~리깅 모델 털 확인~~ (2026-11 연구용 프로젝트·SM-S947N, 브랜치 코드. main 병합 코드로 다시 확인 [계획]) ② Mock 서버 설정·.gitignore 정리 ③ ~~바닥 위 걷기(이동 + Walk)~~ — 2026-11-30 `PetWalker`(탭한 곳으로 걸어가기, 2026-12-01 기기 확인) ④ ~~GLB_SPEC 에 rigged 추가(노드·클립 이름, 정점당 뼈 4개 이하, 털 지도 전달)~~ — 2026-11-21 GLB_SPEC §3·§3.1(리깅은 선택 항목, 클립 이름 다섯 개)·§4.1(털 맵) ⑤ 추론 서비스에 "추론 → 리깅" 연결 ⑥ 실제 사진 E2E + 측정(리깅·털 켜고 끈 FPS 비교) ⑦ 사진·영상 자세 따라하기(확장).
+- 털 지도 전달(2026-11-21 안건 #4·#14 결정): 서버 GLB 하나(`base.glb`) 안 `extras.beside` 에 털 맵 두 장과 `furLength` 가 들어간다([GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md)). 변환기·리깅 쪽은 PR #25 로 **[구현됨]**(브랜치 `feat/contract-v1.0` 에 합침, 2026-11-21 main 병합). 5차 부하 시험(2026-11-21)에서 볼륨 리포를 main `fe10683` 에 맞춘 Pod 가 만든 GLB 에 털 맵 두 장(`hair_length`·`hair_flow`)과 `furLength` 0.02041 이 들어 있었다 **[실험 결과]**([vm-5th](../docs/perf/load/2026-11-21_vm-5th.md) 1절 '털 맵 확인'). 운영에 붙이는 Pod 의 커밋은 세션마다 기록에 적는다(예: 2026-11-29 기기 세션 Pod `/healthz` `codeCommit` `d11c32c` — [기록](../docs/ops/data/2026-11-29_device-session/README.md). Pod 를 켤 때 main 을 받는 점은 [GLB_SPEC §4.1](../docs/asset/GLB_SPEC.md) '알려진 점'). 앱은 이 맵을 **작업 흐름(`JobManager` 가 내려받은 GLB 바이트)에서만** 읽는다(`RuntimeModelLoader.TryReadEmbeddedHair`). `ModelLoader` 의 Test Glb Url(URL·로컬 경로)로 연 GLB 는 안의 털 맵을 읽지 않으므로, 그 경로로 털을 보려면 지금처럼 Test Hair Length/Flow Url(로컬 PNG)을 함께 준다(먼저 앱에서 "처음부터"로 저장된 작업을 지운다). 서버 모델의 털은 2026-11-27 SM-S947N 에서 봤다 **[검증됨]** — 코·눈 털을 `BESIDE_HAIR_META` 로 고친 뒤 다시 확인, 2026-11-28 KST 보고([기록](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) '털 설정').
+- 다음 단계: ① ~~리깅 모델 털 확인~~ (2026-11 연구용 프로젝트·SM-S947N, 브랜치 코드. main 에 옮긴 뒤로는 2026-11-27 운영 서버 모델·2026-12-01 엎드린 자세에서 다시 봄 — CHANGELOG 2026-12-01 '한계') ② Mock 서버 설정·.gitignore 정리 ③ ~~바닥 위 걷기(이동 + Walk)~~ — 2026-11-30 `PetWalker`(탭한 곳으로 걸어가기, 2026-12-01 기기 확인) ④ ~~GLB_SPEC 에 rigged 추가(노드·클립 이름, 정점당 뼈 4개 이하, 털 지도 전달)~~ — 2026-11-21 GLB_SPEC §3·§3.1(리깅은 선택 항목, 클립 이름 다섯 개)·§4.1(털 맵) ⑤ 추론 서비스에 "추론 → 리깅" 연결 ⑥ 실제 사진 E2E + 측정(리깅·털 켜고 끈 FPS 비교) ⑦ 사진·영상 자세 따라하기(확장).
 
-## 폰 ↔ GPU PC real 서버 (실제 모델 E2E, PLAN 3단계 10-20 주 선행)
+## 기록: 폰 ↔ GPU PC real 서버 (2026-10 배치, 실제 모델 E2E 선행)
 
-**지금(2026-11-25)은 이 절 대신 운영 VM 을 쓴다**: 앱 "서버 설정"에 `https://beside-team.duckdns.org` 를 저장하고 연결 확인에서 `real,prod` 를 본다(HTTPS 라 "Allow downloads over HTTP" 가 필요 없다). 추론은 Runpod GPU Pod 가 켜져 있을 때만 돈다. 꺼져 있으면 서버는 작업을 최대 30분 PENDING 으로 두고 `INFERENCE_UNAVAILABLE` 로 끝내며, 앱은 그 전에 `maxWaitSeconds`(600 s) 가 지나 `WAIT_TIMEOUT` 을 보인다. 절차는 [deploy/README.md](../deploy/README.md) '폰 앱'·'Runpod Pod 쪽'. 이 경로로 기기에서 끝까지 본 기록은 리포에 없다 [계획]. 아래는 2026-10 GPU PC 배치 때의 절차다.
+이 절은 2026-10 GPU PC 배치 때의 기록이다. **지금은 이 절 대신 운영 VM 을 쓴다**: 2026-11-28 부터 씬 기본 주소가 `https://beside-team.duckdns.org` 라 새로 설치한 앱은 그대로 쓰고, 전에 다른 주소를 저장한 폰은 앱 "서버 설정"에 이 주소를 저장한다. 연결 확인에서 `real,prod` 를 본다(HTTPS 라 "Allow downloads over HTTP" 가 필요 없다). 추론은 Runpod GPU Pod 가 켜져 있을 때만 돈다. 꺼져 있으면 서버는 작업을 최대 30분 PENDING 으로 두고 `INFERENCE_UNAVAILABLE` 로 끝내며, 앱은 그 전에 `maxWaitSeconds`(600 s) 가 지나 `WAIT_TIMEOUT` 을 보인다. 절차는 [deploy/README.md](../deploy/README.md) '폰 앱'·'Runpod Pod 쪽'. 이 경로로 기기에서 끝까지 본 기록은 2026-11-27 '기기 확인 E2'·2026-11-29 기기 측정 세션이다(위 '상태' 의 main 빌드 줄). 아래는 2026-10 GPU PC 배치 때의 절차다.
 
 real 프로파일은 Spring 과 Python 추론 서비스가 **같은 PC(팀원 GPU PC)** 에서 돈다(결정 2026-10-05). 그 PC 에서 `.\scripts\run_real.ps1` 로 두 서버를 띄운다([backend/README.md](../backend/README.md) 'GPU PC 에 real 배치'). 앱 쪽에서 Mock 때와 달라지는 것:
 
@@ -343,9 +358,7 @@ real 프로파일은 Spring 과 Python 추론 서비스가 **같은 PC(팀원 GP
 
 ## 직접 할 일
 
-- 걸어가기 세부 경우 기기 확인(위 테스트 시나리오 '걸어가기' 의 [계획] 줄, 발 미끄러지면 `PetWalker.SpeedMultiplier`). main 병합 코드로 리깅 모델 털·서버 GLB 털 맵·그림자 바닥면 기기 확인(위 "브랜치 Unity 포트 다시 시험"). 화질 옵션 UI, 중저가 기기 털 측정.
-- 발표·배포 빌드 전에 씬의 `FurBenchmark`·`FpsOverlay` 끄기.
-- 실패 시나리오·기기 `metrics.csv` 회수 검증 (PLAN 3·4단계). Wi-Fi 와 터널의 업로드·다운로드 시간 비교.
-- 디자인 UI 마감: Noto Sans KR TTF 넣고 `Font` 연결, 홈 Hero Image 준비.
-- 계약 회의: ~~GLB_SPEC rigged, 털 지도 전달 방식~~(2026-11-21 결정: 리깅은 선택 항목, 털 맵은 `base.glb` 안 — GLB_SPEC §3.1·§4.1), 서버 인증(터널 공개 대비), `sample-dog.glb` 레포 처리.
+- 걸어가기 세부 경우 기기 확인(위 테스트 시나리오 '걸어가기' 의 [계획] 줄, 발 미끄러지면 `PetWalker.SpeedMultiplier`). "브랜치 Unity 포트 다시 시험" 표의 남은 줄(FurLab·쉘 수 자동 조절·모델 교체 메모리 등). 화질 옵션 UI, 중저가 기기 털 측정.
+- 실패 시나리오 기기 확인 (PLAN 3·4단계). 기기 `metrics.csv` 남은 2회. Wi-Fi 와 터널의 업로드·다운로드 시간 비교.
+- 계약 회의: ~~GLB_SPEC rigged, 털 지도 전달 방식~~(2026-11-21 결정: 리깅은 선택 항목, 털 맵은 `base.glb` 안 — GLB_SPEC §3.1·§4.1), 서버 인증(터널 공개 대비). `sample-dog.glb` 0 B 는 알려진 한계로 둔다(위 '흐름 사전 점검').
 - 크래시 수집(Sentry 또는 Firebase Crashlytics) 연결, 측정값 서버 전송 방식.

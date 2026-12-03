@@ -1,6 +1,6 @@
 # 큐 상한 로컬 동작 확인 (안건 #21, 결정 전 2026-11-20 기록)
 
-작성 2026-11-20. 검토 브랜치 `review/queue-cap-2` 의 큐 상한이 의도대로 거절·회복하는지 개발 PC 에서 본 기록이다. 안건 #21 은 다음 날(2026-11-21) 도입·N 19·`Retry-After` 165 s 로 정했다([2026-11-20_queue-cap.md](2026-11-20_queue-cap.md) 9절). 이 기록은 작성 때 그대로 둔다.
+작성 2026-11-20. 검토 브랜치 `review/queue-cap-2` 의 큐 상한이 의도대로 거절·회복하는지 개발 PC 에서 본 기록이다. 안건 #21 은 다음 날(2026-11-21) 도입·N 19·`Retry-After` 165 s 로 정했다([2026-11-20_queue-cap.md](2026-11-20_queue-cap.md) 9절). 아래에서 [계획]으로 적은 5차 부하 시험은 2026-11-21 에 했다 — [2026-11-21_vm-5th.md](2026-11-21_vm-5th.md). 이 기록은 작성 때 그대로 둔다.
 
 **[실험 결과] 로컬 — 동작 확인, 용량 아님.** mock 워커(GPU 없음)와 루프백만 썼다. 처리량·대기 시간·상한 값의 근거로 인용하지 않는다. 그 숫자는 [회의 자료](2026-11-20_queue-cap.md) 의 [계산] 과 5차 부하 시험 [계획] 몫이다. k6 는 쓰지 않았다.
 
@@ -44,7 +44,7 @@
 
 ```powershell
 cd backend
-$env:JAVA_HOME = 'C:\Users\minwo\.jdks\ms-17.0.17'
+$env:JAVA_HOME = 'C:\Users\<you>\.jdks\ms-17.0.17'
 .\gradlew.bat bootJar
 java -jar build\libs\mock-backend-0.0.1-SNAPSHOT.jar --server.port=18080 --spring.profiles.active=mock --admission.max-pending=3 --admission.retry-after-seconds=30 --mock.worker.pending-ms=20000 --mock.worker.processing-ms=1000
 # 다른 창에서

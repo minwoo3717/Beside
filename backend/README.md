@@ -2,9 +2,13 @@
 
 Beside 의 공개 API 서버. 트랙 규칙과 명령 요약은 [CLAUDE.md](CLAUDE.md), 계약은 [docs/api/openapi.yaml](../docs/api/openapi.yaml).
 
+프로젝트·패키지 이름(`mock-backend`, `com.example.mockbackend`, 메인 클래스 `MockBackendApplication`)은 초기 Mock 서버 시절 이름이다. 지금은 mock·real 워커를 모두 가진 공개 API 서버이고, 운영 VM 은 `real,prod` 로 돈다([deploy/docker-compose.yml](../deploy/docker-compose.yml)). 스크립트·시험·측정 원본 로그가 이 이름을 쓰므로 바꾸지 않았다.
+
 - **[구현됨]** API v1 `/api/v1` (Unity 가 보는 계약), API v0 `/api/jobs` (동결, 리포 안 사용처 없음 — 제거 대기), 브라우저 Mock UI(v1 사용), Mock 워커(`PENDING → PROCESSING → COMPLETED | FAILED`, retry), 대기 순번·예상 시간(`JobResponse.queue`·`estimate`)과 PENDING 취소(`POST /cancel` → `CANCELED`), 공유 링크·보관함·관리 화면·품질 평가(API v1.2, 아래 표), 계약 테스트(openapi.yaml ↔ springdoc), 프로파일 `mock | real`, H2 파일 DB(작업·Idempotency-Key 를 재시작 후에도 보존), 서버 측정 로그 `storage/events.jsonl` 과 실행별 측정 테이블 `job_runs`(서버 타이밍 + `/infer` 수치 + 패스스루·모델 버전, 측정표는 SQL 로), real 워커(Python `/infer` 호출·순차 처리·결과 GLB 저장 — 가짜 추론 서버 테스트와 FastAPI 스텁 패스스루로 확인), 디스크를 공유하지 않는 배치용 업로드 전송 모드(`inference.transfer=upload`, `X-Inference-Token` — 2026-10-30, 같은 PC 패스스루로 연동 확인), 운영 지표(Actuator·Prometheus, 관리 포트 8081 전용 — 2026-11-01, 아래 '운영 지표').
-- **[계획]** 실제 AnimalLift 모델로 돌린 E2E 기록(모델 연결 코드는 #1 로 generation 에 머지됨), VM ↔ GPU PC 실제 분리 배치(업로드 모드로).
-- **직접 할 일**: `storage/results/sample-dog.glb` 는 **0바이트**다. [docs/asset/GLB_SPEC.md](../docs/asset/GLB_SPEC.md) 를 만족하는 유효한 GLB 로 교체해야 Unity 로드 검증이 가능하다. 그 전까지 v1 `asset.bytes` 는 0 이 온다.
+- **[구현됨]** VM ↔ GPU 분리 배치(업로드 모드): 운영 VM 의 backend 는 `real,prod` + `INFERENCE_TRANSFER=upload` 로 돌고, 추론 서비스는 Runpod Pod 에 있다(Tailscale). 2026-11-17 공개 주소 → VM → Runpod Pod 전체 흐름을 확인했다([deploy/README.md](../deploy/README.md) '상태').
+- **[실험 결과]** 실제 AnimalLift 모델로 돌린 E2E: 2026-11-17 Runpod A40 Pod 에서 실제 모델로 3건 성공(모델 4~6 s, 전체 12~16 s) — [exp-01](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md). 2026-11-18 2차 부하 시험에서 `dog.jpg` 539건을 더했다([vm-2nd](../docs/perf/load/2026-11-18_vm-2nd.md)).
+- **[계획]** 사람 품질 6항목 채점(exp-01 의 품질 점수 칸은 [계획]).
+- **알려진 한계**: `storage/results/sample-dog.glb`(mock 프로파일의 샘플 결과)는 **0바이트** 자리표시 파일이다. 그래서 mock 흐름의 v1 `asset.bytes` 는 0 이고, 이 파일로는 Unity 로드를 확인할 수 없다. 실제 GLB 는 real 프로파일에서 추론 서비스가 만든다. 운영 이미지는 `storage/` 를 넣지 않는다(`.dockerignore`).
 
 ## 실행
 
@@ -58,6 +62,9 @@ Java 17 환경에서 `backend` 폴더의 PowerShell 로 실행한다.
 | `POST /api/v1/admin/client-metrics` (multipart `file` = 앱 `metrics.csv`) | 200 `{ imported, skipped, errors[{line, reason}] }` | 헤더가 METRICS §3 과 다르면 400. (jobId, device, e2eMs) 중복은 건너뜀 |
 | `GET /api/v1/admin/client-metrics?format=json\|csv` | 200 `AdminClientMetric[]` 또는 `text/csv`(`client_metrics.csv`) | 열 = 앱 metrics.csv 헤더 |
 | `GET /api/v1/admin/e2e?format=json\|csv&includePassthrough=` | 200 `AdminE2eRow[]` 또는 `text/csv`(`e2e.csv`) | 앱 측정 + 그 작업의 마지막 COMPLETED 실행(서버 uploadMs 는 `serverUploadMs`, METRICS §3.1) |
+| `POST /api/v1/events` (JSON `ProductEventBatch`, 이벤트 1~50개, 본문 ≤32 KB) | 202 `{ accepted, dropped }` | 제품 이벤트 수집(tag events, 공개 — 앱·공유 뷰어, 2026-11-26 안건 #24, openapi 의 '다음 태그 전 추가'). 묶음 오류 400 `INVALID_REQUEST`, 큰 본문 413 `PAYLOAD_TOO_LARGE`. 잘못된 이벤트·속성은 버리고 `dropped` 로 센다. 서버 전체 요청 수 상한을 넘으면 202 `accepted 0`([docs/METRICS.md](../docs/METRICS.md) §6) |
+| `GET /api/v1/admin/events?format=json\|csv&from=&to=` | 200 `AdminProductEvent[]` 또는 `text/csv`(`product_events.csv`) | 제품 이벤트 내보내기(from·to 는 receivedAt 기준). 400 `INVALID_REQUEST` |
+| `GET /api/v1/admin/funnel?from=&to=` | 200 `AdminFunnel` | 세션 퍼널(home → photos_selected → generate_tap → model_ready → ar → model_placed): 단계별 세션 수·전환율·단계 사이 시간. 400 `INVALID_REQUEST` |
 | `POST /api/v1/pets` `{ name, species?, note? }` | 201 + `Location` + `PetResponse` | 보관함(tag pets, 웹 전용). name 1~40자·species `DOG\|CAT\|OTHER`(기본 DOG)·note ≤500자, 어기면 400 `INVALID_REQUEST` |
 | `GET /api/v1/pets` | 200 `{ items: PetResponse[] }` (추가한 순서, `jobCount`·`coverJobId`·`latestJobAt`) | |
 | `GET /api/v1/pets/{petId}` | 200 `PetDetailResponse` (+ `jobs` 최신순 JobResponse, `modelVersions`) | 404 `PET_NOT_FOUND` |
@@ -86,7 +93,7 @@ curl.exe -i -X POST http://localhost:8080/api/v1/jobs/<jobId>/cancel
 
 ### 프로파일 `real` (Python 추론 서비스 호출)
 
-`RealJobWorker` 가 [내부 계약 v0](../generation/inference_service/README.md) 대로 `POST {inference.base-url}/infer` 를 부른다 **[구현됨]**(2026-10-04, PLAN 4단계 선행). AnimalLift 모델 연결은 #1(2026-10-14)로 추론 서비스에 머지됐지만 실제 사진으로 돌린 기록은 아직 없어, 이 리포의 확인은 패스스루 모드 연동까지다.
+`RealJobWorker` 가 [내부 계약 v0](../generation/inference_service/README.md) 대로 `POST {inference.base-url}/infer` 를 부른다 **[구현됨]**(2026-10-04, PLAN 4단계 선행). AnimalLift 모델 연결은 #1(2026-10-14)로 추론 서비스에 들어갔다. 실제 모델로 돌린 기록은 [exp-01](../generation/experiments/2026-11-17_exp-01_baseline-runpod.md)(2026-11-17, Runpod A40) **[실험 결과]** 이다. 아래 이 PC 절차는 GPU 없이 하는 패스스루 연동 확인이다.
 
 1. 추론 슬롯을 기다린다. `inference.max-concurrency`(기본 1 = GPU 1장)건만 동시에 `/infer` 를 부르고, 나머지 작업은 PENDING 으로 기다린다(`queuedMs` = 대기열 시간).
 2. PROCESSING(progress `null` — 추론 서비스가 진행률을 주지 않는다) → `{ jobId, imagePaths(절대 경로), options.hair=false }` 전송. `options.hair` 는 내부 `/infer` 계약의 필드로 늘 false 다(공개 API 의 hair variant 는 2026-11-21 에 뺐다, REVIEW_CHECKLIST #4).
@@ -126,7 +133,7 @@ cd backend
 
 ### 업로드 모드 (Spring 과 추론 서비스가 디스크를 공유하지 않을 때)
 
-결정(2026-10-30 제안, 2026-11-21 확정, REVIEW_CHECKLIST #6 (b)): Spring 은 클라우드 VM, 추론 서비스는 팀원 GPU PC(Tailscale 사설망). 경로 모드(위)는 그대로 두고 `inference.transfer=upload` 로 고른다 **[구현됨]**. 계약은 [inference_service/README.md](../generation/inference_service/README.md) '전송 모드', [docs/CONTRACT.md](../docs/CONTRACT.md) §6.1.
+결정(2026-10-30 제안, 2026-11-21 확정, REVIEW_CHECKLIST #6 (b)): Spring 은 클라우드 VM, 추론 서비스는 원격 GPU(운영은 Runpod Pod, 대안은 팀원 GPU PC — Tailscale 사설망). 경로 모드(위)는 그대로 두고 `inference.transfer=upload` 로 고른다 **[구현됨]**. 계약은 [inference_service/README.md](../generation/inference_service/README.md) '전송 모드', [docs/CONTRACT.md](../docs/CONTRACT.md) §6.1.
 
 1. `POST {inference.base-url}/infer/upload` — multipart `request`(JSON `{jobId, options.hair=false}`) + `photos`(저장한 사진 파일, 업로드 원래 파일명, 확장자로 Content-Type).
 2. 응답은 경로 모드와 같은 필드 + `glbUrl`(서비스 기준 상대 경로). Spring 은 `inference.base-url` 뒤에 붙여 GET 하고 `storage/tmp/{jobId}/base.glb` 에 받는다. 절대 URL 은 받지 않는다(그 호스트로 토큰이 가지 않도록).
@@ -170,6 +177,8 @@ $env:INFERENCE_TOKEN = 'dev-secret'
 - **폴더 일괄 도구**: `.\gradlew.bat preprocessBatch --args="--in <사진 폴더> --out <폴더> [--set preprocess.check.min-sharpness=80]"` — 서버와 같은 설정으로 사진마다 원본·감지 박스·크롭+패딩·배경 제거·흰 배경 합성·지금/새 모델 입력과 `report.csv`·`index.html`·`settings.txt` 를 만든다. 발표용 전/후 비교와 기준값 조정에 쓴다.
 
 ### GPU PC 에 real 배치 (실제 모델 E2E, PLAN 3단계 10-20 주 선행)
+
+> 2026-10 초기 방식이다(#6 (a), GPU PC 한 대). 지금 운영은 VM + Runpod Pod, 업로드 모드다(2026-11-21 #6 (b) 확정) — [deploy/README.md](../deploy/README.md). 이 절은 같은 PC 에서 개발·대안으로 띄울 때의 절차로 남긴다.
 
 결정(2026-10-05): Spring 과 Python 추론 서비스를 **팀원 GPU PC 한 대**에 함께 띄운다(공유 파일시스템 가정 그대로, [REVIEW_CHECKLIST](../docs/api/REVIEW_CHECKLIST.md) #6 (a)). 폰과 다른 PC 는 그 PC 의 IP 로 붙는다.
 
@@ -262,7 +271,6 @@ src/main/
 │  ├─ api/v1/QualityV1Controller.java    # 작업 상세 페이지 API: 품질 평가 ratings (태그 quality)
 │  ├─ api/v1/AdminMeasurementV1Controller.java  # 관리: 평가 측정표·요약, 앱 metrics.csv 가져오기, e2e 결합표
 │  ├─ service/RatingService.java         # 평가 저장(덮어쓰기)·평균·측정표·요약. ClientMetricService = metrics.csv 가져오기·e2e
-│  ├─ service/JobPhotoService.java       # 올린 사진 → 확장자로 Content-Type (서버 경로는 로그에만)
 │  ├─ service/Csv.java                   # RFC 4180 쓰기·읽기 (TimeRange = from/to 검사)
 │  ├─ domain/JobRating.java              # job_ratings 행 (jobId+rater 유일), ClientMetric = client_metrics 행
 │  ├─ config/JobPageConfig.java          # /job, /job/ → static/job/index.html
@@ -272,7 +280,23 @@ src/main/
 │  ├─ api/v1/PetResponseMapper.java      # 펫 + 작업 → PetResponse(대표 규칙)·PetDetailResponse(작업별 modelVersion)
 │  ├─ service/PetService.java            # 펫 검사(이름·종·메모), 작업 이동, 대표 지정 규칙, 펫 삭제 두 방식
 │  ├─ service/JobDeletionService.java    # 펫과 함께 끝난 작업 삭제: 공유 링크 취소·Idempotency-Key·파일 삭제, job_runs 는 남김
-│  ├─ service/ThumbnailService.java      # 첫 사진 → storage.thumb.dir/{jobId}.jpg (256px, EXIF 방향, WEBP 는 TwelveMonkeys)
+│  ├─ api/v1/ShareV1Controller.java      # 공유 링크 API(tag share): 만들기·모두 끊기는 작업 상세 페이지, 토큰 경로 3개는 공개
+│  ├─ service/ShareService.java          # 완료 작업만 공유. 토큰 경로의 모든 문제는 작업 id 없는 404 SHARE_NOT_FOUND
+│  ├─ web/SharePageController.java       # /s/{token} → static/share.html (API 가 아닌 페이지)
+│  ├─ api/v1/EventV1Controller.java      # 제품 이벤트 수집 POST /api/v1/events (tag events, 본문 32 KB 까지 직접 읽음)
+│  ├─ api/v1/AdminEventsV1Controller.java  # 관리: 제품 이벤트 내보내기·세션 퍼널 (/api/v1/admin/events·funnel)
+│  ├─ service/ProductEventService.java   # 이벤트 묶음 검사·저장·내보내기·퍼널. ProductEventCatalog = 받는 이름·화면·속성(METRICS §6.1)
+│  ├─ service/AdmissionGate.java         # 큐 상한(안건 #21, api-v1.1): 503 QUEUE_FULL + Retry-After, 기본 꺼짐
+│  ├─ service/InferenceHealthMonitor.java  # real: 추론 서비스 /healthz 를 주기적으로 → UP/LOADING/DOWN (오프라인 대기·알림의 근거)
+│  ├─ service/WebhookNotifier.java       # Discord 알림(notify.webhook-url, 비면 꺼짐): 실행 종료·GPU 상태 변화
+│  ├─ service/DatabaseBackup.java        # H2 온라인 백업 zip (prod 켬, storage.backup.*)
+│  ├─ service/ShutdownSignal.java        # 서버 정지 신호: 워커의 긴 대기를 바로 끝낸다(SIGKILL 대신 약 1초 정지)
+│  ├─ service/JobTracing.java            # 작업 실행 분산 추적(Grafana Tempo). config/TracingConfig = Spring Boot 추적 설정
+│  ├─ service/EventLog.java              # events.jsonl 한 줄 (METRICS §1, job_runs 행과 같은 JobRun)
+│  ├─ config/RequestIdFilter.java        # X-Request-Id → 로그 MDC requestId, 응답 헤더로 돌려줌
+│  ├─ config/DatabaseFileGuard.java      # H2 DB 파일이 없으면 시작하지 않음 (prod, 장애 훈련 FD5)
+│  ├─ config/CrossSiteWriteFilter.java   # 다른 사이트 페이지에서 보낸 /api/v1 쓰기는 400
+│  ├─ config/H2ConsoleGuardFilter.java   # H2 콘솔은 이 PC 에서 직접 연 요청만 (터널·프록시를 거치면 404)
 │  ├─ config/LibraryPageConfig.java      # /library, /library/ → static/library/index.html
 │  ├─ controller/JobController.java      # v0 /api/jobs (동결) + LegacyJobResponse
 │  ├─ service/JobServiceImpl.java        # 검증, 저장, Idempotency-Key, retry, cancel, 목록, 에셋 경로
@@ -302,6 +326,8 @@ src/main/
    ├─ application.properties             # 공통 (spring.profiles.default=mock, H2 데이터소스, multipart 제한, springdoc, 관리 포트 8081·지표)
    ├─ application-mock.properties        # Mock 지연·실패 토큰·샘플 GLB 경로, DB 파일 beside-mock, h2-console
    ├─ application-real.properties        # inference.base-url·transfer·token·timeout-ms·max-concurrency, storage.result.dir·tmp.dir, DB 파일 beside-real, h2-console
+   ├─ application-prod.properties        # 공개 서버 덮어쓰기(real,prod): H2 콘솔·Swagger 끔, forward-headers, 파일 시그니처 검사, DB 파일 없으면 시작 안 함, 백업, 오프라인 대기
+   ├─ logback-spring.xml                 # 콘솔 로그: prod 는 한 줄 JSON(requestId·jobId·traceId 등), 그 밖은 텍스트
    └─ static/                            # 브라우저 Mock UI (v1), admin/ = 운영 대시보드, job/ = 작업 상세,
                                          # library/ = 반려동물 보관함 (순수 함수 파일은 node:test 로 확인)
 ```
@@ -311,7 +337,7 @@ src/main/
 - 서버를 재시작해도 작업과 Idempotency-Key 는 남는다. 다만 처리 중이던 워커 스레드는 사라지므로, 시작할 때 PENDING/PROCESSING 으로 남은 작업은 FAILED(`INTERNAL_ERROR`)가 되고 앱이 retry 로 다시 실행한다.
 - DB 파일 하나는 서버 하나만 연다. 같은 파일로 두 번째 서버를 띄우면 시작 단계에서 실패한다. 개발 DB 를 비우려면 서버를 끄고 `storage/db/` 를 지운다.
 - 서버 업로드 제한은 파일당 5MB, 요청 전체 20MB (v0·v1 공통, 초과 시 413).
-- 측정 로그: 실행이 끝날 때마다 `storage/events.jsonl` 에 한 줄(19개 필드, 정의 [docs/METRICS.md](../docs/METRICS.md) §1)과 `job_runs` 에 한 행. 위치는 `--storage.events.path=...`, 빈 값이면 파일 기록만 꺼진다. 재시작으로 끊긴 실행(`FAILED:INTERNAL_ERROR`)과 패스스루 실행(`passthrough=true`)은 측정표에서 뺀다.
+- 측정 로그: 실행이 끝날 때마다 `storage/events.jsonl` 에 한 줄(24개 필드, 정의 [docs/METRICS.md](../docs/METRICS.md) §1)과 `job_runs` 에 한 행. 위치는 `--storage.events.path=...`, 빈 값이면 파일 기록만 꺼진다. 재시작으로 끊긴 실행(`FAILED:INTERNAL_ERROR`)과 패스스루 실행(`passthrough=true`)은 측정표에서 뺀다.
 
 ## 브라우저 Mock UI (`static/`, API v1)
 
@@ -349,6 +375,8 @@ node --test src/test/js/mock-mvp.test.cjs
 Remove-Item Env:BESIDE_MVP_URL
 ```
 
+아래 표는 대표 테스트만 적는다. 전체는 `src/test/java`·`src/test/js` 이고, JS 시험 명령 전체는 [CLAUDE.md](CLAUDE.md) '테스트'.
+
 | 테스트 | 확인 내용 |
 |---|---|
 | `JobAsyncIntegrationTest` | v0: 홈페이지·정적 파일·404·잘못된 요청·비동기 상태 전이·다운로드 API (동결 보호) |
@@ -359,7 +387,7 @@ Remove-Item Env:BESIDE_MVP_URL
 | `RatingApiTest` | 품질 평가: 완료 전 409, 1~5 밖·3.5·"3"·잘못된 이름·JSON 아님 400, 같은 평가자 덮어쓰기, 평균, 관리 CSV 열 순서·마지막 실행의 modelVersion·패스스루 제외, modelVersion 별 요약, adminJob |
 | `ClientMetricsApiTest` | 앱 metrics.csv: Unity 형식 그대로 가져오기, BOM·CRLF, 중복 건너뜀, 헤더 불일치 400, 잘못된 줄만 errors(줄 번호, UUID 가 아닌 jobId 포함), CSV 수식 주입 막기(`=`·`@` 등으로 시작하는 칸 앞 `'`, 다시 올려도 중복), 다른 사이트 페이지의 쓰기 거절(`CrossSiteWriteFilter`), e2e 결합(마지막 COMPLETED 실행, serverUploadMs) |
 | `JobDetailPageTest` | /job 페이지(끝 `/` 있든 없든)와 그 스크립트, 공유 페이지와 같은 model-viewer, 사진 엔드포인트를 부르지 않음, 관리 페이지 스크립트 |
-| `JobEventsTest` | events.jsonl: 완료·실패·retry 실패가 각각 한 줄, 19개 필드 이름·순서(mock 은 추론 필드 null), uploadBytes/uploadMs/타이밍/result, `job_runs` 행 3개가 줄과 같은 값 |
+| `JobEventsTest` | events.jsonl: 완료·실패·retry 실패가 각각 한 줄, 24개 필드 이름·순서(mock 은 추론 필드 null), uploadBytes/uploadMs/타이밍/result, `job_runs` 행 3개가 줄과 같은 값 |
 | `JobPersistenceTest` | H2: 같은 DB 파일로 컨텍스트를 두 번 띄워 재시작 재현. 작업·업로드·타이밍 보존, 같은 Idempotency-Key 재요청, 키 삽입 전용, 끊긴 작업 FAILED → retry. `job_runs`: 삽입 전용, 모든 컬럼 보존, 같은 attempt 두 번 종료해도 첫 행 유지·예외 없음, attempt 1·2 두 행 |
 | `InferenceClientTest` | `/infer` 요청 형태(jobId, 절대 경로, hair=false), 응답 12종 → Job 실패 코드, 타임아웃·끊김·연결 거부, 응답 메시지에 경로·내부 주소 없음, `modelVersion`·숫자 아닌 metric → null·선택 필드 기본값. 업로드 모드: multipart 파트·파일명(한글·따옴표)·바이트·토큰 헤더, 응답 12종 같은 매핑, `glbUrl` 없음·절대 URL·다운로드 404/500/503/끊김 → `CONVERSION_FAILED`, 401·403 → `INFERENCE_UNAVAILABLE`(두 모드), cleanup 의 삭제·DELETE·실패 무시, 응답 없는 연결 오류에 DELETE 한 번 더(두 번째도 끊기면 포기)·시간 초과는 다시 보내지 않음(2026-11-19) (가짜 추론 서버) |
 | `RealJobWorkerTest` | profile real 전체 흐름: PROCESSING 의 progress null, GLB 복사·서빙, 실패 4종 코드, retry, `/infer` 한 번에 1건, `job_runs` 행과 events 줄이 같은 수치(inferMs·glbBytes·passthrough·modelVersion), 패스스루 실행 표시(운영 지표 `passthrough="true"` 포함) (가짜 추론 서버) |

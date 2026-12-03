@@ -1,6 +1,6 @@
 # 발표 수치와 측정표 (2026-11-27)
 
-작성 2026-11-27, 브랜치 `wave/remaining-2026-11-27`(기준 `241ab5e`). 2026-11-29 첫 기기 측정 세션 값으로 발표 수치 9번·측정표 3·환경·빈칸을 고쳤다(브랜치 `docs/device-session-2026-11-29`). [CHECKLIST](../docs/CHECKLIST.md) 0절 M14 와 3절 5단계 '측정표 3종 + 환경'([PLAN](../docs/PLAN.md) 5단계)의 산출물이다.
+작성 2026-11-27, 브랜치 `wave/remaining-2026-11-27`(기준 `241ab5e`). 2026-11-29 첫 기기 측정 세션 값으로 발표 수치 9번·측정표 3·환경·빈칸을 고쳤다(브랜치 `docs/device-session-2026-11-29`). 2026-12-02 에 측정표 3 의 제품 이벤트 행과 빈칸을 2026-11-27 기기 확인 E2(이벤트 43건)에 맞추고, S11 결정에 맞춰 털 측정의 'S11 결정 전' 표시를 뺐다. [CHECKLIST](../docs/CHECKLIST.md) 0절 M14 와 3절 5단계 '측정표 3종 + 환경'([PLAN](../docs/PLAN.md) 5단계)의 산출물이다.
 
 - **목적**: 발표 수치 한 장과 측정표 3종(서버·추론·앱)을 한 문서에 모은다. 표마다 조건(사진, 실행 횟수, 동시성, 환경, 날짜)을 적는다.
 - **모든 수치는 출처 문서의 값을 옮긴 것이다. 새로 잰 것은 없다.** 값은 원문에 적힌 그대로 옮겼다. 반올림·단위 변환을 하지 않았다. 그래서 Prometheus 값(§5)도 원문대로 초로 두었다. METRICS 는 보고서 표에서 ms 로 바꾸라고 한다([docs/METRICS.md:179](../docs/METRICS.md)).
@@ -13,7 +13,7 @@
 - **[계산]** 측정값으로 계산한 값. **[제안값]** 확정하지 않은 기준. **[가설]** 확인하지 않은 설명.
 - **[적용]** 운영에 켜 둔 설정. **[미확인]** 원문이 확인하지 않았다고 적은 것.
 - **[계획]** 아직 하지 않았다.
-- `unity/experiments/` 의 털 측정은 [실험 결과] 정의에 넣을지 사용자 결정 전이다(CHECKLIST S11). 그래서 '[실험 결과] — S11 결정 전' 으로 적는다.
+- `unity/experiments/` 의 털 측정은 2026-12-02 결정(CHECKLIST S11)으로 [실험 결과] 기록 위치에 들어갔다(루트 CLAUDE.md 상태 표기). 그 전에는 '[실험 결과] — S11 결정 전' 으로 적었다.
 
 조건 줄임말:
 - **사진 1장 반복**: `backend/src/test/resources/photos/dog.jpg`(169,451 B, CC0, 1마리)를 작업마다 1장 보낸다. VM 을 거친 작업은 VM 이 크롭·배경 제거한 PNG 가 Pod 로 간다([docs/perf/load/2026-11-18_vm-2nd.md:66](../docs/perf/load/2026-11-18_vm-2nd.md)).
@@ -184,7 +184,7 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 
 ## 측정표 3 — 앱(기기)
 
-**METRICS §3 앱 실기기 측정값(`metrics.csv`)은 2026-11-29 세션의 8회다(목표 10회).** 털 렌더링 FurLab 의 실기기 측정은 3.1 에 따로 있다(S11 결정 전). 조건·원자료·빠진 것은 [기기 세션 기록](../docs/ops/data/2026-11-29_device-session/README.md)에 있다.
+**METRICS §3 앱 실기기 측정값(`metrics.csv`)은 2026-11-29 세션의 8회다(목표 10회).** 털 렌더링 FurLab 의 실기기 측정은 3.1 에 따로 있다(연구용 프로젝트·브랜치 코드). 조건·원자료·빠진 것은 [기기 세션 기록](../docs/ops/data/2026-11-29_device-session/README.md)에 있다.
 
 - 공통 조건: Samsung SM-S947N 1대, Unity 6 에디터 빌드(PR #44 반영, 빌드 커밋 해시는 기록에 없다), 운영 VM(`prod,real`, VM 리포 `e222ec1`) + A40 Pod `7isolved60wfds`(`codeCommit` `d11c32c`, 리깅 + 털 맵 GLB), AI 생성 사진(견종마다 1장), 폰 망은 기록에 없다. 2026-11-29 17:22~17:44 KST([README:9-17](../docs/ops/data/2026-11-29_device-session/README.md)).
 - 1~2회차는 화면 녹화를 켜고 해서 뺐다(녹화가 FPS 를 낮출 수 있다는 [가설]). 그 두 줄을 넣은 10줄 요약도 기록 폴더에 있다.
@@ -203,13 +203,13 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 | `memMB` | 216 (210~219) | 배치 후 `Profiler.GetTotalAllocatedMemoryLong()` 을 MB 로 | [실험 결과] 8회 | [README:44](../docs/ops/data/2026-11-29_device-session/README.md), [docs/METRICS.md:110](../docs/METRICS.md) |
 | `device` | Samsung SM-S947N 1종. 2종 이상 요구는 [계획] | `SystemInfo.deviceModel` | [실험 결과] 1종 | [README:10](../docs/ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:141](../docs/CHECKLIST.md) |
 | e2e 결합표 (`GET /api/v1/admin/e2e?format=csv`) | 실제 폰 파일로 돌린 적 없음 [계획]. 이번 파일은 아직 `/admin` 에 올리지 않았다 | 앱 한 행 + 그 jobId 의 마지막 COMPLETED `job_runs` | [구현됨] (`ClientMetricsApiTest`) | [docs/METRICS.md:7·120·130](../docs/METRICS.md), [README:73](../docs/ops/data/2026-11-29_device-session/README.md) |
-| 제품 이벤트 (§6, `model_ready` 의 `loadMs`·`waitMs` 등) | 이 세션에서는 보지 않았다 [계획] | 서버 수집은 운영 배포됨 | [구현됨], 기기 확인 [계획] | [docs/METRICS.md:328](../docs/METRICS.md), [docs/api/CHANGELOG.md:97](../docs/api/CHANGELOG.md) |
+| 제품 이벤트 (§6, `model_ready` 의 `loadMs`·`waitMs` 등) | 이 세션에서는 보지 않았다. 그 전 2026-11-27 기기 확인 E2 에서 운영 서버가 앱 이벤트 43건(dropped 0)을 받았다. 그중 `model_ready` 1건은 `loadMs` 153·`waitMs` 12609. `app_error` 는 0건 | 같은 기기(SM-S947N), main `e222ec1` APK, 운영 VM, 1회 | [구현됨], 기기 확인 [실험 결과] (E2), `app_error` 기기 확인 [계획] | [docs/METRICS.md:328](../docs/METRICS.md), [docs/api/CHANGELOG.md:97](../docs/api/CHANGELOG.md), [obs-wave3-apply README:75·78·85·98](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) |
 | 실기기 전체 흐름 영상·logcat | logcat 1개(리포 밖 보관, `[BesideMetric]` 70줄, Unity 오류 줄 0). 영상 0개 — 1~2회차를 녹화했지만 파일을 받지 못했다 [계획] | 운영 VM + A40 Pod | logcat [실험 결과], 영상 [계획] | [README:29·71](../docs/ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:31](../docs/CHECKLIST.md) |
 
-### 3.1 참고: 털 렌더링 측정 (FurLab, S11 결정 전)
+### 3.1 참고: 털 렌더링 측정 (FurLab)
 
 이 절은 METRICS §3 의 앱 측정이 아니다. 읽기 전에 볼 것:
-- `unity/experiments` 는 루트 CLAUDE.md 의 [실험 결과] 정의에 아직 없다. 넣을지는 사용자 결정 전이다(CHECKLIST S11, [docs/CHECKLIST.md:55](../docs/CHECKLIST.md)).
+- `unity/experiments` 는 2026-12-02 결정(CHECKLIST S11)으로 루트 CLAUDE.md 의 [실험 결과] 기록 위치에 들어갔다. 2026-11-27 에는 결정 전이었다([docs/CHECKLIST.md:55](../docs/CHECKLIST.md)).
 - 연구용 프로젝트·브랜치 `Unity` 4e6f190 코드로 쟀다. main 에 합친 코드로는 다시 재지 않았다([unity/experiments/2026-11-03_fur-benchmark.md:8](../unity/experiments/2026-11-03_fur-benchmark.md)).
 - 기기는 플래그십 1대뿐이다([unity/experiments/2026-11-03_fur-benchmark.md:121](../unity/experiments/2026-11-03_fur-benchmark.md)).
 - `msPerPet` 은 FurLab 전용 지표다(METRICS 밖). FurLab 의 FPS 는 30 FPS 고정을 풀고 펫을 K배 겹쳐 그린 상태라 METRICS `avgFps` 로 쓸 수 없다.
@@ -218,11 +218,11 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 
 | 지표 | 값 | 조건 | 상태 | 출처 |
 |---|---|---|---|---|
-| `msPerPet`, 앱 기본값(쉘 20겹 + 자동 조절) | 가까이 13.54 ms / 멀리 4.15 ms | 그 조건의 화면 비율 가까이 87 %, 멀리 22 % | [실험 결과] — S11 결정 전 | [unity/experiments/2026-11-03_fur-benchmark.md:64·82](../unity/experiments/2026-11-03_fur-benchmark.md) |
+| `msPerPet`, 앱 기본값(쉘 20겹 + 자동 조절) | 가까이 13.54 ms / 멀리 4.15 ms | 그 조건의 화면 비율 가까이 87 %, 멀리 22 % | [실험 결과] | [unity/experiments/2026-11-03_fur-benchmark.md:64·82](../unity/experiments/2026-11-03_fur-benchmark.md) |
 | 쉘 1겹당 `msPerPet` | 가까이 1.335 ms(절편 1.76 ms) / 멀리 0.175 ms(절편 0.42 ms) | 쉘 8·16·24겹 중앙값으로 직선 맞춤 | [계산] | [unity/experiments/2026-11-03_fur-benchmark/data/unit_costs.md:6·16](../unity/experiments/2026-11-03_fur-benchmark/data/unit_costs.md), [scripts/analyze_fur_bench.py:223-225](../scripts/analyze_fur_bench.py) |
 | 30 FPS 예산 안 최대 쉘 수 | 가까이 약 18겹 / 멀리 약 150겹 | 예산 26.7 ms(= 1000/30 × 0.8) | [계산] | [unity/experiments/2026-11-03_fur-benchmark/data/unit_costs.md:3·6·16](../unity/experiments/2026-11-03_fur-benchmark/data/unit_costs.md) |
-| 최적화 효과(가까이, 같은 라운드 비율 중앙값) | 쉘 셰이더 v1→v2 −16 %, 쉘 수 자동 조절 −45 %, MSAA 4x→2x −32 % | 쉘16 또는 쉘20, 3라운드 | [실험 결과] — S11 결정 전 | [unity/experiments/2026-11-03_fur-benchmark.md:91-93](../unity/experiments/2026-11-03_fur-benchmark.md) |
-| 라운드 간 흔들림 | 절대값 편차 평균 ±19 %, 1라운드가 20~30 % 빠름(발열 전) | 그래서 결론은 비율로 낸다 | [실험 결과] — S11 결정 전 | [unity/experiments/2026-11-03_fur-benchmark.md:47](../unity/experiments/2026-11-03_fur-benchmark.md) |
+| 최적화 효과(가까이, 같은 라운드 비율 중앙값) | 쉘 셰이더 v1→v2 −16 %, 쉘 수 자동 조절 −45 %, MSAA 4x→2x −32 % | 쉘16 또는 쉘20, 3라운드 | [실험 결과] | [unity/experiments/2026-11-03_fur-benchmark.md:91-93](../unity/experiments/2026-11-03_fur-benchmark.md) |
+| 라운드 간 흔들림 | 절대값 편차 평균 ±19 %, 1라운드가 20~30 % 빠름(발열 전) | 그래서 결론은 비율로 낸다 | [실험 결과] | [unity/experiments/2026-11-03_fur-benchmark.md:47](../unity/experiments/2026-11-03_fur-benchmark.md) |
 
 ## 운영·신뢰성 (참고)
 
@@ -295,9 +295,9 @@ RTX 4060 Ti 8GB(WSL2 Ubuntu), 사진 10장 × 5 = 50장, 1024 px, 배치 1, 3라
 - 앱 `metrics.csv` 는 8회(목표 10회), 기기 1종이다. 남은 것은 2회 더, `/admin` 올리기, 기기 2종(C9), 폰 망 기록이다. FPS 여유를 보려면 프레임 상한을 풀고 재야 한다(측정표 3 은 상한 30 에서 잰 값)([docs/ops/data/2026-11-29_device-session/README.md:54-56·68-74](../docs/ops/data/2026-11-29_device-session/README.md), [docs/CHECKLIST.md:32·68](../docs/CHECKLIST.md)).
 - 실기기 전체 흐름 영상(M8): 2026-11-29 에 녹화했지만 파일을 받지 못했다.
 - e2e 결합표를 실제 폰 파일로 돌리기([docs/METRICS.md:7](../docs/METRICS.md)).
-- 제품 이벤트의 실제 수치 0건([docs/METRICS.md:328](../docs/METRICS.md)). 기기 없이 문서에 적힌 길은 둘이다: Unity 에디터 Play 도 platform `android` 로 보내고, 공유 뷰어 `/s/{token}` 는 platform `web` 으로 보낸다([docs/METRICS.md:276](../docs/METRICS.md)). 에디터에서 `metrics.csv` 가 써지는지는 METRICS 에 적혀 있지 않다. 에디터 값은 기기 측정표에 쓰지 않는다.
+- 제품 이벤트의 기기 수치는 2026-11-27 E2 의 1회(43건)뿐이다([obs-wave3-apply README:78](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md)). `app_error` 는 그때 0건이라 기기 확인 전이다([obs-wave3-apply README:98](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md)). 기기 없이 문서에 적힌 길은 둘이다: Unity 에디터 Play 도 platform `android` 로 보내고, 공유 뷰어 `/s/{token}` 는 platform `web` 으로 보낸다([docs/METRICS.md:276](../docs/METRICS.md)). 에디터에서 `metrics.csv` 가 써지는지는 METRICS 에 적혀 있지 않다. 에디터 값은 기기 측정표에 쓰지 않는다.
 - 서버 GLB(리깅 + 털 맵)를 기기에서 보고 `BESIDE_EMBED_HAIR` 정하기(M7. 2026-11-29 세션에서 관찰 메모를 받지 못했다), Unity glTFast 로드 확인([docs/CHECKLIST.md:30](../docs/CHECKLIST.md), [generation/experiments/2026-11-27_glb-validator.md:55](../generation/experiments/2026-11-27_glb-validator.md)).
-- 털 성능을 main 코드로 다시 재기, 중저가 기기, 털 화질 블라인드 평가([docs/CHECKLIST.md:68](../docs/CHECKLIST.md), [unity/experiments/2026-11-03_fur-benchmark.md:121·123](../unity/experiments/2026-11-03_fur-benchmark.md)). 털 수치를 인용하려면 S11 결정이 먼저다.
+- 털 성능을 main 코드로 다시 재기, 중저가 기기, 털 화질 블라인드 평가([docs/CHECKLIST.md:68](../docs/CHECKLIST.md), [unity/experiments/2026-11-03_fur-benchmark.md:121·123](../unity/experiments/2026-11-03_fur-benchmark.md)). 지금 털 수치는 연구용 프로젝트·브랜치 코드로 잰 값이다(S11 은 2026-12-02 결정).
 
 추론:
 - A40 서비스 경로(exp-01·부하 시험 2~5차·리허설·2026-11-26 로그 확인)의 GPU 수치는 사진 1장 반복이다(exp-01 의 VM 경유 3장 제외). 서버·추론 경로에서 사진 10장 이상을 잰 것과 3D 품질 6항목 채점은 0건이다([docs/METRICS.md:10](../docs/METRICS.md)). RTX 4060 Ti 조사 실험(2026-11-04·11-05)은 사진 10장 이상을 썼지만 A40 서비스 경로가 아니다. 모델 비교의 시간·VRAM 은 정의도 다르다(2.5, [generation/experiments/2026-11-04_model-comparison.md:7·24·26](../generation/experiments/2026-11-04_model-comparison.md), [generation/experiments/2026-11-05_animallift-consistency.md:7](../generation/experiments/2026-11-05_animallift-consistency.md), [generation/experiments/2026-11-05_animallift-robustness.md:7](../generation/experiments/2026-11-05_animallift-robustness.md)).
