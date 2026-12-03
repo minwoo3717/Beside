@@ -23,16 +23,26 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.mock.web.MockMultipartFile;
 
+import javax.sql.DataSource;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
@@ -46,7 +56,6 @@ import static org.awaitility.Awaitility.await;
  * Worker threads do not survive a restart, so jobs left PENDING/PROCESSING must end FAILED at the next startup.
  */
 class JobPersistenceTest {
-    // Mock jobs finish in ~0.1 s; waits allow 15 s because a cold CI runner once took over 5 s (eca4e59 CI run).
     private static final byte[] SAMPLE_GLB = "glTF persisted sample".getBytes(StandardCharsets.UTF_8);
 
     @TempDir
@@ -58,7 +67,7 @@ class JobPersistenceTest {
         try (ConfigurableApplicationContext first = start()) {
             JobService jobs = first.getBean(JobService.class);
             jobId = jobs.submitJobV1(List.of(jpeg("dog.jpg", 3)), "restart-key").getId();
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
                     .until(() -> jobs.getJobOrThrow(jobId).getStatus() == JobStatus.COMPLETED);
         }
 
@@ -218,13 +227,13 @@ class JobPersistenceTest {
 
             // The client can retry: the worker runs the stored uploads again.
             jobs.retry(jobId);
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
                     .until(() -> jobs.getJobOrThrow(jobId).getStatus() == JobStatus.COMPLETED);
             assertThat(jobs.getJobOrThrow(jobId).getAttempt()).isEqualTo(2);
 
             // One job_runs row per attempt: the run cut by the restart and the retried one. The row follows the status save.
             JobRunRepository runs = second.getBean(JobRunRepository.class);
-            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(15))
+            await().pollInterval(Duration.ofMillis(25)).atMost(Duration.ofSeconds(5))
                     .untilAsserted(() -> assertThat(runs.findByJobIdOrderByAttemptAsc(jobId)).hasSize(2));
             List<JobRun> attempts = runs.findByJobIdOrderByAttemptAsc(jobId);
             assertThat(attempts).extracting(JobRun::getId).containsExactly(jobId + ":1", jobId + ":2");
@@ -245,6 +254,86 @@ class JobPersistenceTest {
         }
         assertThat(events).extracting(e -> e.path("result").asText()).containsExactly("FAILED:INTERNAL_ERROR", "COMPLETED");
         assertThat(events).extracting(e -> e.path("attempt").asInt()).containsExactly(1, 2);
+    }
+
+    /**
+     * A client polling a job must see its last commit. H2 2.2.224 marks a table changed just before the commit lands
+     * (h2database issue #3894): with query result reuse on, a poll inside that window cached the old row and the same
+     * query on that connection kept returning it until the table was written again. Locally (2026-12-03) a job saved
+     * COMPLETED in 0.1 s kept polling as PROCESSING; the CI timeouts of the waits above (2026-11-20 .. 12-03) match that
+     * timing. The window is very short, so a reader spins on one pooled connection while a writer commits, round after
+     * round. With result reuse on, this test failed within its first 8 rounds in 5 of 5 local runs (2026-12-03).
+     * application.properties turns it off when Hikari opens a connection.
+     */
+    @Test
+    void aReaderPollingOneConnectionSeesTheLastCommit() throws Exception {
+        try (ConfigurableApplicationContext context = start()) {
+            DataSource pool = context.getBean(DataSource.class);
+            try (Connection setup = pool.getConnection(); Statement ddl = setup.createStatement()) {
+                ddl.execute("create table poll_probe (id int primary key, status varchar(16) not null)");
+            }
+            for (int round = 1; round <= 30; round++) {
+                try (Connection writer = pool.getConnection(); Connection reader = pool.getConnection()) {
+                    int id = round;
+                    try (PreparedStatement insert = writer.prepareStatement("insert into poll_probe values (?, 'PENDING')")) {
+                        insert.setInt(1, id);
+                        insert.executeUpdate();
+                    }
+                    AtomicBoolean stop = new AtomicBoolean();
+                    AtomicReference<Throwable> readerError = new AtomicReference<>();
+                    CountDownLatch polling = new CountDownLatch(1);
+                    Thread poller = new Thread(() -> {
+                        try {
+                            while (!stop.get()) {
+                                pollStatus(reader, id);
+                                polling.countDown();
+                            }
+                        } catch (Throwable e) {
+                            readerError.set(e);
+                            polling.countDown();
+                        }
+                    }, "poll-probe-reader");
+                    poller.start();
+                    assertThat(polling.await(5, TimeUnit.SECONDS)).isTrue();
+
+                    writer.setAutoCommit(false);
+                    setStatus(writer, id, "PROCESSING");
+                    writer.commit();
+                    setStatus(writer, id, "COMPLETED");
+                    writer.commit();
+                    stop.set(true);
+                    poller.join(5_000);
+                    assertThat(poller.isAlive()).isFalse();
+                    assertThat(readerError.get()).isNull();
+
+                    assertThat(pollStatus(reader, id)).as("round %d: the poller's next read after the commit", round)
+                            .isEqualTo("COMPLETED");
+                }
+            }
+        }
+    }
+
+    /** Like Spring Data's read-only findById: one short transaction, the same SQL text every time. */
+    private static String pollStatus(Connection connection, int id) throws SQLException {
+        connection.setAutoCommit(false);
+        try (PreparedStatement select = connection.prepareStatement("select status from poll_probe where id = ?")) {
+            select.setInt(1, id);
+            try (ResultSet row = select.executeQuery()) {
+                assertThat(row.next()).isTrue();
+                return row.getString(1);
+            }
+        } finally {
+            connection.commit();
+            connection.setAutoCommit(true);
+        }
+    }
+
+    private static void setStatus(Connection connection, int id, String status) throws SQLException {
+        try (PreparedStatement update = connection.prepareStatement("update poll_probe set status = ? where id = ?")) {
+            update.setString(1, status);
+            update.setInt(2, id);
+            assertThat(update.executeUpdate()).isEqualTo(1);
+        }
     }
 
     private ConfigurableApplicationContext start() throws IOException {
