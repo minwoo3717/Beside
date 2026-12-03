@@ -173,7 +173,7 @@ node --test backend/src/test/js/mock-mvp.test.cjs
 
 - 코딩·문서·리뷰에 Claude Code(Anthropic)와 GitHub Copilot 을 썼다. 2026-12-02 main `76c9d9e` 기준 커밋 709개 중 666개에 AI 도구 공동 작성자 줄(`Co-Authored-By`: Claude 623개, Copilot 43개)이 있다(`git log`). Unity 기능 일부는 Copilot 이 명세대로 쓰고 Claude Code 가 리뷰했다([unity/CHANGELOG.md](unity/CHANGELOG.md)).
 - 무엇을 만들지와 계약·배포·병합 결정은 팀원이 했고, 결과는 팀원이 시험과 기기에서 확인했다. Unity 의 [검증됨] 은 팀원이 에디터·기기에서 확인한 것이다.
-- AI 도구가 읽는 규칙 파일은 `CLAUDE.md`(루트와 트랙 3개)다. Copilot 용 `.github/copilot-instructions.md` 는 발표 전 작업용 지시라 발표(12/04) 뒤 지운다 [계획].
+- AI 도구가 읽는 규칙 파일은 `CLAUDE.md`(루트와 트랙 3개)다. Copilot 용 `.github/copilot-instructions.md` 는 발표 전 작업용 지시라 발표(12/04) 뒤 지웠다.
 - Claude 채점은 사람 평가가 아니다. exp-04 의 Claude 블라인드 채점은 **[실험 결과: 참고, 사람 평가 아님]** 으로 적고 판정에 쓰지 않았다. 사람 채점은 [계획]이다.
 - 일부 입력 사진은 AI 생성 이미지다(2026-11-05 강건성·일관성 조사, 2026-11-29 기기 측정 세션). 각 기록의 조건 표에 AI 생성 사진이라고 밝혔다. 3D 결과 고치기 실험의 설계·분석 노트는 Claude 와 함께 썼다([정리본](generation/experiments/2026-11-02_animallift-refine-eval.md) '담당' 행).
 

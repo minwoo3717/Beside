@@ -36,7 +36,6 @@ dependencies {
     // 대표 사진 검사·전처리: YOLOX(개·고양이 감지)와 U2Net(배경 제거)을 CPU 로 실행. jar 에 모든 플랫폼 네이티브가 들어 있다.
     // 모델 파일은 리포 밖(scripts/fetch_models.*, backend/models/README.md).
     implementation("com.microsoft.onnxruntime:onnxruntime:1.31.0")
-    implementation("org.projectlombok:lombok:1.18.34")
     compileOnly("org.projectlombok:lombok:1.18.34")
     annotationProcessor("org.projectlombok:lombok:1.18.34")
     testImplementation("org.springframework.boot:spring-boot-starter-test")

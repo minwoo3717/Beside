@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import java.io.File;
 import java.time.Instant;
-import java.util.List;
 
 /**
  * Job (internal) → JobResponse (contract v1). Never copies server paths. queue and estimate come from QueueEstimator,

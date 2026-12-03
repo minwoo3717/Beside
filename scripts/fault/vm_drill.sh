@@ -19,7 +19,7 @@ source ~/lt-env.sh                       # cd ~/Beside, C (prod compose), L (C +
 F=~/fault
 DR="$L -f $F/docker-compose.drill.yml"
 TL=$F/out/timeline.txt
-POD_IP=100.83.86.62
+POD_IP="${POD_IP:-100.83.86.62}"        # GPU Pod tailnet IP of the 2026-11 drills (that Pod is gone); export POD_IP for a new Pod
 mkdir -p "$F/out"
 
 ts() { date -u +%Y-%m-%dT%H:%M:%S.%3NZ; }

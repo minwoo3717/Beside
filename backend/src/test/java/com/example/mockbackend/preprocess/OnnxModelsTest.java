@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
  * The real models (backend/models/README.md), run locally only: skipped unless the model folder holds them
- * (-Dbeside.models=<dir> or PREPROCESS_MODELSDIR; CI has neither). Photo-based checks also need the team's test
- * photos in src/test/resources/photos/ and are skipped without them.
+ * (-Dbeside.models=<dir> or PREPROCESS_MODELSDIR; CI has neither). Photo-based checks also need the CC0 test
+ * photos in src/test/resources/photos/ (SOURCES.md) and are skipped without them.
  */
 @Tag("models")
 class OnnxModelsTest {
@@ -99,7 +99,7 @@ class OnnxModelsTest {
     @Test
     void conventionIsConfirmedOnARealDogPhoto() throws Exception {
         Path dog = PHOTOS.resolve("dog.jpg");
-        assumeTrue(Files.isRegularFile(dog), "no team photo " + dog);
+        assumeTrue(Files.isRegularFile(dog), "no test photo " + dog);
         DecodedPhoto photo = ImageDecoding.decode(dog, 1600, ImageDecoding.Limits.DEFAULT);
         Path model = modelsDir().resolve("yolox_s.onnx");
 
