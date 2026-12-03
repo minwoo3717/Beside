@@ -2,7 +2,7 @@
 
 백엔드 버전(커밋)마다 jar 를 만들어 같은 PC 에서 같은 시나리오로 돌리고, 결과 JSON 에서 A4 PDF 보고서(한국어)를 만든다. Python 표준 라이브러리만 쓴다(3.10 이상, Windows·Linux·macOS).
 
-상태: 도구는 **[구현됨]**(단위 테스트 + 이 PC 에서 `--quick` 스모크 실행 확인). 보고용 측정(버전 5개 × 3회, 2026-10-31)과 보고서는 **[실험 결과]** — [docs/perf](../../docs/perf/README.md)(`versions.json`, `data/`, `notes/`, `backend-perf-report.pdf`). `--quick` 결과는 동작 확인용이라 인용하지 않는다.
+상태: 도구는 **[구현됨]**(단위 테스트 + 이 PC 에서 `--quick` 스모크 실행 확인). 보고용 측정과 보고서는 **[실험 결과]** — [docs/perf](../../docs/perf/README.md)(`versions.json`, `data/`, `notes/`, `backend-perf-report.pdf`). 보고서는 `data/2026-11-01_1257/`(버전 6개 × 3회)로 만들었고, 하루 앞의 실행(2026-10-31)은 `data/2026-10-31_1434/` 다. 단위 테스트는 CI 에서 돌지 않는다([docs/TESTING.md](../../docs/TESTING.md)). `--quick` 결과는 동작 확인용이라 인용하지 않는다.
 
 ## 무엇을 재는가
 
@@ -52,7 +52,7 @@ python scripts/perf/run.py --versions v0,v1 --reps 1 --quick --versions-file scr
 python scripts/perf/run.py --versions v1 --reps 1 --quick --only healthz,e2e_mock --versions-file scripts/perf/versions.example.json
 
 # 보고서 (--data 는 여러 번 줄 수 있다. 같은 라벨은 반복으로 합친다)
-python scripts/perf/report.py --data docs/perf/data/2026-11-01_0930 --versions-file docs/perf/versions.json --notes docs/perf/notes --out docs/perf/backend-perf-report.pdf
+python scripts/perf/report.py --data docs/perf/data/2026-11-01_1257 --versions-file docs/perf/versions.json --notes docs/perf/notes --out docs/perf/backend-perf-report.pdf
 
 # 단위 테스트
 python -m unittest discover -s scripts/perf -p "test_*.py"
