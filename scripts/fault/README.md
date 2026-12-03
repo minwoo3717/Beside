@@ -23,8 +23,8 @@
   ```
 
 - 스텁 쪽: `init` 은 `~/beside-stub/stub.env` 에서 훈련 전용 토큰 파일 `~/fault/stub-drill.env`(권한 600)를 만들고, `stub` 은 이미지 `beside-stub:local` 과 `~/beside-stub/sample.glb` 로 `beside-stub-drill` 컨테이너를 `beside_default` 망에 띄운다.
-- `up pod` 와 `fd10` 은 GPU Pod 주소를 22행 `POD_IP=100.83.86.62` 로 쓴다(2026-11 부하 시험·훈련 때 Pod 의 tailnet 주소, [deploy/loadtest/README.md](../../deploy/loadtest/README.md)). 다른 Pod 면 그 줄을 고친다.
-- 실행 비트가 없으므로(git 모드 100644) `bash ~/fault/vm_drill.sh <명령>` 으로 부른다. 주입은 `sudo`(kill, iptables, tc, systemd-run, mount)를 쓴다.
+- `up pod` 와 `fd10` 은 GPU Pod 주소를 환경 변수 `POD_IP` 로 받는다. 없으면 2026-11 부하 시험·훈련 때 Pod 의 tailnet 주소 `100.83.86.62` 를 쓴다([deploy/loadtest/README.md](../../deploy/loadtest/README.md), 그 Pod 는 지웠다). 다른 Pod 면 `POD_IP=<tailnet IP>` 를 붙여 부른다.
+- git 에 실행 비트가 있다(모드 100755). VM 으로 복사할 때 비트가 빠지면 `bash ~/fault/vm_drill.sh <명령>` 으로 부른다. 주입은 `sudo`(kill, iptables, tc, systemd-run, mount)를 쓴다.
 
 지키는 것:
 
