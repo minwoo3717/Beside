@@ -94,12 +94,12 @@ Beside/
 - **Unity [검증됨]**: 2026-11-28 기기(SM-S947N)에서 홈 예시 아이콘·핀치 확대 제거·동작 끊김 자세·기본 서버·앱 아이콘, 2026-12-01 기기에서 탭한 곳으로 걸어가기·상호작용·엎드리기·고개 따라보기를 확인했다 — [unity/CHANGELOG.md](unity/CHANGELOG.md). 컴파일만 확인한 **[미검증]** 범위는 [unity/README.md](unity/README.md) '상태' 절이 원본이다.
 - **[계획]** 발표 당일: GPU Pod 를 태그 `demo-1204` 코드로 띄우고 `scripts/demo_check.sh` 로 점검한다 — [docs/ops/RUNBOOK.md](docs/ops/RUNBOOK.md) '발표 당일 GPU 절차'. 발표 뒤: 동결 해제, 사람 품질 채점, 앱 `metrics.csv` 남은 2회, 큐 상한을 운영에서 켜기(Unity 새 빌드 뒤), 요청 제한, 보존 정책 자동 삭제, 이중화 Phase 2·3.
 
-### 2026-11-27 ~ 12-02 에 더해진 것
+### 2026-11-27 ~ 12-03 에 더해진 것
 
 - **[실험 결과]** 2026-11-27 운영 GLB 3종 검사, 2026-11-28 exp-02~04 생성·자동 지표(사람 블라인드 채점은 [계획], [generation/experiments](generation/experiments/README.md)).
 - **[실험 결과]** 2026-11-29 첫 기기 측정 세션 8회([기록](docs/ops/data/2026-11-29_device-session/README.md)). 앱 `metrics.csv` 10회 중 남은 2회와 `/admin` 올리기는 [docs/CHECKLIST.md](docs/CHECKLIST.md) M9.
 - **Unity [검증됨]** 탭한 곳으로 걸어가기(2026-11-30 구현, 12-01 기기 확인), 상호작용·엎드리기·고개 따라보기(2026-12-01 기기 확인). [unity/README.md](unity/README.md), [unity/CHANGELOG.md](unity/CHANGELOG.md).
-- **[실험 결과]** 2026-11-02 ~ 12-03 3D 결과 고치기 실험 묶음을 리포로 옮김([정리본](generation/experiments/2026-11-02_animallift-refine-eval.md)).
+- **[실험 결과]** 2026-11-02 ~ 12-03 3D 결과 고치기 실험 묶음을 리포로 옮김. 2026-12-03 에 합성 쌍둥이 보정(c2 − c1 +0.57%p, 나빠짐)과 3DDogs 디퓨전(c3, 관문 실패 뒤 규칙 밖 참고) 결과를 더함([정리본](generation/experiments/2026-11-02_animallift-refine-eval.md)).
 - 2026-12-02 발표 전 배포 동결 `demo-1204`(PR #49 병합 뒤, 운영 VM 재배포 없음). 해제는 [deploy/FREEZE](deploy/FREEZE) 를 지우는 커밋.
 - 2026-12-02 보고서·발표 문서를 `docs/report/` 에서 [report/](report/README.md) 로 옮김(링크 함께 고침). 코드 폴더 위치는 그대로다.
 
