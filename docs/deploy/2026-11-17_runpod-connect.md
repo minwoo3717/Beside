@@ -71,8 +71,8 @@ GCP VM(Spring) ↔ Runpod Pod(추론 서비스)을 Pod 안 Tailscale(userspace)�
 - **새 Pod**:
   - `beside-gpu`(`pzcls7d82ffens`)를 09:41·09:44 UTC 에 켜 보았지만 두 번 모두 "There are not enough free GPUs on the host machine to start this pod" 였다. 위 '다시 켜는 순서'의 대안대로 같은 이미지·A40·EU-SE-1·볼륨 `z4kgw4v5zi`·Secret 으로 새 Pod `beside-gpu2`(`yq8zyoibhf15l5`)를 만들었다.
   - 볼륨의 Tailscale 상태로 **같은 `100.83.86.62` 로 붙었고**, VM `.env` 는 바꾸지 않았다. `start_pod.sh` 는 "this Tailscale state was last used by Pod pzcls7d82ffens" 라고 알렸다.
-  - 새 Pod 의 모델 로드는 73.2 s 였다 [실험 결과](`gpu/pod-info.txt`). 새 호스트에서 볼륨 파일 읽기가 캐시되지 않은 탓으로 본다 [가설].
-- **경로**: 방화벽을 바꾸지 않았는데 이날은 VM ↔ Pod 가 **직접 연결**이었다(`tailscale ping` 268~269 ms, 6번 확인) [실험 결과](각 실행의 `vm/derp-rtt.txt`). 왕복이 DERP(약 300 ms)와 비슷해 전송 시간은 크게 줄지 않은 것으로 본다 [가설].
+  - 새 Pod 의 모델 로드는 73.2 s 였다 [실험 결과] (`gpu/pod-info.txt`). 새 호스트에서 볼륨 파일 읽기가 캐시되지 않은 탓으로 본다 [가설].
+- **경로**: 방화벽을 바꾸지 않았는데 이날은 VM ↔ Pod 가 **직접 연결**이었다(`tailscale ping` 268~269 ms, 6번 확인) [실험 결과] (각 실행의 `vm/derp-rtt.txt`). 왕복이 DERP(약 300 ms)와 비슷해 전송 시간은 크게 줄지 않은 것으로 본다 [가설].
 - **두 Pod 모두 정지**(15:29 UTC, EXITED 확인). 다음에 켤 때:
   1. 둘 중 하나를 Start 한다. 같은 노드 키라 **둘을 동시에 켜지 않는다**.
   2. 켜지지 않으면 다른 하나를 켠다.
@@ -80,7 +80,7 @@ GCP VM(Spring) ↔ Runpod Pod(추론 서비스)을 Pod 안 Tailscale(userspace)�
 - 쓰지 않는 Pod 하나는 지워도 된다(볼륨은 남는다). 어느 쪽을 남길지는 팀이 정한다 [계획].
 - **3차 뒤**: 3차 부하 시험(2026-11-18 16:29 UTC)에서 `4vh9x6broleb2z`(beside-gpu3)를 만들었다. 2026-11-19 07:00:25 UTC 에 `o5rbm1cuv3ae7x`(beside-gpu3-migration)가 만들어졌고, VM backend 로그에는 운영 작업 1건이 있다(07:00:48 생성, 07:11:28 UP, 07:11:45 COMPLETED, 07:13:22 DOWN). 모든 Pod 가 같은 100.x 로 붙어 backend 로그로는 Pod 를 가리지 못하므로, 시각으로 보아 이 Pod 가 처리한 것으로 본다 [가설]. 2026-11-19 상태 읽기로 네 Pod 모두 EXITED, 같은 볼륨이다. 다음에 켤 때는 하나만 Start 한다(같은 노드 키). 쓰지 않는 Pod 는 지워도 된다 [계획].
 - **4차**(2026-11-19 17:18 UTC): 앞의 A40 Pod 3개가 호스트에 빈 GPU 가 없어 켜지지 않았고, 같은 값으로 새 A40 Pod 를 만드는 것도 여러 번 실패했다. GPU 당 최소 vCPU 4·RAM 24 GB 의 배치 조건(`minVcpuCountPerGpu`·`minRamPerGpu`)을 주자 `nsz73mtl802mvw`(beside-gpu4)가 만들어졌다(vCPU 9·RAM 50 GB). 같은 볼륨이라 같은 `100.83.86.62` 로 붙었다. 18:57 에 정지했고 EXITED 를 확인했다. 결과는 [docs/perf/load/2026-11-20_vm-4th.md](../perf/load/2026-11-20_vm-4th.md).
-- 2차 시험 동안 13:09:57 UTC 에 16초 동안 `UP -> DOWN (HttpConnectTimeoutException)` 이 한 번 있었다(부하 없던 때) [실험 결과](`vm/backend.log`). 11-17 의 15초 끊김과 같은 모양이다.
+- 2차 시험 동안 13:09:57 UTC 에 16초 동안 `UP -> DOWN (HttpConnectTimeoutException)` 이 한 번 있었다(부하 없던 때) [실험 결과] (`vm/backend.log`). 11-17 의 15초 끊김과 같은 모양이다.
 
 ## 남은 것 [계획]
 
