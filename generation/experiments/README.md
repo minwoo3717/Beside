@@ -24,6 +24,8 @@ AnimalLift 베이스라인 재현부터 품질·속도 개선까지 모든 실�
 - robustness 3차·consistency 의 원본 / 크롭패딩 / 배경 제거 비교는 모양·색 지표로 먼저 잰 것이다. exp-03 의 사람 채점 비교는 여전히 [계획]이다.
 - 위 규칙의 환경 항목 중 GPU 드라이버와 커밋(AnimalLift·비교 모델·측정 스크립트)을 적지 않았고, [TEMPLATE.md](TEMPLATE.md) 순서(실패 사례 → 원인 가설 → 개선 → 비교 실험 → 결론)도 따르지 않은 조사 기록이다. 그래서 같은 조건으로 다시 돌릴 수 없고, 수치는 같은 기록 안의 비교(같은 GPU·같은 사진에서 모델끼리, 조건끼리)로만 인용한다. 드라이버·커밋을 알면 각 기록의 환경 표에 더한다.
 
+2026-11-27 `glb-validator` 는 개선 실험이 아니라 GLB 검사 기록이라 이름에 `exp-NN` 이 없다(이름 규칙의 예외). 다른 문서가 이 이름으로 가리키므로 파일 이름은 바꾸지 않는다.
+
 2026-11-02 묶음은 Colab 노트북으로 한 연구 실험 31개를 한 기록으로 정리한 것이라 이름에 `exp-NN` 이 없다(번호는 3D 담당과 정한 뒤 바꾼다). 지표(MV-CLIP · 맞는 방향 CLIP · PA-MPVPE · 방향 일관성 r)는 [METRICS](../../docs/METRICS.md) 밖의 연구용 지표이고, 정의와 점검 결과는 기록 4.1절에 있다. 코드 · 노트북은 리포 밖(팀 Drive)이고, 실험별 방법 · 결과 파일 · 대표 이미지는 [per-experiment/](2026-11-02_animallift-refine-eval/per-experiment/README.md)에 있다.
 
 Unity 쪽 측정(털 렌더링 성능)은 [unity/experiments](../../unity/experiments/README.md)에 있다.

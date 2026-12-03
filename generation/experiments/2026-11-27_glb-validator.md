@@ -12,7 +12,7 @@
 
 ## 왜
 
-- GLB_SPEC §1 의 '검증: glTF Validator 오류 0' 이 [계획](exp-02)으로 남아 있었다. 그래서 '앱으로 내보내는 GLB 가 표준에 맞는다' 를 근거 없이 말하고 있었다.
+- GLB_SPEC §1 의 '검증: glTF Validator 오류 0' 이 [계획] (exp-02) 으로 남아 있었다. 그래서 '앱으로 내보내는 GLB 가 표준에 맞는다' 를 근거 없이 말하고 있었다.
 - CHECKLIST S6·3절 3단계 DoD 는 'GLB_SPEC 통과 GLB 3개' 다.
 - 정적, 털 맵, 리깅 세 종류는 만드는 코드가 다르다. 정적·털 맵은 `convert_asset.py`, 리깅은 `rig_transfer.py` 가 템플릿 위에 만든다. 그래서 한 종류씩 본다.
 

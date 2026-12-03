@@ -19,7 +19,7 @@ scripts/fetch_models.sh /opt/beside/models               # Linux·VM. 인자가 
 
 ## 입출력 규약
 
-- YOLOX(0.1.1rc0 공식 내보내기 가정): BGR, 0~255 실수, 비율을 유지해 줄인 뒤 **좌상단**에 붙이고 나머지는 114, 출력은 격자·stride 디코딩이 필요한 원시값 `[1, 8400, 85]`(obj·cls 는 sigmoid 적용됨). 실제 사진으로 확인하는 모델 테스트로 확정한다 — **[계획]**(조각 C3).
+- YOLOX(0.1.1rc0 공식 내보내기 가정): BGR, 0~255 실수, 비율을 유지해 줄인 뒤 **좌상단**에 붙이고 나머지는 114, 출력은 격자·stride 디코딩이 필요한 원시값 `[1, 8400, 85]`(obj·cls 는 sigmoid 적용됨). 실제 사진으로 확인하는 모델 테스트로 확정했다 — **[구현됨]** `OnnxModelsTest.conventionIsConfirmedOnARealDogPhoto`(CC0 시험 사진 `dog.jpg` 에서 BGR·0~255 가 채널 순서 × 정규화 네 변형 중 개 점수가 가장 높은지, 사진을 한쪽으로 잘라도 상자가 따라오는지 본다. 모델이 있는 PC 에서만 돌고 CI 는 건너뛴다. 2026-11-04 개발 PC 에서 통과, 커밋 `b03f752`).
 - U2Net(rembg 와 같게): 320×320 으로 늘림, 최댓값으로 나눔, ImageNet 평균·표준편차, 출력 0번(fused map)을 min-max 정규화.
 
 ## 다른 모델로 바꾸기
