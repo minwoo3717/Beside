@@ -7,7 +7,7 @@
 
 ## 경과
 - 11-25 16:30~16:33 사용자: "3d 지표 말고 메쉬 말고 여러 뷰에서 비교한 거 사용하자" / "원래 입력 사진만 비교했는데, 주위에서 봤을 때 — 예로 6 view에서 전에 측정했던 지표를 재서 평균" /
-  "같은 개를 실제로 6~8장으로 찍은 데이터셋을 가져와서 똑같이 3D 에셋을 만들고 6~8장에서 비교. 근데 자세 맞춰서?"
+  "같은 개를 실제로 6\~8장으로 찍은 데이터셋을 가져와서 똑같이 3D 에셋을 만들고 6\~8장에서 비교. 근데 자세 맞춰서?"
 - → 정답 3D를 쓰는 계획(`3d_eval_plan.md`)은 보류. 이 문서가 대신함.
 - **16:48 사용자 "CoP3D 이거 사용하자" → 데이터 = CoP3D 확정.** (같이 온 질문 "한 강아지를 여러 뷰에서 찍은 거야?" → 맞음. 아래 '촬영 방식'.)
 - **17:01 사용자 "찾아봐"** (예전 CoP3D 준비 코드) → 못 찾음. 대신 공개 표본 영상으로 **미리보기**를 만들어 전달(17:15). 아래 '미리보기' 절.
@@ -30,7 +30,7 @@
 - 표본 영상: https://cop3d.github.io/ 에 개 5개·고양이 5개 영상 링크.
 
 **형식·받기**
-- 압축 322GB, 20GB 묶음. `links/links.json`: metadata_000 · cat_000~007 · **dog_000~011**(우리 기록: dog_000은 64MB, 주석만). 주소는 `https://dl.fbaipublicfiles.com/cop3d/<이름>.zip`.
+- 압축 322GB, 20GB 묶음. `links/links.json`: metadata_000 · cat_000\~007 · **dog_000\~011**(우리 기록: dog_000은 64MB, 주석만). 주소는 `https://dl.fbaipublicfiles.com/cop3d/<이름>.zip`.
 - 폴더: `dog/<영상 이름>/{images, masks, pointcloud.ply}`, `dog/frame_annotations.jgz`·`sequence_annotations.jgz`(CO3Dv2 JSON 형식 — PyTorch3D 없이 읽을 수 있음. 프레임 항목: sequence_name · frame_number · frame_timestamp · image.path · mask.path · viewpoint{R, T, focal_length, principal_point}), `metadata.sqlite`.
   공식 내려받기 코드는 묶음을 내려받기 폴더에 그대로 풂 → 묶음 안 경로가 `dog/…`로 시작한다고 봄(노트북 1은 접두사가 있든 없든 처리).
 - 카메라 규약 주의: CO3D 주석 설명은 "X_cam = X_world @ R + T"(오른쪽 곱), 공식 예제 노트북은 카메라 중심을 `-R.T @ T`로 계산 — 둘이 서로 다른 식. **카메라를 쓰지 않는 설계(아래)에서는 해당 없음.**

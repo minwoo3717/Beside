@@ -18,11 +18,11 @@
 
 | # | 요구 | 답이 되는 기록 | 빈 곳 (2026-11-25) |
 |---|---|---|---|
-| R1 | 지표 5개(생성 성공률, 생성 시간 평균/p95, 대기열 길이, API 응답 시간, 에셋 다운로드 실패율)를 모으고 대시보드로 운영 | 서버 지표와 PromQL **[구현됨]**: [METRICS §5.1~5.3](../docs/METRICS.md), backend 테스트(§5.3 끝 '확인 범위'). 대시보드 정의 'Beside 운영' **[구현됨]**: [beside-ops.json](../deploy/monitoring/grafana/dashboards/beside-ops.json). 부하 시험마다 VM Prometheus 구간 CSV 18~19개 **[실험 결과]**(예: [g3cap19/prometheus/](../docs/perf/load/data/2026-11-21_1126-g3cap19/prometheus/)). 운영 `/admin` 의 대기열·GPU·디스크 카드와 모델 버전별 성공률·시간 p50/p95 **[구현됨]** | Grafana 는 2026-11-25 운영 VM 에 띄웠다(4절) [적용]. 화면 확인·발표용 캡처는 [계획]. `/admin` 에는 API 응답 시간·에셋 다운로드 실패율이 없다(Prometheus 로만 본다). 앱 `metrics.csv` 는 2026-11-29 기기 세션 8회 **[실험 결과]** — [기록](../docs/ops/data/2026-11-29_device-session/README.md). 남은 2회·`/admin` 올리기는 [계획] |
-| R2 | 쏘카 수준 목표 트래픽을 정하고 k6/Locust 로 단계형 부하 시험 | 목표 T1~T3 **[가정·파생]**: [TRAFFIC_MODEL 1~3절](../docs/perf/load/TRAFFIC_MODEL.md). k6 스크립트 **[구현됨]**: [scripts/load/](../scripts/load/). 1차 A0~A4 **[실험 결과]**([vm-1st](../docs/perf/load/2026-11-18_vm-1st.md) 요약): A1 25 → 9,000명(185 요청/s) 5xx·연결 오류 0, A2 폴링 300 요청/s 통과·900 유지·1,200 붕괴, A3 0.8 MB 20/s 까지 통과, A4 GLB 10/s 통과 | A1 은 drop 12 로 통과 단계가 없다. 그래서 "API 계층이 T3 를 통과했다"고 쓰지 않는다([TRAFFIC_MODEL 10절](../docs/perf/load/TRAFFIC_MODEL.md)). A1 재측정·한국 리전 부하 발생기·A3 20 MB·A5 스파이크·A6 소크 [계획] |
+| R1 | 지표 5개(생성 성공률, 생성 시간 평균/p95, 대기열 길이, API 응답 시간, 에셋 다운로드 실패율)를 모으고 대시보드로 운영 | 서버 지표와 PromQL **[구현됨]**: [METRICS §5.1\~5.3](../docs/METRICS.md), backend 테스트(§5.3 끝 '확인 범위'). 대시보드 정의 'Beside 운영' **[구현됨]**: [beside-ops.json](../deploy/monitoring/grafana/dashboards/beside-ops.json). 부하 시험마다 VM Prometheus 구간 CSV 18\~19개 **[실험 결과]**(예: [g3cap19/prometheus/](../docs/perf/load/data/2026-11-21_1126-g3cap19/prometheus/)). 운영 `/admin` 의 대기열·GPU·디스크 카드와 모델 버전별 성공률·시간 p50/p95 **[구현됨]** | Grafana 는 2026-11-25 운영 VM 에 띄웠다(4절) [적용]. 화면 확인·발표용 캡처는 [계획]. `/admin` 에는 API 응답 시간·에셋 다운로드 실패율이 없다(Prometheus 로만 본다). 앱 `metrics.csv` 는 2026-11-29 기기 세션 8회 **[실험 결과]** — [기록](../docs/ops/data/2026-11-29_device-session/README.md). 남은 2회·`/admin` 올리기는 [계획] |
+| R2 | 쏘카 수준 목표 트래픽을 정하고 k6/Locust 로 단계형 부하 시험 | 목표 T1\~T3 **[가정·파생]**: [TRAFFIC_MODEL 1\~3절](../docs/perf/load/TRAFFIC_MODEL.md). k6 스크립트 **[구현됨]**: [scripts/load/](../scripts/load/). 1차 A0\~A4 **[실험 결과]**([vm-1st](../docs/perf/load/2026-11-18_vm-1st.md) 요약): A1 25 → 9,000명(185 요청/s) 5xx·연결 오류 0, A2 폴링 300 요청/s 통과·900 유지·1,200 붕괴, A3 0.8 MB 20/s 까지 통과, A4 GLB 10/s 통과 | A1 은 drop 12 로 통과 단계가 없다. 그래서 "API 계층이 T3 를 통과했다"고 쓰지 않는다([TRAFFIC_MODEL 10절](../docs/perf/load/TRAFFIC_MODEL.md)). A1 재측정·한국 리전 부하 발생기·A3 20 MB·A5 스파이크·A6 소크 [계획] |
 | R3 | 큐 처리량과 워커 확장 기준을 수치로 | 2절 | 증설 기준은 [제안값]이고 검증하지 않았다. 실제 증설 0회 |
 | R4 | 장애 시나리오 5개 | 3절 | F3·F4·F5 [계획]. FD4 다시 재현·FD8 재현 없음 |
-| R5 | (교수님) 부하·장애 시험도 배포 환경에서 | 1~5차 부하 시험은 모두 GCP 배포 VM(e2-standard-2, 서울)에서 했다. 운영 backend 를 내리고 같은 VM 에 부하 backend(`real,prod` 또는 `mock,prod`, 시험 볼륨)를 띄웠다. 2~5차는 실제 Runpod A40 Pod 를 불렀다 **[실험 결과]**. 장애 훈련 18가지도 같은 VM 위의 훈련 backend·실제 Pod 와 VM 자체(FD3 재시작, FD6 다른 zone 으로 스냅샷 복구)에서 했다 **[실험 결과]**([failure-drills](../docs/ops/2026-11-20_failure-drills.md)) | 운영 backend·운영 데이터 자체에 건 부하는 없다. 고정 IP 를 옮기는 진짜 VM 전환은 연습하지 않았다. → 2026-11-26 운영에서 대기 VM 으로 넘기고 되돌리기를 한 번씩 했다 [실험 결과] ([훈련 기록](../docs/ops/2026-11-26_failover-drills.md)). 외부 가동 감시(R3)는 0개다(2026-11-25 확인). 시연용 녹화는 없다 |
+| R5 | (교수님) 부하·장애 시험도 배포 환경에서 | 1\~5차 부하 시험은 모두 GCP 배포 VM(e2-standard-2, 서울)에서 했다. 운영 backend 를 내리고 같은 VM 에 부하 backend(`real,prod` 또는 `mock,prod`, 시험 볼륨)를 띄웠다. 2\~5차는 실제 Runpod A40 Pod 를 불렀다 **[실험 결과]**. 장애 훈련 18가지도 같은 VM 위의 훈련 backend·실제 Pod 와 VM 자체(FD3 재시작, FD6 다른 zone 으로 스냅샷 복구)에서 했다 **[실험 결과]**([failure-drills](../docs/ops/2026-11-20_failure-drills.md)) | 운영 backend·운영 데이터 자체에 건 부하는 없다. 고정 IP 를 옮기는 진짜 VM 전환은 연습하지 않았다. → 2026-11-26 운영에서 대기 VM 으로 넘기고 되돌리기를 한 번씩 했다 [실험 결과] ([훈련 기록](../docs/ops/2026-11-26_failover-drills.md)). 외부 가동 감시(R3)는 0개다(2026-11-25 확인). 시연용 녹화는 없다 |
 
 ## 2. 큐 처리량과 확장 기준
 
@@ -57,7 +57,7 @@
 
 ## 3. 장애 시나리오 5개와 실제로 한 시험
 
-번호: F1~F5 는 [TRAFFIC_MODEL 9절](../docs/perf/load/TRAFFIC_MODEL.md)의 멘토 5종이다. FD 는 [장애 훈련](../docs/ops/2026-11-20_failure-drills.md) 번호다(FD1~FD18 중 FD8 은 재현하지 않았고, FD16 은 a·b 두 가지). F3·F4·F5 는 훈련에서 FD19·FD20·FD21 로 미뤘다. 알림 기호는 [RUNBOOK.md](../docs/ops/RUNBOOK.md)를 따른다.
+번호: F1\~F5 는 [TRAFFIC_MODEL 9절](../docs/perf/load/TRAFFIC_MODEL.md)의 멘토 5종이다. FD 는 [장애 훈련](../docs/ops/2026-11-20_failure-drills.md) 번호다(FD1\~FD18 중 FD8 은 재현하지 않았고, FD16 은 a·b 두 가지). F3·F4·F5 는 훈련에서 FD19·FD20·FD21 로 미뤘다. 알림 기호는 [RUNBOOK.md](../docs/ops/RUNBOOK.md)를 따른다.
 
 | 멘토 시나리오 | 실제로 한 시험 | 감지 | 자동 복구 | 잰 시간·결과 | 표기·원문 |
 |---|---|---|---|---|---|
@@ -122,7 +122,7 @@
 
 ## 6. 2026-11-25 멘토링과 반영 계획
 
-2026-11-25 멘토링에서 받은 답이다(팀 메모를 옮김). 2026-11-26 사용자가 반영 범위를 정했다. '반영 전' 칸은 2026-11-26 반영 전에 한 읽기 전용 조사 결과다. 셋째 칸은 할 일마다 지금 상태를 적었다(2026-11-26, main `62ea18f`, 운영 VM `a44b3ed`). 2026-12-02 에 그 뒤 기록을 '→ 날짜:' 로 더했다(운영 VM `e222ec1`). [적용] 은 배포 창 1(2026-11-25 17:16~17:21 UTC, `d5f4a32`)이나 배포 창 2(2026-11-26 00:04~00:08 UTC, `a44b3ed`)로 운영에 켠 것이다([deploy/README.md](../deploy/README.md) '코드' 행).
+2026-11-25 멘토링에서 받은 답이다(팀 메모를 옮김). 2026-11-26 사용자가 반영 범위를 정했다. '반영 전' 칸은 2026-11-26 반영 전에 한 읽기 전용 조사 결과다. 셋째 칸은 할 일마다 지금 상태를 적었다(2026-11-26, main `62ea18f`, 운영 VM `a44b3ed`). 2026-12-02 에 그 뒤 기록을 '→ 날짜:' 로 더했다(운영 VM `e222ec1`). [적용] 은 배포 창 1(2026-11-25 17:16\~17:21 UTC, `d5f4a32`)이나 배포 창 2(2026-11-26 00:04\~00:08 UTC, `a44b3ed`)로 운영에 켠 것이다([deploy/README.md](../deploy/README.md) '코드' 행).
 
 | 멘토 말 (요지) | 반영 전 (2026-11-26 조사) | 할 일 → 지금 상태 | 언제 |
 |---|---|---|---|

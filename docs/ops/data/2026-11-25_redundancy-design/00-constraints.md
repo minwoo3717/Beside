@@ -21,18 +21,18 @@ backend 는 지금 두 대를 동시에 돌릴 수 없습니다. REDUNDANCY.md 1
 
 ## 1. 제약 표
 
-- 1~5번은 REDUNDANCY.md:25~30 의 다섯 가지를 코드로 검증한 것이고, 6번부터가 새로 찾은 것입니다.
+- 1\~5번은 REDUNDANCY.md:25\~30 의 다섯 가지를 코드로 검증한 것이고, 6번부터가 새로 찾은 것입니다.
 - **AA** 는 두 대 동시 운영(active-active), **SB** 는 대기 서버로 넘기기(active-standby)입니다.
 - 크기는 모두 [가설] 추정입니다.
 
 | # | 제약 | 근거 (파일:줄) | AA 면 생기는 일 | SB 면 생기는 일 | 풀려면 바꿀 것 | 크기 |
 |---|---|---|---|---|---|---|
-| 1 | H2 내장 파일 DB, `AUTO_SERVER` 없음 | application.properties:9-13 (URL `jdbc:h2:file:…;DB_CLOSE_ON_EXIT=FALSE`), application-real.properties:50-53, build.gradle.kts:20 (h2 만 있음) | 두 번째 JVM 은 파일 잠금으로 시작하지 못합니다. 코드 주석 근거이고 이번에 실행해 보지는 않았습니다 | DB 를 백업 zip 이나 스냅샷으로 옮겨야 합니다. 복제 기능이 없습니다 | PostgreSQL 로 이전 + 드라이버 + 데이터 옮기기 | 100~200줄, 2~3일 |
-| 2 | 파일이 로컬 디스크에 있고, DB 행이 그 **로컬 상대 경로**를 담음 | JobServiceImpl.java:391,396 (`StoredUpload(…, target.toString())`), RealJobWorker.java:183,339 (`resultDir/jobId/base.glb`), JobServiceImpl.java:294-307 (`resolveAsset` 는 `Path.of(path)`), Dockerfile:30 (WORKDIR /app), compose:57 | 다른 노드가 만든 작업은 asset 404 (ASSET_NOT_FOUND) | 볼륨 레이아웃이 같으면 됩니다(같은 이미지면 충족) | 객체 저장소 키로 바꾸고 기존 행 이전, asset 은 GCS 에서 흘려 보내기. 삭제(JobDeletionService.java:94-110)와 전처리(CutoutStage.java:65-70)도 함께 | 300~500줄, 3~5일 |
-| 3 | 작업 배분이 JVM 메모리 `@Async` 큐 | MockBackendApplication.java:9, RealJobWorker.java:116-118, JobServiceImpl.java:419-428. `spring.task.execution` 설정이 없어 기본값(8스레드, 무한 메모리 큐)입니다 | 작업을 받은 노드만 그 작업을 돌립니다. 그 노드가 죽으면 이어받는 길이 없습니다 | 큐에만 있던 작업은 사라지고, 다음 시작 때 실패로 닫힙니다(4번) | DB 폴링 + 임대(`FOR UPDATE SKIP LOCKED`, 임대 만료·하트비트) | 400~700줄, 1~2주 |
+| 1 | H2 내장 파일 DB, `AUTO_SERVER` 없음 | application.properties:9-13 (URL `jdbc:h2:file:…;DB_CLOSE_ON_EXIT=FALSE`), application-real.properties:50-53, build.gradle.kts:20 (h2 만 있음) | 두 번째 JVM 은 파일 잠금으로 시작하지 못합니다. 코드 주석 근거이고 이번에 실행해 보지는 않았습니다 | DB 를 백업 zip 이나 스냅샷으로 옮겨야 합니다. 복제 기능이 없습니다 | PostgreSQL 로 이전 + 드라이버 + 데이터 옮기기 | 100\~200줄, 2\~3일 |
+| 2 | 파일이 로컬 디스크에 있고, DB 행이 그 **로컬 상대 경로**를 담음 | JobServiceImpl.java:391,396 (`StoredUpload(…, target.toString())`), RealJobWorker.java:183,339 (`resultDir/jobId/base.glb`), JobServiceImpl.java:294-307 (`resolveAsset` 는 `Path.of(path)`), Dockerfile:30 (WORKDIR /app), compose:57 | 다른 노드가 만든 작업은 asset 404 (ASSET_NOT_FOUND) | 볼륨 레이아웃이 같으면 됩니다(같은 이미지면 충족) | 객체 저장소 키로 바꾸고 기존 행 이전, asset 은 GCS 에서 흘려 보내기. 삭제(JobDeletionService.java:94-110)와 전처리(CutoutStage.java:65-70)도 함께 | 300\~500줄, 3\~5일 |
+| 3 | 작업 배분이 JVM 메모리 `@Async` 큐 | MockBackendApplication.java:9, RealJobWorker.java:116-118, JobServiceImpl.java:419-428. `spring.task.execution` 설정이 없어 기본값(8스레드, 무한 메모리 큐)입니다 | 작업을 받은 노드만 그 작업을 돌립니다. 그 노드가 죽으면 이어받는 길이 없습니다 | 큐에만 있던 작업은 사라지고, 다음 시작 때 실패로 닫힙니다(4번) | DB 폴링 + 임대(`FOR UPDATE SKIP LOCKED`, 임대 만료·하트비트) | 400\~700줄, 1\~2주 |
 | 4 | 시작 때 `InterruptedJobRecovery` 가 PENDING·PROCESSING 을 **모두** FAILED(INTERNAL_ERROR)로 닫음 | InterruptedJobRecovery.java:34-35,47-54. 닫을 때 JobFinisher.java:95 의 이벤트가 나가 Discord ❌ 도 보냅니다 | 한 대를 재시작하면 다른 대의 작업까지 실패합니다 | **넘기는 순간에는 오히려 맞는 동작입니다**: 대기 서버가 뜰 때 진행 중이던 작업을 닫고, 앱이 다시 시도합니다 | 임대가 만료된 행만 닫는 정리 작업으로 바꾸기 | 3번에 포함 |
 | 5 | 추론 슬롯이 JVM 마다 있음 | InferenceSlots.java:15-24,32 (메모리 줄 + `free`), RealJobWorker.java:101,128, application-real.properties:25 (=1) | 두 대 × 1 = GPU 에 동시 요청 2건 → 15번 | 영향 없음 | 전역 슬롯(DB 임대 행)이나 GPU 마다 슬롯 | G2 참고 |
-| 6 | **[새로] 상태 전이 경합을 JVM 안 잠금으로만 막음 + `@Version` 없음** | JobTransitions.java:30-31 ("a lock inside this process is enough"), :54-66 (`start` 가 읽고 나서 저장, synchronized). 저장소 전체에 `@Version`·`@Lock` 이 없습니다. ShareService.java:66-72 (`synchronized create`, 작업당 공유 링크 20개 상한) | 다른 노드에서 들어온 취소(PENDING→CANCELED)를 `start` 저장이 덮어써서 취소한 작업이 GPU 에서 돕니다 [가설: 경합 창은 ms 단위]. 공유 링크 상한도 넘을 수 있습니다 | 영향 없음 | 조건부 UPDATE(`WHERE status=? AND attempt=?`)나 `@Version`. 재시도는 이미 조건부 UPDATE 입니다(JobRepository.java:62-64) | 100~200줄, 1~2일 |
+| 6 | **[새로] 상태 전이 경합을 JVM 안 잠금으로만 막음 + `@Version` 없음** | JobTransitions.java:30-31 ("a lock inside this process is enough"), :54-66 (`start` 가 읽고 나서 저장, synchronized). 저장소 전체에 `@Version`·`@Lock` 이 없습니다. ShareService.java:66-72 (`synchronized create`, 작업당 공유 링크 20개 상한) | 다른 노드에서 들어온 취소(PENDING→CANCELED)를 `start` 저장이 덮어써서 취소한 작업이 GPU 에서 돕니다 [가설: 경합 창은 ms 단위]. 공유 링크 상한도 넘을 수 있습니다 | 영향 없음 | 조건부 UPDATE(`WHERE status=? AND attempt=?`)나 `@Version`. 재시도는 이미 조건부 UPDATE 입니다(JobRepository.java:62-64) | 100\~200줄, 1\~2일 |
 | 7 | **[새로] 대기열 상한의 예약이 JVM 메모리** | AdmissionGate.java:41-42 ("One JVM owns the database file"), :91-96 (`reserved`·`retrying`·`creating`), :216-231 | 동시에 들어오는 요청이 노드 수만큼 상한을 넘을 수 있습니다. 운영에서는 지금 꺼져 있습니다(application.properties:99) | 영향 없음 | DB 행으로 예약하거나, 넘침을 허용하고 문서화 | 50~150줄 |
 | 8 | **[새로] 대기 순서와 예상 시간이 줄 하나를 가정** | QueueClock.java:16-22 (JVM 안에서만 단조 증가), QueueEstimator.java:26-27,42 (GPU 하나 산수), :76-77,136 (중앙값 캐시를 그 JVM 의 이벤트로만 버림) | 같은 queuedAt 이 나올 수 있고, `queue.ahead` 가 실제 순서와 어긋납니다 | 영향 없음 | DB 시퀀스·DB 시각, 전역 순서 | 30~80줄 |
 | 9 | **[새로] H2 전용 코드** | DatabaseBackup.java:122 (`BACKUP TO`), DatabaseFileGuard.java:29,51-62 (`jdbc:h2:file:` 만 검사), application.properties:20 (`ddl-auto=update`, 이전 도구 없음) | PostgreSQL 로 가면 백업이 실패하고(로그만 남음) FD5 방지 장치가 꺼집니다. 두 노드가 동시에 `ddl update` 를 돌립니다 [가설: 위험] | DatabaseFileGuard 가 **빈 볼륨의 대기 서버는 시작을 거부** → 쓸모 있음 | Flyway 등 스키마 이전 도구, PG 백업(관리형 또는 pg_dump), Guard 일반화 | 1번에 포함 + 50줄 |
@@ -74,7 +74,7 @@ backend 는 지금 두 대를 동시에 돌릴 수 없습니다. REDUNDANCY.md 1
 - **기대치 [가설]**:
   - RTO 는 10~20분, DB RPO 는 1시간 이하(최악 약 75분), 파일 RPO 는 24 h(5번을 하면 1 h)입니다.
   - 진행 중이던 작업은 INTERNAL_ERROR 로 끝나고 앱이 다시 시도합니다.
-- **크기**: 코드 0줄, 절차·스크립트 0~30줄, 진짜 전환 연습 포함 반나절~1일 [가설]. RUNBOOK:83 의 "3~4번 [계획]"을 끝내는 일입니다.
+- **크기**: 코드 0줄, 절차·스크립트 0\~30줄, 진짜 전환 연습 포함 반나절\~1일 [가설]. RUNBOOK:83 의 "3\~4번 [계획]"을 끝내는 일입니다.
 
 ### L2 — 대기 서버가 복제를 받다가 반자동으로 넘기기
 
@@ -89,7 +89,7 @@ L2 에는 두 길이 있습니다.
     - 넘기기 스크립트: ① 운영 VM stop ② backend up ③ IP 이동
   - 계기는 R3 알림을 사람이 보고 실행하는 반자동입니다. Cloud Function 으로 자동화하는 것은 [계획] 이고 일이 큽니다.
   - Tailscale 은 스냅샷 복제가 아니라 새로 로그인한 별도 노드여야 합니다(18번).
-  - 크기는 셸 150~250줄과 시험, 2~3일 [가설]입니다. 대기 VM 이 늘 켜져 있으므로 비용이 듭니다(가격 미확인).
+  - 크기는 셸 150\~250줄과 시험, 2\~3일 [가설]입니다. 대기 VM 이 늘 켜져 있으므로 비용이 듭니다(가격 미확인).
 - **(b) 지역 영구 디스크** (두 zone 동기, RPO 약 0):
   - `beside-storage` 를 별도 지역 디스크로 옮기고, 장애 때 대기 VM 이 강제로 붙입니다(force-attach). 코드는 0입니다.
   - REDUNDANCY.md:42 에서 "하지 않음"으로 정한 항목이라 다시 정해야 합니다. 서울 가격은 미확인입니다.
@@ -105,7 +105,7 @@ L2 에는 두 길이 있습니다.
 - **GPU 슬롯**: DB 에 전역 슬롯을 둡니다(5·15번). 대기열 상한과 순서도 DB 기준으로 바꿉니다(7·8번).
 - **예약 작업·알림**: 리더 한 대만 돌리고 GPU 알림 중복을 막습니다(10·11번).
 - **앞단·감시**: LB 와 헬스 체크를 두고(17번) Prometheus 대상을 늘립니다(21번).
-- **크기·비용**: 1,500~3,000줄, 2~4주 [가설], 월 $160~290(REDUNDANCY.md:43).
+- **크기·비용**: 1,500\~3,000줄, 2\~4주 [가설], 월 $160\~290(REDUNDANCY.md:43).
 
 ### G1 — 추론 주소 여러 개 + 건강 상태로 넘기기 (GPU 는 한 번에 하나만 씀)
 
@@ -116,7 +116,7 @@ L2 에는 두 길이 있습니다.
 - **Pod 쪽**: 두 번째 Pod 는 자기 Tailscale 노드가 필요합니다. `start_pod.sh` 의 `TS_DIR`·로그·`beside-norestart`·`WORK_DIR` 을 Pod 마다 다르게 하거나, 볼륨을 따로 둡니다(18번).
   - 한 네트워크 볼륨을 두 Pod 에 동시에 붙일 수 있는지는 확인하지 않았습니다 [가설].
   - 볼륨은 데이터센터에 묶여 있습니다.
-- **크기**: backend 300~500줄 + 시험, 셸 20~40줄, 2~4일 [가설]. 예비 Pod 를 꺼 둔 채 두면 GPU 를 못 구하는 문제는 그대로입니다. 줄어드는 것은 넘기는 시간뿐입니다.
+- **크기**: backend 300\~500줄 + 시험, 셸 20\~40줄, 2\~4일 [가설]. 예비 Pod 를 꺼 둔 채 두면 GPU 를 못 구하는 문제는 그대로입니다. 줄어드는 것은 넘기는 시간뿐입니다.
 
 ### G2 — Pod 두 대 동시 처리 (슬롯 풀)
 
@@ -126,7 +126,7 @@ L2 에는 두 길이 있습니다.
   - N·R 을 다시 계산합니다(application.properties:95-98).
   - QueueEstimator 를 전체 슬롯으로 나눕니다(QueueEstimator.java:42).
   - 지표에 주소 태그를 붙이고, 처리량(mu)을 부하 시험으로 다시 잽니다.
-- **크기·비용**: G1 + 200~400줄, 2~3일 [가설]. A40 2대 $1.18/h (REDUNDANCY.md:48 의 $0.59/h × 2).
+- **크기·비용**: G1 + 200\~400줄, 2\~3일 [가설]. A40 2대 $1.18/h (REDUNDANCY.md:48 의 $0.59/h × 2).
 
 ## 3. 이미 있어서 재사용할 수 있는 것
 

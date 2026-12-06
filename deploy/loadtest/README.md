@@ -6,9 +6,9 @@
 
 | 항목 | 상태 |
 |---|---|
-| [docker-compose.loadtest.yml](../docker-compose.loadtest.yml)(backend 덮어쓰기), 이 문서 | 파일 **[구현됨]**. 환경변수 → Spring 속성 대응은 `application*.properties`·`@Value` 이름을 읽어 확인했다. 덮어쓰기 결과(`docker compose ... config`)는 CI(PR #3)에서 확인했고, 2026-11-18~19 VM 1·2·3차에서 실제로 썼다 |
-| k6 스크립트·`collect.py`·`failure/f3_throttled.py`([scripts/load/](../../scripts/load/)) | **[구현됨]**(단위 테스트는 [scripts/load/README.md](../../scripts/load/README.md) '상태'). 2026-11-18 전까지 실제 k6 는 v2.3.0 하나로, 개발 PC 루프백에서만 돌렸다: 로컬 mock jar, 대역 스텁·대역 Prometheus, 짧게 줄인 단계로 끝난 방식 판정·가드·A2 시드·F3 도우미 등의 동작을 본 것이고 **용량 결과가 아니다**. 2026-11-18 에 VM 에서 처음 돌렸다(A0·A1·A2·A3 small·A4 축소, 부하 발생기는 Runpod CPU Pod, k6 v2.3.0 linux) **[실험 결과]** — [docs/perf/load/2026-11-18_vm-1st.md](../../docs/perf/load/2026-11-18_vm-1st.md). 실제 GPU 의 G0r·G1r·G3r 는 2026-11-18 2차 **[실험 결과]** — [docs/perf/load/2026-11-18_vm-2nd.md](../../docs/perf/load/2026-11-18_vm-2nd.md). G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로)는 2026-11-19 3차 **[실험 결과]** — [docs/perf/load/2026-11-19_vm-3rd.md](../../docs/perf/load/2026-11-19_vm-3rd.md). 새 시작 기본값의 G0r, 같은 Pod 의 c=1 과부하·c=2(Pod 요청별 시간 기록), PR #11 Pod 의 F1b-real 은 2026-11-19 UTC 4차 **[실험 결과]** — [docs/perf/load/2026-11-20_vm-4th.md](../../docs/perf/load/2026-11-20_vm-4th.md). 큐 상한 0 대 19(아래 '상한을 켠 G3')와 장애 재현 FD16b·F1b·FD9·FD5 는 2026-11-21 UTC 5차 **[실험 결과]** — [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 컨테이너 안 경로(5번의 F3 남은 파일 확인)·스텁 G·스텁 F1~F5·A3 large·A5·A6 은 **[계획]** |
-| 아래 절차 전체(VM 에서 띄우기, 합성 GLB, k6, 수집, 복구, 운영 DB 확인 SQL) | 1~7번을 2026-11-18 main `b6c0e6c` 의 VM 에서 처음 실행했다(A 시리즈, 02:54~06:3x UTC). 운영 H2 sha256 이 백업 때와 같았고 6번 (2) 의 H2 Shell 조회가 VM 컨테이너에서 `LT_JOBS = 0` 을 냈다. 공개 경로 시험 61개(Caddy 404·401 규칙을 공개 주소로 확인하는 세션 스크립트) 통과. 이 셋의 원본 출력은 리포에 없다(백업·해시는 VM 과 개발 PC). 이번에 달리 한 것: k6 를 개발 PC 가 아니라 Runpod CPU Pod 에서 돌려 가드(`PROM_URL`)를 쓰지 않았고, Grafana 는 띄우지 않았다. 실제 GPU 절차(아래 '실제 GPU(Runpod A40) 실행')는 2차·3차·4차·5차에서 실행했다. 스텁 G 시리즈·스텁 F1~F5 절차는 **[계획]** |
+| [docker-compose.loadtest.yml](../docker-compose.loadtest.yml)(backend 덮어쓰기), 이 문서 | 파일 **[구현됨]**. 환경변수 → Spring 속성 대응은 `application*.properties`·`@Value` 이름을 읽어 확인했다. 덮어쓰기 결과(`docker compose ... config`)는 CI(PR #3)에서 확인했고, 2026-11-18\~19 VM 1·2·3차에서 실제로 썼다 |
+| k6 스크립트·`collect.py`·`failure/f3_throttled.py`([scripts/load/](../../scripts/load/)) | **[구현됨]**(단위 테스트는 [scripts/load/README.md](../../scripts/load/README.md) '상태'). 2026-11-18 전까지 실제 k6 는 v2.3.0 하나로, 개발 PC 루프백에서만 돌렸다: 로컬 mock jar, 대역 스텁·대역 Prometheus, 짧게 줄인 단계로 끝난 방식 판정·가드·A2 시드·F3 도우미 등의 동작을 본 것이고 **용량 결과가 아니다**. 2026-11-18 에 VM 에서 처음 돌렸다(A0·A1·A2·A3 small·A4 축소, 부하 발생기는 Runpod CPU Pod, k6 v2.3.0 linux) **[실험 결과]** — [docs/perf/load/2026-11-18_vm-1st.md](../../docs/perf/load/2026-11-18_vm-1st.md). 실제 GPU 의 G0r·G1r·G3r 는 2026-11-18 2차 **[실험 결과]** — [docs/perf/load/2026-11-18_vm-2nd.md](../../docs/perf/load/2026-11-18_vm-2nd.md). G2r·F1b-real·F2-real 과 F1a(Pod 를 스텁으로)는 2026-11-19 3차 **[실험 결과]** — [docs/perf/load/2026-11-19_vm-3rd.md](../../docs/perf/load/2026-11-19_vm-3rd.md). 새 시작 기본값의 G0r, 같은 Pod 의 c=1 과부하·c=2(Pod 요청별 시간 기록), PR #11 Pod 의 F1b-real 은 2026-11-19 UTC 4차 **[실험 결과]** — [docs/perf/load/2026-11-20_vm-4th.md](../../docs/perf/load/2026-11-20_vm-4th.md). 큐 상한 0 대 19(아래 '상한을 켠 G3')와 장애 재현 FD16b·F1b·FD9·FD5 는 2026-11-21 UTC 5차 **[실험 결과]** — [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 컨테이너 안 경로(5번의 F3 남은 파일 확인)·스텁 G·스텁 F1\~F5·A3 large·A5·A6 은 **[계획]** |
+| 아래 절차 전체(VM 에서 띄우기, 합성 GLB, k6, 수집, 복구, 운영 DB 확인 SQL) | 1\~7번을 2026-11-18 main `b6c0e6c` 의 VM 에서 처음 실행했다(A 시리즈, 02:54\~06:3x UTC). 운영 H2 sha256 이 백업 때와 같았고 6번 (2) 의 H2 Shell 조회가 VM 컨테이너에서 `LT_JOBS = 0` 을 냈다. 공개 경로 시험 61개(Caddy 404·401 규칙을 공개 주소로 확인하는 세션 스크립트) 통과. 이 셋의 원본 출력은 리포에 없다(백업·해시는 VM 과 개발 PC). 이번에 달리 한 것: k6 를 개발 PC 가 아니라 Runpod CPU Pod 에서 돌려 가드(`PROM_URL`)를 쓰지 않았고, Grafana 는 띄우지 않았다. 실제 GPU 절차(아래 '실제 GPU(Runpod A40) 실행')는 2차·3차·4차·5차에서 실행했다. 스텁 G 시리즈·스텁 F1\~F5 절차는 **[계획]** |
 
 ## 지키는 것
 
@@ -18,12 +18,12 @@
     - 운영 backend 가 멈춘 동안에만 부른다(1번 백업 뒤 ~ 6번 복구 전).
     - 토큰은 VM 에서 `deploy/.env` 의 `INFERENCE_TOKEN` 을 셸 변수로 읽기만 하고 출력하지 않는다. env 확인은 값을 가리고, `docker compose ... config` 는 쓰지 않는다.
     - 토큰은 k6 부하 PC·리포·결과 폴더·로그에 넣지 않고 끝나면 `unset` 한다. 한 번이라도 출력되면 토큰을 바꾼다.
-    - Pod 는 켠 뒤 6시간 안에 다시 정지한다. 시험이 멈춘 동안(확인을 기다리는 동안 등)에도 시간은 흐른다. 2차는 11:44 UTC 에 계획 검토로 멈췄고(돌던 실행은 11:57 에 끝남) 15:28 UTC 에 이어 갔다. 그때 상한(15:44 UTC)까지 16분만 남아 G2r·F 를 하지 못했다. 3차(2026-11-18 16:29~18:58 UTC)는 2시간 29분에 끝냈다. 4차(2026-11-19 17:18~18:57 UTC)는 약 1시간 38분이었다.
+    - Pod 는 켠 뒤 6시간 안에 다시 정지한다. 시험이 멈춘 동안(확인을 기다리는 동안 등)에도 시간은 흐른다. 2차는 11:44 UTC 에 계획 검토로 멈췄고(돌던 실행은 11:57 에 끝남) 15:28 UTC 에 이어 갔다. 그때 상한(15:44 UTC)까지 16분만 남아 G2r·F 를 하지 못했다. 3차(2026-11-18 16:29\~18:58 UTC)는 2시간 29분에 끝냈다. 4차(2026-11-19 17:18\~18:57 UTC)는 약 1시간 38분이었다.
 - **공개 경로만** 부른다(Basic 인증 경로 제외). 사진 파일명은 `lt-<runId>-` 로 시작하고 `Idempotency-Key` 를 붙인다(k6 스크립트가 한다). 파일명에 `fail` 이 들어가면 mock 워커가 일부러 `INFERENCE_FAILED` 로 끝낸다(A1·A5·A6 의 `FAIL_RATIO` 흐름이 retry 경로를 돌게). 그래서 `RUN_ID` 에 `fail` 을 넣지 않는다(k6 와 `f3_throttled.py` 가 거부한다).
 - prod 프로파일이 켜져 있어 사진 시그니처를 검사한다: k6 사진은 진짜 PNG/JPEG 여야 한다.
 - **`docker compose ... down -v` 를 쓰지 않는다.** 운영 볼륨 `beside-storage`(H2 DB·사진·GLB)까지 지워진다. 지우는 볼륨은 이름을 정확히 쓴다: `docker volume rm beside-loadtest-storage`.
 - **중단 조건**: 오류(5xx·연결 오류) > 5 % 가 1분 지속되거나 디스크 사용률 > 80 % 이면 k6 를 멈추고(Ctrl+C) 곧장 '6. 복구' 로 간다. `PROM_URL` 을 주면 k6 의 가드가 서버의 5xx 비율·디스크를 보고 스스로 멈춘다(k6 종료 코드 108, 5번 'Prometheus'). A0(`smoke.js`)·F3(`f3_uploads.js`)에는 가드와 `abortOnFail` 이 없고 F4(`f4_abort.py`)는 k6 가 아니므로 사람이 Ctrl+C 한다.
-  - 단계를 깨질 때까지 올리는 A1~A4 는 예외다. 오류 기준(k6 종료 코드 99)이나 가드의 5xx 기준(108)으로 멈춘 것은 그 시험의 예정된 끝이다(5번 `ruleStop`): 부하가 멈춘 뒤 healthz 가 200 이고 Grafana 의 5xx 비율이 0 으로 돌아오면 5번 수집 뒤 다음 실행으로 간다. 오류만으로는 Ctrl+C 하지 않고 이 두 기준이 멈추게 둔다(Ctrl+C 로 멈춘 실행은 `interrupted` 라 결과가 아니다). 부하가 멈춘 뒤에도 오류가 이어지거나 디스크 > 80 % 이면 '6. 복구'. 그 밖의 실행(A0·A5·A6·G·F)은 위 조건대로 '6. 복구'.
+  - 단계를 깨질 때까지 올리는 A1\~A4 는 예외다. 오류 기준(k6 종료 코드 99)이나 가드의 5xx 기준(108)으로 멈춘 것은 그 시험의 예정된 끝이다(5번 `ruleStop`): 부하가 멈춘 뒤 healthz 가 200 이고 Grafana 의 5xx 비율이 0 으로 돌아오면 5번 수집 뒤 다음 실행으로 간다. 오류만으로는 Ctrl+C 하지 않고 이 두 기준이 멈추게 둔다(Ctrl+C 로 멈춘 실행은 `interrupted` 라 결과가 아니다). 부하가 멈춘 뒤에도 오류가 이어지거나 디스크 > 80 % 이면 '6. 복구'. 그 밖의 실행(A0·A5·A6·G·F)은 위 조건대로 '6. 복구'.
 
 ## 덮어쓰기가 바꾸는 것
 
@@ -59,7 +59,7 @@ backend 서비스만 바꾼다. caddy·`caddy_data`(인증서)·prometheus·graf
 
 | 시리즈 | VM 쪽(셸 환경변수) | 스텁 쪽(G·F 만, `generation/inference_service` 패스스루) |
 |---|---|---|
-| A0·A1·A3~A6 (API 계층) | 기본값 그대로 | — |
+| A0·A1·A3\~A6 (API 계층) | 기본값 그대로 | — |
 | A2 (폴링 포화) | COMPLETED 시드는 기본값(`MOCK_WORKER_PENDINGMS` 0). 그 뒤 한 번만 `MOCK_WORKER_PENDINGMS=3600000` 으로 다시 띄워 PENDING 시드 + A2 측정(부하 1,950초 + 드레인)보다 길게 두고, A2 가 끝날 때까지 다시 띄우지 않는다(재시작하면 `InterruptedJobRecovery` 가 PENDING 작업을 모두 FAILED 로 닫고, A2 setup 이 그 id 를 거부한다). 끝나면 A3 전에 기본값(0)으로 다시 띄운다. 순서는 4번 'A2 순서' | — |
 | G1 (큐 이론, c=1, T=10초) | `LOADTEST_PROFILES=real,prod LOADTEST_INFERENCE_BASE_URL=http://<스텁>:8001 LOADTEST_INFERENCE_TOKEN=<스텁 토큰>` | `BESIDE_PASSTHROUGH_DELAY_MS=10000 BESIDE_PASSTHROUGH_SLOTS=1` |
 | G2 (c = 1, 2, 4) | G1 + `LOADTEST_INFERENCE_MAX_CONCURRENCY=<c>` | `BESIDE_PASSTHROUGH_SLOTS=<c>` |
@@ -95,7 +95,7 @@ G 시리즈의 도착은 `gpu_queue.js` 가 포아송으로 만들고(솎아내�
   - 남긴 것: `nvidia-smi … -l 5`, `/proc/loadavg`(호스트 전체 값이다), 시각을 붙인 추론 로그, 볼륨 1 MB fsync 시간.
 - **k6 Pod 샘플러**: Runpod CPU Pod 에서 `os.cpu_count()` 는 호스트 CPU(256)를 준다(2차 때 관찰, 원본 출력은 리포 밖). CPU 비율은 `len(os.sched_getaffinity(0))` 로 나눈다.
 - **정리 `DELETE` 실패**: 539건 중 1건이 실패해 Pod 볼륨에 작업 폴더가 남았다(15:29 UTC 에 25 MB 확인, 출력은 리포 밖). backend 는 2026-11-19 PR #8 부터 응답 없는 연결 오류면 한 번 더 보낸다. 그래도 시험 뒤 `/workspace/beside-work/` 를 확인한다.
-- **Pod 로그 시각**: 추론 로그 사본에 붙인 UTC 시각은 로그를 약 1초마다 읽으며 붙인 것이라 0~1 s 늦다. 업로드·내려받기를 Pod 시각으로 나눌 때는 그만큼을 오차로 둔다.
+- **Pod 로그 시각**: 추론 로그 사본에 붙인 UTC 시각은 로그를 약 1초마다 읽으며 붙인 것이라 0\~1 s 늦다. 업로드·내려받기를 Pod 시각으로 나눌 때는 그만큼을 오차로 둔다.
 - **연결 재사용**: Pod 접근 로그의 클라이언트 포트(127.0.0.1:포트)로 새 연결과 이어 쓴 연결을 셀 수 있다(tailscaled userspace 는 들어온 연결마다 루프백 연결 하나를 연다).
 
 **3차에서 배운 것**:
@@ -111,10 +111,10 @@ G 시리즈의 도착은 `gpu_queue.js` 가 포아송으로 만들고(솎아내�
   - 2026-11-20 부터 `start_pod.sh` 로 띄운 서비스는 감독 루프가 다시 띄운다. 그래서 서비스를 스스로 내리고 다시 띄우는 스크립트는 `kill` 전에 `touch /workspace/beside-norestart` 한다. 그러지 않으면 감독 루프가 5 s 뒤 예전 설정으로 먼저 띄운다([deploy/README.md](../README.md) Runpod 절 '서비스 자동 재시작').
 - **Pod CPU 한도**:
   - Pod 컨테이너는 cgroup v1 이고(`cpu.max` 없음) 한도는 `cpu.cfs_quota_us` 765000 / `cpu.cfs_period_us` 100000 = 7.65 코어다. 보이는 CPU 는 96개다.
-  - torch 기본 스레드로는 100 ms 주기의 0.5~2.2 % 에서 한도에 걸렸다. `OMP/MKL/OPENBLAS_NUM_THREADS=8` 이면 0 이었다. 2026-11-20 부터는 `start_pod.sh` 의 기본값이다(`THREADS`). 기본 스레드와 비교하려면 `THREADS=default` 로 띄운다.
+  - torch 기본 스레드로는 100 ms 주기의 0.5\~2.2 % 에서 한도에 걸렸다. `OMP/MKL/OPENBLAS_NUM_THREADS=8` 이면 0 이었다. 2026-11-20 부터는 `start_pod.sh` 의 기본값이다(`THREADS`). 기본 스레드와 비교하려면 `THREADS=default` 로 띄운다.
   - `cpu.stat` 의 `throttled_time` 은 CPU 실행 큐마다 더한 값이라 벽시계 시간이 아니다. 벽시계 비율은 `nr_throttled`(걸린 주기 수)로 본다.
   - 샘플러는 `cpuacct.usage` 와 `cpu.stat` 의 `nr_throttled`·`throttled_time` 을 읽는다.
-- **Pod 로그 시각**: `tail -s 0.2` 로 붙여 0~0.2 s 늦다(2차는 0~1 s).
+- **Pod 로그 시각**: `tail -s 0.2` 로 붙여 0\~0.2 s 늦다(2차는 0\~1 s).
 - **경로 끊김**:
   - 계획 밖에서 두 번 끊겼다(약 83 s·50 s, `HttpTimeoutException`). 오프라인 대기가 작업을 붙잡았다.
   - VM `journalctl -u tailscaled` 를 그 구간만 키·주소를 가려 실행 폴더 `vm/` 에 둔다. Pod 쪽 tailscaled 로그도 남긴다 [계획].
@@ -140,7 +140,7 @@ G 시리즈의 도착은 `gpu_queue.js` 가 포아송으로 만들고(솎아내�
   - 4차에서는 내려받기 구간의 큐가 거의 늘 비어 있었다.
   - 샘플러(`pod_net_sampler.py`)와 묶음 시작 스크립트(`mon4.sh`)는 리포 밖이다(개발 PC 의 gitignore 된 `scripts/load/out/round4/`).
 - **k6 Pod 결과 경로**: k6 Pod 준비 스크립트(`pod_k6_setup.sh`, 같은 폴더)가 k6 v2.3.0 을 체크섬을 확인해 설치하고, 리포를 받고, `/root/lt/run.sh` 를 만든다. 결과는 `/root/lt/runs/<RID>/`(`k6-summary.json`, `k6.log`, `k6-exit.txt`, `started.txt`)에 쌓인다. 이 폴더를 Pod 의 HTTP 프록시(포트 8000)로 `https://<k6 Pod>-8000.proxy.runpod.net/<토큰>/runs/<RID>/` 아래에서 받는다. 토큰은 추측하기 어려운 경로 이름이고 리포·문서에 적지 않는다.
-- **c=2 는 넘치게 돌린다**: 2·3차와 같은 요청 λ(517건/h)에서 4차 Pod 의 c=2 는 넘치지 않아 용량을 바로 재지 못했다(센 하한 495건/h, 도착 − 기울기 추정 507~516건/h). 다음 c=2 는 도착이 약 690건/h 보다 크게 잡는다.
+- **c=2 는 넘치게 돌린다**: 2·3차와 같은 요청 λ(517건/h)에서 4차 Pod 의 c=2 는 넘치지 않아 용량을 바로 재지 못했다(센 하한 495건/h, 도착 − 기울기 추정 507\~516건/h). 다음 c=2 는 도착이 약 690건/h 보다 크게 잡는다.
 - **쓴 명령**:
 
 ```bash
@@ -174,7 +174,7 @@ unset LOADTEST_INFERENCE_TOKEN
 |---|---|---|
 | B1 | — (c=1, 타임아웃 120 s, 오프라인 대기 300 s) | G0, G1, 과부하(G3) |
 | B2 | `LOADTEST_INFERENCE_MAX_CONCURRENCY=2` | G2(A40 한 대에서 슬롯 2개) |
-| B3 | `LOADTEST_INFERENCE_TIMEOUT_MS=<τ>`(G0 에서 정함. 2차 G0 기준 5000: 업로드(31건 상한 1.9~2.8 s)가 끝나고 추론(3.7~4.7 s)이 도는 동안. 여유가 작다. 3차에서 5000 으로 돌려 66시도가 모두 시간 초과였다. 4차(PR #11 Pod)도 74시도가 모두 시간 초과였다) | F1b-real |
+| B3 | `LOADTEST_INFERENCE_TIMEOUT_MS=<τ>`(G0 에서 정함. 2차 G0 기준 5000: 업로드(31건 상한 1.9\~2.8 s)가 끝나고 추론(3.7\~4.7 s)이 도는 동안. 여유가 작다. 3차에서 5000 으로 돌려 66시도가 모두 시간 초과였다. 4차(PR #11 Pod)도 74시도가 모두 시간 초과였다) | F1b-real |
 | B4 | `LOADTEST_INFERENCE_OFFLINE_WAIT_MS=1800000` | F2, F1a(스텁으로 바꾼 Pod) |
 
 **k6 공통 값**: `-e PHOTOS=<리포>/backend/src/test/resources/photos/dog.jpg -e RTT_BASE_MS=<G0 의 healthz p50> -e T_SEC=<S0> -e QUEUE_CAP=<서버의 상한 N>`.
@@ -260,7 +260,7 @@ k6 run -e BASE_URL=https://<도메인> -e RUN_ID=$RUN_ID -e RTT_BASE_MS=<A0 의 
 
 ### 상한을 켠 G3 (안건 #21, 2026-11-21 결정) — 5차(2026-11-21)에서 실행 [실험 결과]
 
-5차(2026-11-21 UTC)에서 같은 Pod·같은 요청 λ 로 상한 0(`g3cap0`)과 상한 19(`g3cap19`, `Retry-After` 167 s) 실행을 돌렸다 **[실험 결과]**. 상한 19 실행은 합격 기준 1~5 를 통과했다. 결과와 `Retry-After` 값(167 s 계산, 결정값 165 s 유지)은 [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 아래는 그때 쓴 절차다.
+5차(2026-11-21 UTC)에서 같은 Pod·같은 요청 λ 로 상한 0(`g3cap0`)과 상한 19(`g3cap19`, `Retry-After` 167 s) 실행을 돌렸다 **[실험 결과]**. 상한 19 실행은 합격 기준 1\~5 를 통과했다. 결과와 `Retry-After` 값(167 s 계산, 결정값 165 s 유지)은 [docs/perf/load/2026-11-21_vm-5th.md](../../docs/perf/load/2026-11-21_vm-5th.md). 아래는 그때 쓴 절차다.
 
 대기열 상한(대기 작업 + 접수 중 요청이 N 이상이면 v1 생성·retry 를 503 `QUEUE_FULL` + `Retry-After` 로 바로 거절)을 켠 과부하 실행이다. 상한 코드는 PR #19(`api-v1.1`)로 main 에 들어간다. 그래서 **그 main 이 VM 에 배포된 이미지에서만** 돌린다. VM 에서 다른 브랜치를 빌드하지 않는다(compose 프로젝트 이름이 고정이라 운영 컨테이너를 바꾼다). 이 실행이 5차 부하 시험이고, 운영에서 상한을 켜는 것은 이 시험과 Unity 새 빌드 뒤다. 값과 근거·결정은 [docs/perf/load/2026-11-20_queue-cap.md](../../docs/perf/load/2026-11-20_queue-cap.md) 9절.
 
@@ -334,7 +334,7 @@ $L exec -T backend sh -c 'env | grep -E "^(SPRING_PROFILES_ACTIVE|METRICS_ENV|NO
 curl -fsS "$D/api/v1/healthz"; echo        # {"status":"ok","profile":"mock,prod","workerType":"mock"} (G 는 real,prod / real)
 ```
 
-backend 가 healthy 가 될 때까지 30~60초 걸린다. 볼륨이 처음 만들어질 때 이미지의 `/app/storage` 소유자(beside, uid 10001)를 그대로 받으므로, **3번(합성 GLB)은 반드시 이 단계 뒤**에 한다(다른 컨테이너로 먼저 볼륨을 만들면 root 소유가 되어 backend 가 DB 를 못 쓴다).
+backend 가 healthy 가 될 때까지 30\~60초 걸린다. 볼륨이 처음 만들어질 때 이미지의 `/app/storage` 소유자(beside, uid 10001)를 그대로 받으므로, **3번(합성 GLB)은 반드시 이 단계 뒤**에 한다(다른 컨테이너로 먼저 볼륨을 만들면 root 소유가 되어 backend 가 DB 를 못 쓴다).
 
 ## 3. 합성 GLB 1.5 MB 넣기 (A 시리즈)
 
@@ -366,7 +366,7 @@ curl -s -o /dev/null -w '%{http_code} %{size_download}\n' "$D/api/v1/jobs/$JOB/a
 
 ## 4. k6 실행 (개발 PC)
 
-명령과 옵션은 [scripts/load/README.md](../../scripts/load/README.md)(같은 W1 의 B7). 순서는 A0(연기 시험, RTT 기준) → A1~A4 → G1·G2 → F1~F4 이고, 아래 '디스크' 표의 지점마다 부하 볼륨을 비운다. 시리즈마다 VM 쪽 값을 바꿔야 하면 그 값으로 `$L up -d backend` 를 다시 한다(그때 진행 중이던 부하 작업은 부하 DB 에서 FAILED 가 된다 — 운영과 무관). 다시 띄우기 전에 앞 실행의 VM 파일(5번)을 먼저 꺼낸다: 다시 만든 컨테이너에는 앞 컨테이너의 로그와 `/tmp` 가 없다. A2 는 예외로, PENDING 시드부터 A2 측정이 끝날 때까지 다시 띄우지 않는다(아래 'A2 순서'). 결과 폴더는 k6 실행마다 새로 만든다(5번).
+명령과 옵션은 [scripts/load/README.md](../../scripts/load/README.md)(같은 W1 의 B7). 순서는 A0(연기 시험, RTT 기준) → A1\~A4 → G1·G2 → F1\~F4 이고, 아래 '디스크' 표의 지점마다 부하 볼륨을 비운다. 시리즈마다 VM 쪽 값을 바꿔야 하면 그 값으로 `$L up -d backend` 를 다시 한다(그때 진행 중이던 부하 작업은 부하 DB 에서 FAILED 가 된다 — 운영과 무관). 다시 띄우기 전에 앞 실행의 VM 파일(5번)을 먼저 꺼낸다: 다시 만든 컨테이너에는 앞 컨테이너의 로그와 `/tmp` 가 없다. A2 는 예외로, PENDING 시드부터 A2 측정이 끝날 때까지 다시 띄우지 않는다(아래 'A2 순서'). 결과 폴더는 k6 실행마다 새로 만든다(5번).
 
 개발 PC 는 Git Bash 한 창에서 리포 루트에 서서 돌린다. 이 문서와 scripts/load/README.md 'VM (보고용)' 절의 명령이 같은 변수(`RUN_ID`·`RUN`)를 쓴다:
 
@@ -419,13 +419,13 @@ k6 run -e RUN_ID=$RUN_ID -e SUMMARY_PATH=$RUN/k6-summary.json scripts/load/failu
 wait $F3T; echo "f3_throttled exit $?"
 ```
 
-- **기대**: k6 글 끝의 사례 줄마다 `match 1` 과 계획대로의 업로드 수(기본 `F3_VUS` 2 × `F3_REPEATS` 10 = `20/20`, 모자라면 `FEWER THAN PLANNED`), k6 종료 코드 0. `total_30mb` 는 Caddy(25MB)의 v1 봉투 없는 413 이든 Spring 의 413 `PAYLOAD_TOO_LARGE` 든 일치로 센다(어느 쪽이 답하는지는 VM 에서 처음 본다 [계획]). 느린 업로드는 약 40초 뒤 202(본문 400,517 B at 10,000 B/s, 기대 범위 `expected.minS`~`maxS` = 약 36~70초), 폴링 구간 안(`checks.insidePolling`), 그동안 폴링 기준 통과(`checks.pollHeld`), `f3_throttled exit 0`(1 = 확인 하나 실패, 2 = 시작 못 함).
+- **기대**: k6 글 끝의 사례 줄마다 `match 1` 과 계획대로의 업로드 수(기본 `F3_VUS` 2 × `F3_REPEATS` 10 = `20/20`, 모자라면 `FEWER THAN PLANNED`), k6 종료 코드 0. `total_30mb` 는 Caddy(25MB)의 v1 봉투 없는 413 이든 Spring 의 413 `PAYLOAD_TOO_LARGE` 든 일치로 센다(어느 쪽이 답하는지는 VM 에서 처음 본다 [계획]). 느린 업로드는 약 40초 뒤 202(본문 400,517 B at 10,000 B/s, 기대 범위 `expected.minS`~`maxS` = 약 36\~70초), 폴링 구간 안(`checks.insidePolling`), 그동안 폴링 기준 통과(`checks.pollHeld`), `f3_throttled exit 0`(1 = 확인 하나 실패, 2 = 시작 못 함).
 - `k6-exit.txt` 가 있어야 k6 가 시작을 거부했을 때(예: `RTT_BASE_MS` 없음, 종료 코드 107) 도우미가 요약을 기다리지 않고 업로드 없이 바로 끝난다(종료 코드 2). 둘 다 다시 돌린다.
 - 남은 파일(거부된 업로드가 저장됐는지, Tomcat 의 `upload_*.tmp`)은 이 PC 에서 보이지 않는다: 5번의 VM 블록에서 F3 줄로 센다. 그 전에 부하 볼륨을 비우거나 backend 를 다시 띄우지 않는다.
 
 ### 디스크: 실행 순서와 부하 볼륨 비우기
 
-업로드는 지우지 않는 한 부하 볼륨에 쌓인다. 작업마다 mock 은 사진 0.8 MB, real + 스텁은 사진 0.8 MB + 스텁 GLB 1.5 MB 다. 30 GB 디스크를 사용률 50 %(0번)에서 시작하면 중단선 80 %까지 약 9 GB 가 남는다. 비우지 않고 A0~A3 을 이어 돌리면 업로드만 약 21.6 GB(6.7 + 1.6 + 6.1 + 7.2)라 세션 중간에 디스크 80 % 중단에 걸린다. 그래서 아래 지점마다 비운다. 예상량은 [scripts/load/README.md](../../scripts/load/README.md) '디스크와 VU' 의 값과 λ × 시간으로 계산한 [파생] 값이고, 측정값이 아니다.
+업로드는 지우지 않는 한 부하 볼륨에 쌓인다. 작업마다 mock 은 사진 0.8 MB, real + 스텁은 사진 0.8 MB + 스텁 GLB 1.5 MB 다. 30 GB 디스크를 사용률 50 %(0번)에서 시작하면 중단선 80 %까지 약 9 GB 가 남는다. 비우지 않고 A0\~A3 을 이어 돌리면 업로드만 약 21.6 GB(6.7 + 1.6 + 6.1 + 7.2)라 세션 중간에 디스크 80 % 중단에 걸린다. 그래서 아래 지점마다 비운다. 예상량은 [scripts/load/README.md](../../scripts/load/README.md) '디스크와 VU' 의 값과 λ × 시간으로 계산한 [파생] 값이고, 측정값이 아니다.
 
 | 순서 | 실행 | 예상 업로드 | 마지막으로 비운 뒤 누적 |
 |---|---|---|---|
@@ -440,7 +440,7 @@ wait $F3T; echo "f3_throttled exit $?"
 | 6 | A4 (작업 10건) | 0.1 GB 미만 | 0.1 GB 미만 |
 | 7 | G1 (ρ 4개, 594건) · G2 (c 3개, 882건) | 약 1.4 + 2.0 GB (작업당 2.3 MB) | 약 3.4 GB |
 | 8 | F1a·F1b(+ 뒤의 G1)·F2(스텁), F3·F4(mock) | 약 1 GB | 약 4.4 GB |
-| 2차 | 실제 GPU(G0·G1·과부하·G2·F1b-real·F2, 약 600건)와 F1a(스텁) | 약 1.5 GB (작업당 사진 0.17~0.21 MB + 크롭 PNG + GLB 약 1.32 MB) [파생]. 2026-11-18 실제: 540건(G0·G1·과부하 둘·준비 1건)에 디스크 사용 1.18 GB 증가(작업당 약 2.2 MB, 로그·Prometheus 포함) [실험 결과](`docs/perf/load/data/` 각 실행의 `vm/docker-stats-series.jsonl` df, 09:49→11:59 UTC) | 약 1.5 GB |
+| 2차 | 실제 GPU(G0·G1·과부하·G2·F1b-real·F2, 약 600건)와 F1a(스텁) | 약 1.5 GB (작업당 사진 0.17\~0.21 MB + 크롭 PNG + GLB 약 1.32 MB) [파생]. 2026-11-18 실제: 540건(G0·G1·과부하 둘·준비 1건)에 디스크 사용 1.18 GB 증가(작업당 약 2.2 MB, 로그·Prometheus 포함) [실험 결과](`docs/perf/load/data/` 각 실행의 `vm/docker-stats-series.jsonl` df, 09:49→11:59 UTC) | 약 1.5 GB |
 
 - **실행마다 먼저 본다**: `df -h /` 의 사용량 + 그 실행의 예상 업로드가 23 GB(30 GB 의 80 % − 1 GB, 로그·H2·`events.jsonl` 몫. 지금 48 GB 디스크면 약 37 GB)를 넘으면 표와 상관없이 먼저 비운다. 예를 들어 30 GB 디스크에서 A1 + A2(약 8.3 GB)를 잇달아 돌리려면 세션 시작 사용률이 약 49 % 이하여야 한다(48 GB 면 약 60 % 이하. 2026-11-18 에는 A1 뒤 비우지 않고 A2 를 돌려 최대 약 38 % 였다). 아니면 A2 앞에서도 비운다(A2 는 시드 실행이 자기 작업을 만들므로 빈 볼륨에서도 돈다. 비우기는 COMPLETED 시드 전에 한다).
 - **반복 사이에도 비운다.** 주요 단계를 3회 반복할 때(TRAFFIC_MODEL §9) A1 은 한 번에 약 6.7 GB 라 30 GB 디스크에서는 두 번이면 남은 여유를 넘는다(48 GB 면 시작 사용률에 따라 들어간다).
@@ -464,10 +464,10 @@ df -h /
 
 시험 중에 볼 것:
 
-- Grafana **Beside 운영**, `env = loadtest`: 5xx 비율, API p95, 대기열, @Async 실행기, 힙·CPU, 디스크 여유. 생성 성공률은 필터 없는 선(A)을 본다. '패스스루 제외' 선(B)은 FAILED 가 늘 `passthrough="false"` 로 태그되어 스텁 실행(G·F)에서는 맞지 않는다([deploy/README.md](../README.md) '모니터링'). 'JVM 힙' 패널의 'GC 뒤 살아 있는 데이터' 선(`jvm_gc_live_data_size_bytes`)은 G1 에서 0 에 머물러 'GC 뒤 힙 < 75 %' 판정에 쓰지 않는다: 판정은 `collect.py` 의 `prometheus/jvm_heap_after_gc.csv`(0~1)다(패널 고치기는 점검표 [계획]). 결과는 `collect.py` 로 남긴다.
+- Grafana **Beside 운영**, `env = loadtest`: 5xx 비율, API p95, 대기열, @Async 실행기, 힙·CPU, 디스크 여유. 생성 성공률은 필터 없는 선(A)을 본다. '패스스루 제외' 선(B)은 FAILED 가 늘 `passthrough="false"` 로 태그되어 스텁 실행(G·F)에서는 맞지 않는다([deploy/README.md](../README.md) '모니터링'). 'JVM 힙' 패널의 'GC 뒤 살아 있는 데이터' 선(`jvm_gc_live_data_size_bytes`)은 G1 에서 0 에 머물러 'GC 뒤 힙 < 75 %' 판정에 쓰지 않는다: 판정은 `collect.py` 의 `prometheus/jvm_heap_after_gc.csv`(0\~1)다(패널 고치기는 점검표 [계획]). 결과는 `collect.py` 로 남긴다.
 - VM 의 두 번째 ssh 창: `watch -n 10 'df -h / | tail -1; docker stats --no-stream --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"'`
 - 개발 PC: k6 클라이언트 CPU(70 % 넘으면 결과를 'T3 통과'로 쓰지 않는다), k6 메모리(필요량은 0번), `dropped_iterations`.
-- 중단 조건(오류 > 5 % 1분, 디스크 > 80 %)이면 Ctrl+C → '6. 복구'. A1~A4 는 오류만으로는 Ctrl+C 하지 않는다: 오류 기준·가드의 5xx 기준으로 스스로 멈춘 것은 예정된 끝이고, 부하가 멈춘 뒤 healthz 200·5xx 비율 0 이면 5번 수집 뒤 다음 실행('지키는 것' 의 중단 조건).
+- 중단 조건(오류 > 5 % 1분, 디스크 > 80 %)이면 Ctrl+C → '6. 복구'. A1\~A4 는 오류만으로는 Ctrl+C 하지 않는다: 오류 기준·가드의 5xx 기준으로 스스로 멈춘 것은 예정된 끝이고, 부하가 멈춘 뒤 healthz 200·5xx 비율 0 이면 5번 수집 뒤 다음 실행('지키는 것' 의 중단 조건).
 
 ## 5. 수집 → `docs/perf/load/data/<YYYY-MM-DD_HHMM>-<RUN_ID>/` (k6 실행마다 한 폴더)
 
@@ -622,7 +622,7 @@ df -h /                                                     # 사용률 확인
 
 | 상황 | 할 일 |
 |---|---|
-| 오류 > 5 % 가 1분 지속 · 디스크 > 80 % | k6 Ctrl+C → 6번 복구. 디스크가 문제면 수집 뒤 `docker volume rm beside-loadtest-storage`. A1~A4 의 오류는 Ctrl+C 대신 오류 기준·가드의 5xx 기준이 멈추게 두고, 멈춘 뒤 healthz 200·5xx 비율 0 이면 복구하지 않고 5번 수집 뒤 다음 실행('지키는 것' 의 중단 조건) |
+| 오류 > 5 % 가 1분 지속 · 디스크 > 80 % | k6 Ctrl+C → 6번 복구. 디스크가 문제면 수집 뒤 `docker volume rm beside-loadtest-storage`. A1\~A4 의 오류는 Ctrl+C 대신 오류 기준·가드의 5xx 기준이 멈추게 두고, 멈춘 뒤 healthz 200·5xx 비율 0 이면 복구하지 않고 5번 수집 뒤 다음 실행('지키는 것' 의 중단 조건) |
 | 부하 backend 가 응답 없음 · 메모리 부족으로 재시작 반복 | `$L logs --tail 200 backend` 를 `$OUT` 에 남기고 6번 복구 |
 | 2번에서 `beside-storage` 가 붙어 있음 | 바로 `$L stop backend` → 1번 백업에서 복원 여부 판단([deploy/README.md](../README.md) '백업'의 복원) → 덮어쓰기 명령(`-f deploy/docker-compose.loadtest.yml`)을 다시 확인 |
 | 운영으로 돌아갔는데 healthz 가 안 됨 | `$C logs --tail 200 backend`. DB 잠김이면 남은 컨테이너가 있는지 `docker ps -a` |

@@ -35,7 +35,7 @@ REDUNDANCY 6절 1-5(전환 훈련 D-1·D-3) 전의 준비 기록이다. 운영 V
 | 13:37 | 고친 `failover_vm.sh` DRY_RUN([failover-dry-run.log](failover-dry-run.log)) | 커밋·이미지·빌드 표시 통과, **tailnet 로그아웃이라 실제 실행이면 멈춤** |
 | 15:25 | 대기 VM Tailscale 상태 읽기 | 아직 `NeedsLogin`. 설정값은 호스트 이름 `beside-standby`, DNS 받지 않음 |
 | 15:27 무렵 | 사람: 첫 동기화(13:17~13:20) 때 만든 승인 주소를 팀 tailnet 계정으로 승인 | `beside-standby` = `100.84.254.122`. 운영 `beside-vm`(`100.98.76.5`)·Pod `beside-gpu`(`100.83.86.62`, 꺼짐)와 따로인 노드, 같은 tailnet 사용자, 태그 없음, 노드 키 만료 2027-05-25 15:27:38 UTC. 운영 노드는 그대로(같은 IP, 키 만료 2027-05-16) |
-| 15:28 | 두 VM 사이 `tailscale ping`(disco·TSMP)과 tailnet 위 TCP 22 | 양쪽 모두 내부 IP 로 직접 연결(`direct 10.178.0.4:41641`), disco 2~4 ms·TSMP 2~47 ms, 양방향 TCP 22 열림(두 VM 사이 22 번은 ACL 이 막지 않음. Pod 의 8002 번은 아래) |
+| 15:28 | 두 VM 사이 `tailscale ping`(disco·TSMP)과 tailnet 위 TCP 22 | 양쪽 모두 내부 IP 로 직접 연결(`direct 10.178.0.4:41641`), disco 2\~4 ms·TSMP 2\~47 ms, 양방향 TCP 22 열림(두 VM 사이 22 번은 ACL 이 막지 않음. Pod 의 8002 번은 아래) |
 | 15:28:47~15:29:28 | `DRY_RUN=1 bash scripts/failover_vm.sh --planned beside-vm beside-standby`([failover-dry-run-2.log](failover-dry-run-2.log)) | **점검 모두 통과**(`DRY_RUN: checks passed`): 같은 커밋 `a44b3ed`, 이미지·빌드 표시(13:35:38 UTC), tailnet `100.84.254.122` |
 
 로그에서 대기 VM 의 임시 외부 IP 와 tailnet 계정 이름(`<team>`)은 가렸다. 고정 IP·내부 IP·tailnet IP 는 그대로 두었다.

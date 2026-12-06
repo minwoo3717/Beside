@@ -44,10 +44,10 @@ GCP VM(Spring) ↔ Runpod Pod(추론 서비스)을 Pod 안 Tailscale(userspace)�
 
 - `deploy/runpod/install_animallift.sh` 를 Pod 에서 백그라운드로 돌려 497 s 에 끝났다: Miniforge 26.9.4-2 104 s, env(Python 3.10.20) 67 s, AnimalLift `5d364cf` 와 pip(torch 2.4.0+cu124) 약 300 s, 체크포인트 약 20 s. 디스크 conda 12 GB, AnimalLift 2.3 GB. torch 가 A40 을 `cuda 12.4` 로 인식.
 - `start_pod.sh` 를 다시 실행하자 "the inference service (pid 266) runs in passthrough mode, MODE is model - kill 266" 으로 멈췄다(리뷰에서 넣은 거부가 실제로 동작). 패스스루를 끄고 다시 띄우자 `model loaded in 31.3s on cuda`.
-- 공개 주소로 실제 사진 3장이 모두 COMPLETED, GLB 1,310,876~1,327,400 B, 삼각형 7,774. 모델 수치(inferMs 3.9~5.7 s, gpuPeakMB 5,120)와 작업 시간은 [exp-01](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md).
+- 공개 주소로 실제 사진 3장이 모두 COMPLETED, GLB 1,310,876\~1,327,400 B, 삼각형 7,774. 모델 수치(inferMs 3.9\~5.7 s, gpuPeakMB 5,120)와 작업 시간은 [exp-01](../../generation/experiments/2026-11-17_exp-01_baseline-runpod.md).
 - VM 의 `INFERENCE_BASE_URL` 은 그대로(Pod 의 100.x:8002). 스텁에서 바꾼 뒤 backend 는 다시 띄우지 않았다(같은 주소의 서비스만 바뀜).
 
-## Pod 끄기·다시 켜기와 디스코드 알림 (2026-11-17 17:35~17:40 UTC, 한국 11-18 02:35~02:40)
+## Pod 끄기·다시 켜기와 디스코드 알림 (2026-11-17 17:35\~17:40 UTC, 한국 11-18 02:35\~02:40)
 
 - 사용자 요청으로 API 로 Pod 를 **멈췄다**(`stop` → EXITED). 켜져 있던 시간 32,068 s(약 8시간 54분), 시간당 $0.59 로 약 $5.3(추정, Runpod 청구 내역은 늦게 반영된다). 이 Pod 는 볼륨 디스크 없이 네트워크 볼륨만 쓰므로 멈춘 동안 Pod 요금은 없고 볼륨 월 $2.10 만 나간다. conda·AnimalLift·체크포인트·Tailscale 상태는 모두 `/workspace` 에 있어 그대로다.
 - 지우지(terminate) 않고 멈춘 이유: 콘솔의 Start 한 번으로 같은 Pod·같은 100.x 로 돌아온다. 멈춘 Pod 는 원래 기계로만 돌아가므로 그 GPU 를 남이 쓰고 있으면 켜지지 않는다. 그때는 지우고 위 '구성'의 값(이미지, A40, EU-SE-1, 볼륨 `z4kgw4v5zi` 를 `/workspace` 에, env 토큰, `gpu.minCudaVersion 12.4`)으로 새로 만든다.

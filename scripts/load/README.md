@@ -5,7 +5,7 @@
 **상태**
 - 스크립트: **[구현됨]**. 단위 테스트(Python 120개, Node 96개)와 `node --check` 문법 검사를 통과했다. 개발 PC 에 설치한 k6 v2.3.0(아래 "k6 설치")으로 루프백에 짧고 줄인 실행을 돌려 스크립트 동작을 확인했다(A 는 로컬 mock jar, G·F 일부는 real,prod jar 와 패스스루 스텁, 가드·`collect.py` 는 대역 Prometheus — 아래 "k6 v2.3.0 에서 확인한 것"). 동작 확인용이며 용량 결과가 아니다.
 - 트래픽 모델: **[파생]** — `tiers.json` 의 **[가정]** 으로 계산한 값이다. 측정값이 아니다.
-- 측정: A0~A4 는 2026-11-18 VM 1차, 실제 GPU 의 G0r·G1r·G3r 는 같은 날 2차, G2r·F1b-real·F2-real 과 F1a(실제 Pod 를 스텁으로)는 2026-11-19 3차, 같은 Pod 의 c=1 과부하·c=2 와 F1b-real 다시(PR #11)·G0r(새 시작 기본값)는 2026-11-19 UTC 4차 **[실험 결과]**(`docs/perf/load/2026-11-18_vm-1st.md`, `2026-11-18_vm-2nd.md`, `2026-11-19_vm-3rd.md`, `2026-11-20_vm-4th.md`). A5·A6, 스텁 G1~G3, 스텁 F1~F5 는 **[계획]**.
+- 측정: A0\~A4 는 2026-11-18 VM 1차, 실제 GPU 의 G0r·G1r·G3r 는 같은 날 2차, G2r·F1b-real·F2-real 과 F1a(실제 Pod 를 스텁으로)는 2026-11-19 3차, 같은 Pod 의 c=1 과부하·c=2 와 F1b-real 다시(PR #11)·G0r(새 시작 기본값)는 2026-11-19 UTC 4차 **[실험 결과]**(`docs/perf/load/2026-11-18_vm-1st.md`, `2026-11-18_vm-2nd.md`, `2026-11-19_vm-3rd.md`, `2026-11-20_vm-4th.md`). A5·A6, 스텁 G1\~G3, 스텁 F1\~F5 는 **[계획]**.
 
 ## 파일
 
@@ -113,7 +113,7 @@ winget install --id GrafanaLabs.k6 --version 2.3.0 --source winget   # 확인한
 k6 version          # Windows 는 "k6.exe v2.3.0 (commit/e088784614, go1.26.8, windows/amd64)" 처럼 나온다
 ```
 
-Linux 의 k6 v2.3.0(linux/amd64)은 2026-11-18~19 VM 1~4차에서 Runpod CPU Pod 에 두고 썼다([vm-1st](../../docs/perf/load/2026-11-18_vm-1st.md) 1절). 새로 설치할 때는 k6 문서의 apt 저장소 절차를 따른다. 설치한 버전은 `collect.py --k6-version "$(k6 version)"` 로 run.json 에 남긴다.
+Linux 의 k6 v2.3.0(linux/amd64)은 2026-11-18\~19 VM 1\~4차에서 Runpod CPU Pod 에 두고 썼다([vm-1st](../../docs/perf/load/2026-11-18_vm-1st.md) 1절). 새로 설치할 때는 k6 문서의 apt 저장소 절차를 따른다. 설치한 버전은 `collect.py --k6-version "$(k6 version)"` 로 run.json 에 남긴다.
 
 ## 준비
 
