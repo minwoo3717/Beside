@@ -25,6 +25,7 @@ Beside 의 설계·계약·운영·측정 문서를 모은 폴더다. 보고서�
 | [asset/](asset/GLB_SPEC.md) | GLB 에셋 계약 `GLB_SPEC.md` |
 | `deploy/` | 배포 기록: 운영 VM 에 언제 무엇을 배포했는지 [DEPLOY_LOG.md](deploy/DEPLOY_LOG.md), [2026-11-13 GCP 첫 배포](deploy/2026-11-13_gcp-first-deploy.md), [2026-11-17 Runpod 연결](deploy/2026-11-17_runpod-connect.md). 절차는 루트 [../deploy/README.md](../deploy/README.md) |
 | `ops/` | 운영: [RUNBOOK](ops/RUNBOOK.md)(장애 대응), [SLO](ops/SLO.md), [REDUNDANCY](ops/REDUNDANCY.md)(이중화), [POSTMORTEM_TEMPLATE](ops/POSTMORTEM_TEMPLATE.md). 훈련 기록: [2026-11-20 장애 훈련](ops/2026-11-20_failure-drills.md), [2026-11-26 스테이징 훈련](ops/2026-11-26_staging-drills.md), [2026-11-26 계획 전환 훈련](ops/2026-11-26_failover-drills.md), [2026-11-27 backend 정지](ops/2026-11-27_backend-stop.md). 사후 분석 `postmortems/`, 원시 기록 [data/](ops/data/README.md) |
+| `media/` | 루트 README 첫 화면의 앱 시연 GIF [beside-demo.gif](media/beside-demo.gif)(320×694, 56.5 s, 약 21 MB) |
 | `perf/` | 성능: 백엔드 단독 성능 [README](perf/README.md)(보고서 PDF, `notes/`, `data/`), VM 부하 시험 `load/`(1~5차, 큐 상한, [TRAFFIC_MODEL](perf/load/TRAFFIC_MODEL.md), `data/`) |
 | `preprocess/` | [대표 사진 검사 첫 측정](preprocess/2026-11-05_photo-check.md)과 `data/` |
 | `review/` | [2026-10-31 전체 코드 리뷰](review/2026-10-31-code-review.md) |

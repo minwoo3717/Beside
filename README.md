@@ -1,4 +1,41 @@
+<div align="center">
+
 # Beside
+
+**사진 한 장으로 만드는 우리 아이 3D, AR 로 곁에 두기**
+
+<sub>중앙대학교 소프트웨어학부 캡스톤디자인 · 팀 Beside</sub>
+
+<br>
+
+<a href="unity/README.md"><img src="https://img.shields.io/badge/Unity_6-ARCore-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity 6 · ARCore"></a>&nbsp;<a href="unity/README.md"><img src="https://img.shields.io/badge/Android-API_34%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android API 34+"></a>&nbsp;<a href="backend/README.md"><img src="https://img.shields.io/badge/Spring_Boot-3.2-6DB33F?style=flat-square&logo=springboot&logoColor=white" alt="Spring Boot 3.2"></a>&nbsp;<a href="backend/README.md"><img src="https://img.shields.io/badge/Java-17-ED8B00?style=flat-square&logo=openjdk&logoColor=white" alt="Java 17"></a>&nbsp;<a href="generation/README.md"><img src="https://img.shields.io/badge/FastAPI-AnimalLift-009688?style=flat-square&logo=fastapi&logoColor=white" alt="FastAPI · AnimalLift"></a>&nbsp;<a href="deploy/README.md"><img src="https://img.shields.io/badge/GCP_VM-Runpod_A40-4285F4?style=flat-square&logo=googlecloud&logoColor=white" alt="GCP VM · Runpod A40"></a>
+
+<br><br>
+
+<img src="docs/media/beside-demo.gif" width="320" alt="Beside 앱 시연: 사진 고르기 → 3D 만드는 중 → 미리보기 → AR 바닥 찾기·배치 → 상호작용(부르기·앉아·쓰다듬기·이동) → 두 번째 강아지 → 저장한 강아지">
+
+<sub>앱 시연 — 사진 고르기 → 3D 만들기 → 미리보기 → AR 배치 → 상호작용 → 저장한 강아지</sub>
+
+<br><br>
+
+<table align="center">
+  <tr>
+    <th>📷 고르기</th>
+    <th>🧊 만들기</th>
+    <th>🐾 곁에 두기</th>
+  </tr>
+  <tr>
+    <td align="center">갤러리에서 고르거나<br>바로 촬영</td>
+    <td align="center">서버가 AnimalLift 로<br>3D 모델(GLB) 생성</td>
+    <td align="center">AR 바닥에 놓고<br>부르기 · 앉아 · 쓰다듬기 · 이동</td>
+  </tr>
+</table>
+
+[시스템 구성](#시스템-구성) · [주요 결과](#주요-결과) · [최종보고서](report/최종보고서.md) · [빠른 시작](#빠른-시작)
+
+</div>
+
+---
 
 사진 한 장으로 반려동물을 3D로 재현하고 AR로 곁에 두는 캡스톤 프로젝트다(중앙대학교 소프트웨어학부, 팀 Beside). 사진을 올리면 3D 모델(GLB)을 만들어 휴대폰 AR 화면에 놓고, 탭한 곳으로 걸어가게 하거나 상호작용 버튼으로 반응하게 할 수 있다. 이 리포에 앱 · 서버 · 3D 생성 · 운영 코드와 실험 기록, 보고서 · 발표 자료가 함께 있다.
 
@@ -75,7 +112,7 @@ Beside/
 ├─ LICENSE          팀 코드·문서: All rights reserved (캡스톤 평가·열람용 공개)
 ├─ THIRD_PARTY_NOTICES.md  외부 구성요소(글꼴·플러그인·Unity 샘플·소리·사진·모델)의 출처와 라이선스
 ├─ report/          보고서·발표 자료 — 최종보고서, 슬라이드 초안, 측정표, 발표 근거표, 멘토링 대응
-├─ docs/            색인 docs/README.md — CONTRACT.md(계약 통합본), 아키텍처, 단계별 계획·점검표, openapi.yaml, GLB 에셋 계약, 측정 항목, 운영(ops)·성능(perf) 기록
+├─ docs/            색인 docs/README.md — CONTRACT.md(계약 통합본), 아키텍처, 단계별 계획·점검표, openapi.yaml, GLB 에셋 계약, 측정 항목, 운영(ops)·성능(perf) 기록, 이 README 첫 화면 시연 GIF(media/)
 ├─ backend/         Spring Boot 3.2 / Java 17 — API v0(동결)·v1, Mock/Real 워커, 브라우저 Mock UI
 ├─ unity/           Unity 6 Android AR 앱 (앱 코드는 Assets/Beside, 셸 털·털 측정 도구 FurLab), 문서 docs/·앱 실험 기록 experiments/
 ├─ generation/      3D 생성 트랙 — FastAPI 추론 서비스(AnimalLift), GLB 변환·리깅·평가 도구, 실험 기록 experiments/
