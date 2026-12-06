@@ -31,7 +31,7 @@
   </tr>
 </table>
 
-[시스템 구성](#시스템-구성) · [주요 결과](#주요-결과) · [최종보고서](report/최종보고서.md) · [빠른 시작](#빠른-시작)
+[시스템 구성](#시스템-구성) · [주요 결과](#주요-결과) · [최종 보고서](report/Beside_최종_보고서.md) · [매뉴얼](report/Beside_매뉴얼_보고서.md) · [빠른 시작](#빠른-시작)
 
 </div>
 
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | 이민우 | minwoo3717 | 643 | Backend 전부 · 추론 서비스 서버 쪽 · 배포 운영 · 측정 대부분 · 계약·문서·보고서 · Unity 일부, PR 52개 중 51개 병합 |
 | 정병학 | Iceagest | 7 (+ `Unity` 브랜치 3개) | Unity 앱 첫 구현과 기기 확인 · AnimalLift 첫 연동(추론 실행·GLB 변환·자동 리깅) · 셸 털 · 털 측정과 3D 생성 조사 |
-| 이상헌 | sangheon55 | 3 (+ 열린 PR #54 에 1) | 3D 결과 고치기 실험(보정·디퓨전·TripoSG) · 보고서 폴더 정리 |
+| 이상헌 | sangheon55 | 3 | 3D 결과 고치기 실험(보정·디퓨전·TripoSG) · 보고서 폴더 정리 |
 
 **이민우**
 - Backend: Spring API v0·v1, 작업 상태 머신·저장·H2, Mock·Real 워커, 계약 테스트, 브라우저 Mock UI, 사진 전처리(ONNX: 여러 마리 거절·배경 제거·품질 검사). 계약 안건 #1~#23 결정과 `api-v1.0`~`v1.2`.
@@ -70,8 +70,7 @@
 
 **이상헌**
 - [3D 결과 고치기 실험 묶음](generation/experiments/2026-11-02_animallift-refine-eval.md)(2026-11-02~12-02): 정리본 · 기록 원본 31개 · 결과 CSV · 그림, 실험별 13개 폴더로 정리, PR #51 병합.
-- 2026-12-03 합성 쌍둥이 보정(c2) · 3DDogs 디퓨전(c3) 결과(`docs/gen-twins-refine-d3d-c3-2026-12-03` 브랜치, 열린 PR #54 — main 에는 아직 없음).
-- 보고서·발표 문서를 `docs/report/` → [report/](report/README.md) 로 옮기고 README 를 제출용으로 다시 씀(2026-12-02).
+- 보고서·발표 문서를 `docs/report/` → [report/](report/README.md) 로 옮김(2026-12-02).
 - 고개 따라보기 `PetLookAt` 원본: 이상헌이 자기 리포 `sangheon55/beside` 에 올린 코드를 정병학이 PR #49 에서 앱에 가져와 붙였다([unity/CHANGELOG.md](unity/CHANGELOG.md) 2026-12-01).
 
 ## 한눈에
@@ -124,7 +123,7 @@ Unity 는 Spring API 계약(v1)만 보고 Python 서비스를 직접 부르지 �
 
 ## 보고서 · 발표 자료
 
-[report/](report/README.md) — [최종보고서](report/최종보고서.md), [슬라이드 초안](report/2026-11-27_slides-outline.md), [발표 수치와 측정표](report/2026-11-27_measurements.md), [발표 근거표](report/2026-11-30_claims-check.md), [멘토링 대응](report/2026-11-25_mentoring-response.md), [Grafana 캡처 목록](report/2026-11-29_grafana-capture-list.md).
+[report/](report/README.md) — [최종 보고서(제출본)](report/Beside_최종_보고서.md), [매뉴얼 보고서](report/Beside_매뉴얼_보고서.md), [최종보고서 상세판](report/최종보고서.md), [슬라이드 초안](report/2026-11-27_slides-outline.md), [발표 수치와 측정표](report/2026-11-27_measurements.md), [발표 근거표](report/2026-11-30_claims-check.md), [멘토링 대응](report/2026-11-25_mentoring-response.md), [Grafana 캡처 목록](report/2026-11-29_grafana-capture-list.md).
 
 ## 폴더 구조
 
