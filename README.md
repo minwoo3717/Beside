@@ -43,13 +43,36 @@
 
 표기: **[구현됨]** 코드·테스트가 리포에 있고 실행된다 / **[실험 결과]** 측정값과 조건이 기록돼 있다 / **[계획]** 아직 안 했다. Unity 트랙은 기기 확인 여부를 **[검증됨]** · **[미검증]** 으로 따로 적는다. 보조 표기까지 모은 정의는 [docs/README.md](docs/README.md).
 
-## 팀
+## 팀 · 실제로 한 일
 
-| 이름 | 트랙 · 맡은 일 |
-|---|---|
-| 이민우 | Backend(Spring) · 아키텍처 · 배포 운영 |
-| 이상헌 | 3D Generation(AnimalLift) |
-| 정병학 | Unity(Android AR) |
+계획([docs/PLAN.md](docs/PLAN.md))은 Backend · Unity · 3D Generation 세 트랙을 한 사람씩 맡는 것이었지만, 실제 일은 아래처럼 나뉘었다. git 커밋 작성자 기준이다(2026-12-06 `origin/main`, 병합 커밋 제외, 다른 브랜치에서 옮겨 온 작업은 원래 작성자에게 적음). 측정은 아래에 따로 적은 것 말고는 이민우가 했다. 커밋 수는 일의 양이 아니라 누가 리포에 올렸는지이고, AI 도구를 쓴 방식은 아래 'AI 도구 사용' 절에 있다.
+
+| 이름 | GitHub | main 커밋 | 주로 한 일 |
+|---|---|---|---|
+| 이민우 | minwoo3717 | 643 | Backend 전부 · 추론 서비스 서버 쪽 · 배포 운영 · 측정 대부분 · 계약·문서·보고서 · Unity 일부, PR 52개 중 51개 병합 |
+| 정병학 | Iceagest | 7 (+ `Unity` 브랜치 3개, 이민우가 PR #29 로 옮김) | Unity 앱 첫 구현과 기기 확인 · AnimalLift 첫 연동(추론 실행·GLB 변환·자동 리깅) · 셸 털 · 털 측정과 3D 생성 조사 |
+| 이상헌 | sangheon55 | 3 (+ 열린 PR #54 에 1) | 3D 결과 고치기 실험(보정·디퓨전·TripoSG) · 보고서 폴더 정리 |
+
+**이민우**
+- Backend: Spring API v0·v1, 작업 상태 머신·저장·H2, Mock·Real 워커, 계약 테스트, 브라우저 Mock UI, 사진 전처리(ONNX: 여러 마리 거절·배경 제거·품질 검사). 계약 안건 #1~#23 결정과 `api-v1.0`~`v1.2`.
+- 추론 서비스 서버 쪽: `/infer` 업로드 모드·토큰, 취소·정리(PR #11), `/healthz` 감시 필드, 요청별 시간·로그·트레이스, 리깅 템플릿 정점 번호 맞추기(PR #30), 털 맵을 GLB 안에 넣기(PR #25), 정병학 브랜치의 털 맵·텍스처 채우기를 main 변환기에 맞춰 다시 씀.
+- 배포·운영: GCP VM · Caddy · Runpod Pod · Tailscale, 백업·감시·알림·Grafana·Tempo, 장애 훈련 18가지, 이중화 Phase 1 과 계획 전환 훈련, 배포 동결 `demo-1204`.
+- 측정: AnimalLift 베이스라인 exp-01, exp-02~04(입력·텍스처 A/B), 운영 GLB 검사, 기기 측정 세션 8회, VM 부하 시험 1~5차, 백엔드 단독 성능, 사진 전처리 검사.
+- Unity: 계약 DTO·뼈대(10월), 정병학의 `Unity` 브랜치(셸 털 v2·FurLab·그림자 바닥면)를 main 구조로 옮김(PR #29), 큐 상한 화면·취소, 제품 이벤트·trace, 디자인 UI 시안 E(PR #31), 탭한 곳으로 걸어가기(PR #47), 시연 빌드.
+- 문서·보고서: 계약·아키텍처·계획·점검표, 최종보고서·슬라이드 초안·측정표·발표 근거표·멘토링 대응.
+
+**정병학**
+- Unity 앱 첫 구현(PR #1, 2026-10-14): AR 바닥 인식·가운데 배치, API 클라이언트·작업 관리, 런타임 GLB 로더, 셸 털 첫 판, 갤러리 선택, 애니메이션 재생, 앱 측정(metrics), 디자인 UI 화면.
+- 같은 PR #1 의 3D 생성 첫 판: AnimalLift 실행기(`animallift_runner.py`), GLB 변환기(`convert_asset.py`), 자동 리깅(`rig_transfer.py`), WSL 실행 스크립트.
+- `Unity` 브랜치(2026-11-17, PR #29 로 main 에): 셸 털 v2 · 그림자 바닥면 · 털 측정 도구 FurLab, 변환기의 가이드 텍셀 털 맵(코·발바닥 털 제거)과 텍스처 배경 채우기(`BESIDE_HAIR_META` · `--pad-texture` 의 원본), [털 렌더링 성능 측정](unity/experiments/README.md)(SM-S947N)과 분석 스크립트, [3D 생성 모델 비교](generation/experiments/2026-11-04_model-comparison.md) · [AnimalLift 강건성](generation/experiments/2026-11-05_animallift-robustness.md) · [같은 개 일관성](generation/experiments/2026-11-05_animallift-consistency.md) 조사.
+- 기기 확인과 고침: PR #39(털 렌더링·저장한 강아지·촬영 화면, 2026-11-27), PR #44(홈 예시 아이콘·핀치 확대 제거·앱 아이콘, 11-28), `metrics.csv` 작업당 한 줄(11-23).
+- PR #49(2026-12-01): 상호작용 버튼 · 엎드리기 · 짖기 · 고개 따라보기, 탭한 곳으로 걸어가기 기기 확인 [검증됨].
+
+**이상헌**
+- [3D 결과 고치기 실험 묶음](generation/experiments/2026-11-02_animallift-refine-eval.md)(2026-11-02~12-02): 정리본 · 기록 원본 31개 · 결과 CSV · 그림, 실험별 13개 폴더로 정리, PR #51 병합.
+- 2026-12-03 합성 쌍둥이 보정(c2) · 3DDogs 디퓨전(c3) 결과(`docs/gen-twins-refine-d3d-c3-2026-12-03` 브랜치, 열린 PR #54 — main 에는 아직 없음).
+- 보고서·발표 문서를 `docs/report/` → [report/](report/README.md) 로 옮기고 README 를 제출용으로 다시 씀(2026-12-02).
+- 고개 따라보기 `PetLookAt` 원본(본인 리포 `sangheon55/beside`, 정병학이 PR #49 에서 옮김 — [unity/CHANGELOG.md](unity/CHANGELOG.md) 2026-12-01).
 
 ## 한눈에
 
