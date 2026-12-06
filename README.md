@@ -57,7 +57,7 @@
 - Backend: Spring API v0·v1, 작업 상태 머신·저장·H2, Mock·Real 워커, 계약 테스트, 브라우저 Mock UI, 사진 전처리(ONNX: 여러 마리 거절·배경 제거·품질 검사). 계약 안건 #1~#23 결정과 `api-v1.0`~`v1.2`.
 - 추론 서비스 서버 쪽: `/infer` 업로드 모드·토큰, 취소·정리(PR #11), `/healthz` 감시 필드, 요청별 시간·로그·트레이스, 리깅 템플릿 정점 번호 맞추기(PR #30), 털 맵을 GLB 안에 넣기(PR #25).
 - 배포·운영: GCP VM · Caddy · Runpod Pod · Tailscale, 백업·감시·알림·Grafana·Tempo, 장애 훈련 18가지, 이중화 Phase 1 과 계획 전환 훈련, 배포 동결 `demo-1204`.
-- 측정: AnimalLift 베이스라인 exp-01, exp-02~04(입력·텍스처 A/B), 운영 GLB 검사, 기기 측정 세션 8회, VM 부하 시험 1~5차, 백엔드 단독 성능, 사진 전처리 검사.
+- 측정: AnimalLift 베이스라인 exp-01, exp-02\~04(입력·텍스처 A/B), 운영 GLB 검사, 기기 측정 세션 8회, VM 부하 시험 1\~5차, 백엔드 단독 성능, 사진 전처리 검사.
 - Unity: 계약 DTO·뼈대(10월), 큐 상한 화면·취소, 제품 이벤트·trace, UI 개선: 디자인 UI 시안 E — 지금 화면 7개(PR #31), 탭한 곳으로 걸어가기(PR #47), 시연 빌드.
 - 문서·보고서: 계약·아키텍처·계획·점검표, 최종보고서·슬라이드 초안·측정표·발표 근거표·멘토링 대응.
 
@@ -103,7 +103,7 @@ Unity 는 Spring API 계약(v1)만 보고 Python 서비스를 직접 부르지 �
 
 | 항목 | 결과 | 출처 |
 |---|---|---|
-| 생성 시간 (Runpod A40, 표본 4건) | **[실험 결과]** `inferMs` 3.9~5.7 s, `convertMs` 0.85~1.1 s, `gpuPeakMB` 5,120(1건), 삼각형 7,774, GLB 약 1.3 MB. 공개 주소로 잰 전체는 12~16 s 이고, 서버 처리 시간이 모델보다 5~7 s 긴 것은 VM ↔ Pod 중계 전송으로 본다(따로 재지 않음) | [exp-01](generation/experiments/2026-11-17_exp-01_baseline-runpod.md) |
+| 생성 시간 (Runpod A40, 표본 4건) | **[실험 결과]** `inferMs` 3.9\~5.7 s, `convertMs` 0.85\~1.1 s, `gpuPeakMB` 5,120(1건), 삼각형 7,774, GLB 약 1.3 MB. 공개 주소로 잰 전체는 12\~16 s 이고, 서버 처리 시간이 모델보다 5\~7 s 긴 것은 VM ↔ Pod 중계 전송으로 본다(따로 재지 않음) | [exp-01](generation/experiments/2026-11-17_exp-01_baseline-runpod.md) |
 | 앱 기기 측정 (SM-S947N, 8회) | **[실험 결과]** `e2eMs` 중앙값 21,121 ms, `avgFps` 8회 모두 30.0(Android 기본 상한으로 봄) | [기기 세션 기록](docs/ops/data/2026-11-29_device-session/README.md) |
 | GLB 검사 | **[실험 결과]** 운영 GLB 3종(정적·털 맵·리깅) gltf-validator 오류 0·경고 0, GLB_SPEC 기준 7개 통과 | [glb-validator](generation/experiments/2026-11-27_glb-validator.md) |
 | 텍스처 패딩 | **[실험 결과]** `seamGreenRatio@mip2` 0.075 → 0.025 (12장 모두 나아짐) | [exp-04](generation/experiments/2026-11-26_exp-04_ab-input-texture.md) |

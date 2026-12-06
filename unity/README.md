@@ -314,7 +314,7 @@ AnimalLift(SMAL 계열 canonical 메시) 출력에 SMAL 뼈대·웨이트를 입
 
 | 항목 | 값 |
 |---|---|
-| 뼈대 | 36개 (Root, Pelvis, Spine1~5, Chest, 네 다리 각 4, Neck, Head, Jaw, Tail1~7, Ear_L/R) |
+| 뼈대 | 36개 (Root, Pelvis, Spine1\~5, Chest, 네 다리 각 4, Neck, Head, Jaw, Tail1\~7, Ear_L/R) |
 | 클립 | `Idle`(4 s, 반복) · `Walk`(1 s, 반복, 제자리) · `TailWag`(0.5 s, 반복) · `HeadTilt`(3 s, 1회 후 Idle) · `Sit`(3 s, 1회 후 Idle). 앱은 `Sit`·`TailWag` 을 자체 클립으로 바꾼다(2026-12-01, `RuntimeModelLoader.ReplaceSit`·`ReplaceTailWag`) |
 | 정점당 뼈 | 최대 4 (Unity 기본 Skin Weights 와 호환) |
 | 좌표 | 머리 +Z, 발바닥 y = 0, 최장 축 1 m (GLB_SPEC 정규화) → 앱 Model Facing PlusZ, LongestAxis 0.6 |

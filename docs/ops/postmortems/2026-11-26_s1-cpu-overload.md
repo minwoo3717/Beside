@@ -5,7 +5,7 @@
 | 항목 | 내용 |
 |---|---|
 | 종류 | 훈련(스테이징 복제본 `beside-staging`) |
-| 날짜·창 | 2026-11-25 17:43~18:22 UTC (한국 11-26 02:43~03:22) |
+| 날짜·창 | 2026-11-25 17:43\~18:22 UTC (한국 11-26 02:43\~03:22) |
 | 환경 | 스냅샷 `beside-vm-standby-20261125-172254`(main `d5f4a32`), `mock,prod` + `METRICS_ENV=prod`, 부하 발생기 같은 zone(RTT 4.49 ms) |
 | 데이터 | [s1a](../../perf/load/data/2026-11-25_1743-s1a/), [s1b](../../perf/load/data/2026-11-25_1809-s1b/), [../data/2026-11-26_staging-drills/](../data/2026-11-26_staging-drills/) |
 
@@ -24,8 +24,8 @@
 | 17:59:05 | 18,000명 유지 시작 | k6 |
 | 18:00 | Spring 폴링 p95 0.53 s, VM 부하 평균 18.9 | Prometheus, docker stats |
 | **18:00:47** | **📈 대기 중 작업 19건 이상 5분** | Grafana → 수집기 |
-| 18:02~18:04 | 폴링 p95 1.1~1.96 s, 부하 평균 34~42, CPU 유휴 0 % | Prometheus, top·vmstat |
-| 18:03 | 원인: backend 85~117 %·Caddy 36~57 % CPU, kswapd, Caddy 1.52 GiB(상한 안) | top, docker stats |
+| 18:02\~18:04 | 폴링 p95 1.1\~1.96 s, 부하 평균 34\~42, CPU 유휴 0 % | Prometheus, top·vmstat |
+| 18:03 | 원인: backend 85\~117 %·Caddy 36\~57 % CPU, kswapd, Caddy 1.52 GiB(상한 안) | top, docker stats |
 | 18:08~18:09 | 완화: 큐 상한 19 로 backend 다시 띄움 | compose |
 | 18:09:24~18:21 | 재시험 s1b(12,600·18,000명) | k6 |
 

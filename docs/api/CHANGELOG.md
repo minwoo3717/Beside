@@ -103,7 +103,7 @@ v1.0 몫은 위 'v1.0 — 2026-11-21 확정'(태그 `api-v1.0`), v1.1 몫은 위
 멘토링(2026-11-25 '로깅·트레이싱·모니터링') 보강 계획(obs-wave3)에서 사용자가 정했다(2026-11-27, 11-21·#24 와 같은 방식의 사용자 결정). 기존 필드 이름·타입·enum 값·상태 코드는 그대로이고 [openapi.yaml](openapi.yaml) `info.version` 은 1.2.0 그대로 둔다(태그를 올릴 때 1.3.0).
 
 - 추가(선택 요청 헤더): W3C `traceparent`. 앱은 작업 업로드·retry·cancel·GLB 내려받기에 `00-<흐름의 X-Request-Id 32자 hex>-<16자 hex>-01` 을 보낼 수 있다. backend 는 그 trace 에 이어 붙이고, 그 요청이 시작한 작업 실행(`beside.job.run`)도 같은 trace 에서 요청 span 의 자식이 된다(flags `00` 이면 예전처럼 따로 된 trace + 링크). 헤더가 없어도 작업 실행은 업로드 요청의 trace 안에 있다. 응답·상태 코드는 그대로이고 계약 테스트는 헤더를 비교하지 않는다(`info.description`).
-- 추가(`ProductEvent.name` enum, 12 → 15): `app_error`(`kind` exception|error|assert, `sig` 0~2147483647 — 메시지 원문은 보내지 않음), `saved_dog_open`(`ok`, `from` home|ar, `count` 0~50, `ageDays` 0~3650, `loadMs` 0~600000), `saved_dog_change`(`action` saved|replaced|skipped|edited|deleted, `count` 0~50). 모르는 이름을 버리는 옛 서버에서도 앱은 깨지지 않는다.
+- 추가(`ProductEvent.name` enum, 12 → 15): `app_error`(`kind` exception|error|assert, `sig` 0\~2147483647 — 메시지 원문은 보내지 않음), `saved_dog_open`(`ok`, `from` home|ar, `count` 0\~50, `ageDays` 0\~3650, `loadMs` 0\~600000), `saved_dog_change`(`action` saved|replaced|skipped|edited|deleted, `count` 0\~50). 모르는 이름을 버리는 옛 서버에서도 앱은 깨지지 않는다.
 - 추가(`ProductEvent.screen` enum, 8 → 10): `library`(저장한 강아지), `camera`(촬영 화면) — PR #39(2026-11-27)로 앱에 생긴 화면. 그 전 서버는 이 값만 버렸다.
 - 추가(props): `model_placed` 에 `again`(bool, 같은 모델 두 번째 배치부터 true)·`source`(job|library).
 - 뜻 변경(이름·형태 그대로): `model_placed` 는 작업의 첫 배치만이 아니라 **모든 배치**다(`again`·`source` 로 가른다). 그래서 퍼널 마지막 단계는 `source` 가 `library` 가 아닌 `model_placed` 만 센다. 옛 앱(첫 배치만, `source` 없음)의 이벤트도 이 정의 안에 들어간다.

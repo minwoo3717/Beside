@@ -57,7 +57,7 @@
 
 ## 구현 (Drive 캡스톤1/캡스톤1/eval)
 - 코드: metrics.py, gt_convert.py, repose.py, make_poses.py, blender_render.py, find_dogs.py(저작자 기록), package_results.py, evaluate.py, smal_rig.py + assets, run_eval.ipynb(rclone, 확정 규칙·확인 그림·동결), diffusion_edit.py, diffusion_pilot.ipynb, run_conditions.py, run_conditions.ipynb, README.md.
-- 순서: run_eval 1~3(정답·입력, 확정·동결) → diffusion_pilot 8 → run_conditions(시범 → 전체) → run_eval 5~6(평가).
+- 순서: run_eval 1\~3(정답·입력, 확정·동결) → diffusion_pilot 8 → run_conditions(시범 → 전체) → run_eval 5\~6(평가).
 - 정답 = 원래 공개 모델을 기본 자세로 푼 것(repose, 텍스처 유지). 자세 맞출 때 귀·입 관절 고정.
 - 입력 자세: Dog_07 서 있음, Dog_09 앉음, Dog_05 누움의 SMAL 자세, 루트·귀·입 관절 0. 렌더: 털 가닥 없이, 평가 512px 6방향, 입력 1024px front34·side.
 

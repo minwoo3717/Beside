@@ -24,13 +24,13 @@
 | backend 이미지 첫 빌드 | 145 s, 582 MB | VM 에서 `compose build backend`, Gradle 캐시 없음 |
 | 스텁 이미지 빌드 | 19 s, 248 MB | `python:3.12-slim` + requirements |
 | 전처리 모델 받기 | 7 s(210 MB) | `fetch_models.sh`, sha256 통과 |
-| backend 기동 → healthy | 23~24 s | Spring `Started ... in 14.9 s`(재부팅 직후 19.7 s), YOLOX 준비 1.2~1.3 s, U2Net 4.0~4.1 s |
+| backend 기동 → healthy | 23\~24 s | Spring `Started ... in 14.9 s`(재부팅 직후 19.7 s), YOLOX 준비 1.2\~1.3 s, U2Net 4.0\~4.1 s |
 | 인증서 발급 | 12 s | Caddy 첫 기동 → `certificate obtained successfully` |
 | healthz(밖에서) | 34~54 ms | 개발 PC, 요청마다 새 TLS 연결, 5회 |
 | 전체 흐름(밖에서) | 업로드 971 / 1085 ms, 대기 2839 / 2797 ms, 다운로드 224 / 187 ms | `dog.jpg`, `dog-single-black.jpg`(재부팅 뒤). 업로드에 대표 사진 검사 포함 |
 | 전체 흐름(VM 안) | 업로드 652 ms, 대기 3184 ms, 다운로드 48 ms | compose 망 안의 컨테이너에서 `dog.jpg` |
-| 크롭+배경 제거 | 1934~2577 ms(검출 328~425, 분할 1455~1900) | 4건, `CutoutStage` 로그 |
-| 메모리 | backend 1.48~1.56 GiB / 한도 3 GiB, caddy 55 MiB, 스텁 36~61 MiB, VM 사용 2.2 GB / 7.7 GiB, 스왑 0 | 작업 1~5건 뒤 `docker stats` |
+| 크롭+배경 제거 | 1934\~2577 ms(검출 328\~425, 분할 1455\~1900) | 4건, `CutoutStage` 로그 |
+| 메모리 | backend 1.48\~1.56 GiB / 한도 3 GiB, caddy 55 MiB, 스텁 36\~61 MiB, VM 사용 2.2 GB / 7.7 GiB, 스왑 0 | 작업 1\~5건 뒤 `docker stats` |
 | 디스크 | 8.4 GB / 48 GB | 이미지 0.9 GB, 빌드 캐시 2.1 GB |
 | 재부팅 | 공개 healthz 끊김 50 s, 컨테이너 3개 자동 복구, 인증서 재발급 없음 | `systemctl reboot`(보안 업데이트 5개 적용 뒤) |
 | `scripts/deploy_vm.sh beside-gcp` | 4 s, [4/4] healthz 통과 | 바뀐 코드 없음(캐시 빌드, 재생성 없음) |
@@ -61,6 +61,6 @@
 | 공개 400 메시지에 Java 예외 클래스 이름 | 재현, 낮음 | backend 수정 **[계획]** |
 | Docker·containerd 는 무인 업데이트 대상 아님, 백업이 같은 디스크, Caddy 정지 10 s 넘김(SIGKILL), pids 제한 없음 | 재현, 낮음~정보 | [CHECKLIST](../CHECKLIST.md) 에 남김 **[계획]** |
 
-## 사고: 약 1분 중단 (01:08~01:09, 16:08~16:09Z)
+## 사고: 약 1분 중단 (01:08\~01:09, 16:08\~16:09Z)
 
 `deploy/docker-compose.yml` 은 `name: beside` 로 프로젝트 이름을 고정한다. 비밀번호 도구를 시험하려고 compose 파일을 `/tmp` 에 복사해 돌렸더니 그 복사본이 실제 서버의 caddy·backend 를 시험 설정(빈 모델 폴더, 예시 도메인)으로 다시 만들었다. `~/Beside` 에서 `up -d` 로 바로 복구했고 볼륨(데이터·인증서)은 그대로였다. 도구(`deploy/set_basic_auth.sh`)는 떠 있는 caddy 가 같은 체크아웃의 것일 때만 다시 만들게 고쳤고, 이름이 같은 별도 시험 프로젝트로 확인했다. 운영 규칙은 deploy/README 'GCP 메인 서버'의 주의.

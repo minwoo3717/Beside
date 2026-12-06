@@ -80,7 +80,7 @@
 | 17 | 운영에 알림을 깔았다 | Grafana 알림 공급 파일 18개 | [적용] | [docs/ops/data/2026-11-27_obs-wave3-apply/README.md:25](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) |
 | 17 | 문의 번호 하나로 앱 → 서버 → GPU 가 한 trace | span 21개 | [실험 결과] | [docs/ops/data/2026-11-27_obs-wave3-apply/README.md:44](../docs/ops/data/2026-11-27_obs-wave3-apply/README.md) |
 | 17 | 스테이징에서 터뜨려 본 첫 감지 | 과부하 1분 42초, backend 앞 지연 3분 35초(옛 규칙은 감지 없음) | [실험 결과] | [docs/ops/2026-11-26_staging-drills.md:27](../docs/ops/2026-11-26_staging-drills.md) |
-| 18 | 대기 VM 으로 계획 전환 끊김 | 넘기기 65.0~68.1 s, 되돌리기 63.0~64.1 s | [실험 결과] | [docs/ops/2026-11-26_failover-drills.md:33](../docs/ops/2026-11-26_failover-drills.md) |
+| 18 | 대기 VM 으로 계획 전환 끊김 | 넘기기 65.0\~68.1 s, 되돌리기 63.0\~64.1 s | [실험 결과] | [docs/ops/2026-11-26_failover-drills.md:33](../docs/ops/2026-11-26_failover-drills.md) |
 | 18 | 계획 전환에서 잃은 작업 | RPO 0 | [실험 결과] | [docs/ops/2026-11-26_failover-drills.md:85](../docs/ops/2026-11-26_failover-drills.md) |
 | 18 | 훈련에서 찾은 정지 SIGKILL 을 고쳤다 | 운영 정지 1.18 s, 종료 코드 143 | [실험 결과] | [docs/ops/2026-11-27_backend-stop.md:83](../docs/ops/2026-11-27_backend-stop.md) |
 | 20 | 서버가 내는 GLB 가 표준에 맞는다 | 리깅 + 털 맵 GLB 2,100,924 B, validator 오류 0 | [실험 결과] | [generation/experiments/2026-11-27_glb-validator.md:25·42](../generation/experiments/2026-11-27_glb-validator.md) |

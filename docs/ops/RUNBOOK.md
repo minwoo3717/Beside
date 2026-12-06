@@ -9,7 +9,7 @@
   - [적용] 운영에 켜 두었다.
   - [실험 결과] 훈련에서 쟀다. [실험 결과 2차] 대응을 배포한 뒤 2차 확인 창(2026-11-20 05:37~05:53 UTC)에서 쟀다.
   - [계획] 하지 않음.
-- 대응 코드(R1~R7, FD18 알림)는 PR #20 으로 main(`ce1a685`)에 들어갔다. 적용은 2026-11-20 에 나눠서 했다: 버킷·백업 타이머·메타데이터 차단(R1)과 스냅샷 일정(R2)은 1차 훈련 전후에, 배포(backend 의 R1 매시 백업·R6·FD18 알림, Caddy 의 R5)는 05:32~05:33 UTC, VM 감시(R4)는 05:34 UTC 에 했다. R3 는 [계획]. R7 은 VM 이 아니라 Pod 쪽이고, main 의 `start_pod.sh` 로 Pod 를 켤 때마다 들어간다.
+- 대응 코드(R1\~R7, FD18 알림)는 PR #20 으로 main(`ce1a685`)에 들어갔다. 적용은 2026-11-20 에 나눠서 했다: 버킷·백업 타이머·메타데이터 차단(R1)과 스냅샷 일정(R2)은 1차 훈련 전후에, 배포(backend 의 R1 매시 백업·R6·FD18 알림, Caddy 의 R5)는 05:32\~05:33 UTC, VM 감시(R4)는 05:34 UTC 에 했다. R3 는 [계획]. R7 은 VM 이 아니라 Pod 쪽이고, main 의 `start_pod.sh` 로 Pod 를 켤 때마다 들어간다.
 - 남은 장애 고침(FD16b·FD5·FD4·FD9)은 PR #22 로 main(`7230dea`)에 들어갔고, 2026-11-20 15:50:40~15:53:14 UTC 에 VM 에 배포, 15:53 UTC 에 VM 감시(🧱 가 든 판)를 다시 설치했다 [적용]. 추론 서비스의 healthz `instanceId` 는 Pod 쪽이라 Pod 를 main 으로 다시 켤 때 들어간다. 2026-11-25 확인: 5차 부하 시험(2026-11-21)에서 Pod 를 main `fe10683` 으로 켜 `instanceId` 를 받았고, FD16b·FD5·FD9 를 다시 재현했다 [실험 결과] ([5차 7절](../perf/load/2026-11-21_vm-5th.md)). 단 운영 backend 가 아니라 훈련 backend 에서 했고, 알림(🧱 포함)은 팀 채널이 아니라 VM 안 훈련 수집기(`drill-hook`)로 갔다. FD4 는 다시 재현하지 않았다 [계획].
 - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 2026-11-21 01:07 UTC main `fe10683` 배포로 운영 VM 에 들어갔다 [적용]([5차 부하 시험](../perf/load/2026-11-21_vm-5th.md) 1절). 그 전 운영은 600 s 였다.
 
@@ -118,7 +118,7 @@
 운영 VM `beside-vm`(zone a)이 살아 있을 때 대기 VM `beside-standby`(zone b)로 넘기고 되돌린다. 대기 VM 은 켜져 있지만 서비스는 멈춰 있다. 개발 PC 에서 한다(소유자 `gcloud` 로그인, `~/.ssh/beside-vm.key`, Git Bash 면 `gcloud` 를 PATH 에). 운영 VM 이 죽었으면 위 'VM 다시 세우기'.
 - 대기 VM 에 SSH: `ssh -i ~/.ssh/beside-vm.key -o HostKeyAlias=beside-standby -o ProxyCommand="ssh -i ~/.ssh/beside-vm.key beside@34.64.91.254 -W %h:%p" beside@<대기 VM 내부 IP>`(외부 IP 를 쓰지 않는다. 내부 IP 는 `gcloud compute instances list`).
 - 준비 기록: [2026-11-26 준비](data/2026-11-26_failover-prep/README.md).
-- 훈련 기록: [2026-11-26 D-1·D-3](2026-11-26_failover-drills.md). 바깥에서 잰 끊김은 약 65 s·63 s 다. 그중 약 2/3~3/4 가 대상 기동(`compose up` → healthz 45~47 s)이다.
+- 훈련 기록: [2026-11-26 D-1·D-3](2026-11-26_failover-drills.md). 바깥에서 잰 끊김은 약 65 s·63 s 다. 그중 약 2/3\~3/4 가 대상 기동(`compose up` → healthz 45\~47 s)이다.
 
 **준비** (훈련 전날까지. 운영은 읽기만 한다)
 1. 대기 VM 에 서비스 계정 `beside-backup@`(storage-rw)이 붙어 있는지 본다: `gcloud compute instances describe beside-standby --zone=asia-northeast3-b --format="value(serviceAccounts[0].email)"`. 없으면 넘긴 뒤 VM 밖 백업이 실패한다. 이미 있는 VM 은 멈춤 → `set-service-account`(위 'VM 다시 세우기' 1번의 값) → 시작.
@@ -250,7 +250,7 @@
 
 ## 남은 일 [계획]
 - 2026-11-25 확인으로 이 목록에서 뺀 것(끝난 일):
-  - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05~07:08 UTC 배포)였고, 2026-11-26 에는 `a44b3ed`(배포 창 2, 2026-11-26 00:04~00:08 UTC)였다. 2026-11-27 배포 창 3 뒤 운영 VM 은 `e222ec1` 이다. 세 커밋 모두 `application-real.properties:17` 이 `120000` 이다.
+  - `inference.timeout-ms` 120 s(2026-11-21 안건 #7)는 운영에 들어갔다. 5차 시험 전 main `fe10683`(`api-v1.1`) 배포(2026-11-21 01:06\~01:07 UTC)부터 120 s 다. 2026-11-22 에는 `625c2a5`(07:05\~07:08 UTC 배포)였고, 2026-11-26 에는 `a44b3ed`(배포 창 2, 2026-11-26 00:04\~00:08 UTC)였다. 2026-11-27 배포 창 3 뒤 운영 VM 은 `e222ec1` 이다. 세 커밋 모두 `application-real.properties:17` 이 `120000` 이다.
   - FD16b·FD4·FD5·FD9 의 고침은 PR #22 로 병합하고 VM 에 배포했다(2026-11-20 15:53 UTC, VM 감시 재설치 포함) [적용]. Pod 를 main 으로 다시 켜기(`instanceId`)와 FD16b·FD5·FD9 다시 재현은 [5차 부하 시험](../perf/load/2026-11-21_vm-5th.md) 7절(2026-11-21)에서 했다 [실험 결과]. 단 운영 backend 가 아니라 훈련 backend 였고, 알림(🧱 포함)은 팀 채널이 아니라 VM 안 훈련 수집기로 갔다. FD16b 는 `instanceId` 길만, FD9 는 `docker pause` 로만 봤다.
   - 스냅샷 일정이 만든 스냅샷: READY 5개(`beside-vm-asia-northeast3-a-20261120191411-6ww5dte2` ~ `beside-vm-asia-northeast3-a-20261124191411-l434mv0g`, 매일 19:14 UTC, `gcloud compute snapshots list`). 첫 것은 2026-11-20 19:14 UTC 다.
 - 아직 재현하지 않은 것: FD4(디스크 가득 참 → `INTERNAL_ERROR`), FD16b 의 다른 두 길(120 s 시간 초과, GLB 내려받기 60 s 무응답), FD9 진짜 블랙홀(연결 자체가 안 됨), 운영 R4 가 🧱 를 팀 채널로 보내는 것.

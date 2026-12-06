@@ -105,7 +105,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | P0 | 선행: `fix/review-2026-11-25` 병합을 기다림. `7a8a56c`가 같은 파일을 고쳤습니다 | 없음 | main에 들어간 뒤 그 위에서 시작 | 0 | 그 PR 병합 |
 | P1 | 설계·결정 문서 | `docs/ops/GPU_POOL.md`(새), `docs/ops/REDUNDANCY.md` 3절 GPU 행·4절 순서, `docs/METRICS.md`(지표에 `gpu` 태그 추가 기록, 계약 '추가' 규칙) | 문서 검토. 공개 API v1은 바꾸지 않습니다. 관리 화면 `inference`는 대표값만 유지합니다 | 0.5일 | 검토 |
-| P2 | backend GPU 풀 | 아래 '바꿀 곳' 참고 | 아래 '시험' 참고 | 2~4일, 500~900줄 | PR 검토·병합 |
+| P2 | backend GPU 풀 | 아래 '바꿀 곳' 참고 | 아래 '시험' 참고 | 2\~4일, 500\~900줄 | PR 검토·병합 |
 | P3 | 같은 볼륨에서 Pod 두 대가 돌 수 있게 | `deploy/runpod/start_pod.sh:49,53`(`TS_DIR`·`LOG_DIR`를 바꿀 수 있게. `WORK_DIR`·`NORESTART_FILE`·`TS_HOSTNAME`은 이미 바꿀 수 있음 :46,59,280,288). 볼륨에만 있는 `beside-bootstrap.sh`를 `deploy/runpod/`로 옮김(내용 미확인). `deploy/runpod/test_start_pod_supervisor.sh`에 경우 추가 | WSL에서 시험 스크립트 실행. 두 상태 폴더가 서로 다른 노드 키를 쓰는지 확인(제약 18) | 0.5일 | 없음 |
 | P4 | Pod B 만들기 | Runpod: A40, EU-SE-1, 볼륨 `z4kgw4v5zi`, Secure, vCPU 4·RAM 24 GB 조건, Secret 토큰, `beside-gpu7`과 같은 시작 명령. 환경 변수 `TS_HOSTNAME=beside-gpu2` `TS_DIR=/workspace/tailscale-gpu2` `LOG_DIR=/workspace/beside-logs-gpu2` `WORK_DIR=/workspace/beside-work-gpu2` `NORESTART_FILE=/workspace/beside-norestart-gpu2` | VM에서 두 주소의 healthz(`instanceId`가 다르고 `modelLoaded` true). G0를 주소마다 10분 | 1~2시간 | 비용 승인($0.59/h). **Tailscale 로그인 링크 승인**(start_pod.sh:192에는 auth key가 없음). 새 100.x 주소 알려 주기. 끝나면 정지 |
 | P5 | VM 배포 | `scripts/deploy_vm.sh`, VM `deploy/.env`에 `INFERENCE_BASE_URLS` | 공개 경로 61/61. 로그에 주소별 `UP` 두 줄 | 1시간 | 배포 창 공지(재시작하면 진행 중 작업이 실패, 제약 23) |
@@ -152,7 +152,7 @@ flowchart LR
 | (선택) P10 CA-MTL-1 | 볼륨 $2.10/월 × 26일 + 설치·G0 약 0.6 h | 약 $2.2 |
 | 12/21까지 더할 것 | 시연·점검 약 10 h × 2대 + 기존 볼륨 약 $1.8 | 약 $14 |
 | **12/21까지 총합** | — | **약 $30~40**. Runpod 잔액 약 $140 이상 남음 |
-| Serverless 대기(12/04 뒤) | 쉬면 $0. 깨울 때마다 모델 로드 31~73 s + idle 60 s + 작업 | 깨울 때마다 약 $0.03~0.05 |
+| Serverless 대기(12/04 뒤) | 쉬면 $0. 깨울 때마다 모델 로드 31\~73 s + idle 60 s + 작업 | 깨울 때마다 약 $0.03\~0.05 |
 | GCP | 새 자원 없음. R3는 무료 한도 안 | $0 추가. 무료 체험 잔액은 확인하지 않음 |
 
 **주의.** Serverless 주소를 15 s마다 healthz로 확인하면 일꾼이 계속 깨어 있게 됩니다. 그러면 $1.22/h를 상시로 내게 되어 Pod보다 비쌉니다. 그래서 Serverless는 '대기 전용, 확인 안 함'으로 둡니다.
