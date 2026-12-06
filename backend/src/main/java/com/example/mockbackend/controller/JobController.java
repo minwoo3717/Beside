@@ -22,8 +22,8 @@ import java.util.List;
 /**
  * v0 REST controller: /api/jobs. FROZEN — no in-repo client: the browser Mock UI (static/app.js) has used /api/v1
  * since 2026-10-04, and only JobAsyncIntegrationTest still calls it (as a freeze guard). Do not change behaviour
- * here; new work goes to api.v1.JobV1Controller. Removal is decided in the contract meeting after Unity has moved to
- * /api/v1 (see docs/PLAN.md).
+ * here; new work goes to api.v1.JobV1Controller. Removal was decided on 2026-11-21 (#10, docs/api/CHANGELOG.md): the
+ * public server already answers 404 (Caddy), and the code is deleted after the Unity v1 device check.
  */
 @RestController
 @RequestMapping("/api/jobs")
