@@ -66,7 +66,7 @@
 - 같은 PR #1 의 3D 생성 첫 판: AnimalLift 실행기(`animallift_runner.py`), GLB 변환기(`convert_asset.py`), 자동 리깅(`rig_transfer.py`), WSL 실행 스크립트.
 - `Unity` 브랜치에 올린 작업(2026-11-17): 셸 털 v2 · 그림자 바닥면 · 털 측정 도구 FurLab, 변환기의 가이드 텍셀 털 맵(코·발바닥 털 제거)과 텍스처 배경 채우기(`BESIDE_HAIR_META` · `--pad-texture` 의 원본), [털 렌더링 성능 측정](unity/experiments/README.md)(SM-S947N)과 분석 스크립트, [3D 생성 모델 비교](generation/experiments/2026-11-04_model-comparison.md) · [AnimalLift 강건성](generation/experiments/2026-11-05_animallift-robustness.md) · [같은 개 일관성](generation/experiments/2026-11-05_animallift-consistency.md) 조사.
 - 기기 확인과 고침: PR #39(털 렌더링·저장한 강아지·촬영 화면, 2026-11-27), PR #44(홈 예시 아이콘·핀치 확대 제거·앱 아이콘, 11-28), `metrics.csv` 작업당 한 줄(11-23).
-- PR #49(2026-12-01): 상호작용 버튼 · 엎드리기 · 짖기 · 고개 따라보기(이상헌의 코드를 가져와 붙임), 탭한 곳으로 걸어가기 기기 확인 [검증됨].
+- PR #49(2026-12-01): 앉기/쓰다듬기 애니메이션 자체 제작 후 적용, 상호작용 버튼 · 엎드리기 · 짖기 · 고개 따라보기(이상헌의 코드를 가져와 붙임), 탭한 곳으로 걸어가기 기기 확인 [검증됨].
 
 **이상헌**
 - [3D 결과 고치기 실험 묶음](generation/experiments/2026-11-02_animallift-refine-eval.md)(2026-11-02~12-02): 정리본 · 기록 원본 31개 · 결과 CSV · 그림, 실험별 13개 폴더로 정리, PR #51 병합.
