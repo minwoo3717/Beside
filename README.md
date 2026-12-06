@@ -58,11 +58,11 @@
 - 추론 서비스 서버 쪽: `/infer` 업로드 모드·토큰, 취소·정리(PR #11), `/healthz` 감시 필드, 요청별 시간·로그·트레이스, 리깅 템플릿 정점 번호 맞추기(PR #30), 털 맵을 GLB 안에 넣기(PR #25).
 - 배포·운영: GCP VM · Caddy · Runpod Pod · Tailscale, 백업·감시·알림·Grafana·Tempo, 장애 훈련 18가지, 이중화 Phase 1 과 계획 전환 훈련, 배포 동결 `demo-1204`.
 - 측정: AnimalLift 베이스라인 exp-01, exp-02~04(입력·텍스처 A/B), 운영 GLB 검사, 기기 측정 세션 8회, VM 부하 시험 1~5차, 백엔드 단독 성능, 사진 전처리 검사.
-- Unity: 계약 DTO·뼈대(10월), 정병학이 `Unity` 브랜치에 만든 셸 털 v2 · FurLab · 그림자 바닥면 · 털 맵 개선을 main 에 다시 올림(PR #29 — 그 브랜치는 폴더 구조가 옛 것이라 그대로 병합할 수 없어 main 구조에 맞춰 다시 커밋했다), 큐 상한 화면·취소, 제품 이벤트·trace, 디자인 UI 시안 E(PR #31), 탭한 곳으로 걸어가기(PR #47), 시연 빌드.
+- Unity: 계약 DTO·뼈대(10월), 정병학이 `Unity` 브랜치에 만든 셸 털 v2 · FurLab · 그림자 바닥면 · 털 맵 개선을 main 에 다시 올림(PR #29 — 그 브랜치는 폴더 구조가 옛 것이라 그대로 병합할 수 없어 main 구조에 맞춰 다시 커밋했다), 큐 상한 화면·취소, 제품 이벤트·trace, UI 개선: 디자인 UI 시안 E — 지금 화면 7개(PR #31), 탭한 곳으로 걸어가기(PR #47), 시연 빌드.
 - 문서·보고서: 계약·아키텍처·계획·점검표, 최종보고서·슬라이드 초안·측정표·발표 근거표·멘토링 대응.
 
 **정병학**
-- Unity 앱 첫 구현(PR #1, 2026-10-14): AR 바닥 인식·가운데 배치, API 클라이언트·작업 관리, 런타임 GLB 로더, 셸 털 첫 판, 갤러리 선택, 애니메이션 재생, 앱 측정(metrics), 디자인 UI 화면.
+- Unity 앱 첫 구현(PR #1, 2026-10-14): AR 바닥 인식·가운데 배치, API 클라이언트·작업 관리, 런타임 GLB 로더, 셸 털 첫 판, 갤러리 선택, 애니메이션 재생, 앱 측정(metrics), 디자인 UI 첫 판(지금 화면은 이민우의 시안 E 로 바뀜).
 - 같은 PR #1 의 3D 생성 첫 판: AnimalLift 실행기(`animallift_runner.py`), GLB 변환기(`convert_asset.py`), 자동 리깅(`rig_transfer.py`), WSL 실행 스크립트.
 - `Unity` 브랜치에 올린 작업(2026-11-17, 이민우가 PR #29 로 main 에 다시 올림): 셸 털 v2 · 그림자 바닥면 · 털 측정 도구 FurLab, 변환기의 가이드 텍셀 털 맵(코·발바닥 털 제거)과 텍스처 배경 채우기(`BESIDE_HAIR_META` · `--pad-texture` 의 원본), [털 렌더링 성능 측정](unity/experiments/README.md)(SM-S947N)과 분석 스크립트, [3D 생성 모델 비교](generation/experiments/2026-11-04_model-comparison.md) · [AnimalLift 강건성](generation/experiments/2026-11-05_animallift-robustness.md) · [같은 개 일관성](generation/experiments/2026-11-05_animallift-consistency.md) 조사.
 - 기기 확인과 고침: PR #39(털 렌더링·저장한 강아지·촬영 화면, 2026-11-27), PR #44(홈 예시 아이콘·핀치 확대 제거·앱 아이콘, 11-28), `metrics.csv` 작업당 한 줄(11-23).
