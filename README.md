@@ -31,7 +31,7 @@
   </tr>
 </table>
 
-[시스템 구성](#시스템-구성) · [주요 결과](#주요-결과) · [최종보고서](report/최종보고서.md) · [빠른 시작](#빠른-시작)
+[시스템 구성](#시스템-구성) · [주요 결과](#주요-결과) · [최종 보고서](report/Beside_최종_보고서.md) · [매뉴얼](report/Beside_매뉴얼_보고서.md) · [빠른 시작](#빠른-시작)
 
 </div>
 
@@ -123,7 +123,7 @@ Unity 는 Spring API 계약(v1)만 보고 Python 서비스를 직접 부르지 �
 
 ## 보고서 · 발표 자료
 
-[report/](report/README.md) — [최종보고서](report/최종보고서.md), [슬라이드 초안](report/2026-11-27_slides-outline.md), [발표 수치와 측정표](report/2026-11-27_measurements.md), [발표 근거표](report/2026-11-30_claims-check.md), [멘토링 대응](report/2026-11-25_mentoring-response.md), [Grafana 캡처 목록](report/2026-11-29_grafana-capture-list.md).
+[report/](report/README.md) — [최종 보고서(제출본)](report/Beside_최종_보고서.md), [매뉴얼 보고서](report/Beside_매뉴얼_보고서.md), [최종보고서 상세판](report/최종보고서.md), [슬라이드 초안](report/2026-11-27_slides-outline.md), [발표 수치와 측정표](report/2026-11-27_measurements.md), [발표 근거표](report/2026-11-30_claims-check.md), [멘토링 대응](report/2026-11-25_mentoring-response.md), [Grafana 캡처 목록](report/2026-11-29_grafana-capture-list.md).
 
 ## 폴더 구조
 
