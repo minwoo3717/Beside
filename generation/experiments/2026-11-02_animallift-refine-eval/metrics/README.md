@@ -38,8 +38,8 @@
 | 실험 | 리포 | Drive 폴더 (`eval_data/` 아래) |
 |---|---|---|
 | 디퓨전 설정 고르기 | [02](../per-experiment/02_diffusion-setting-pilot/README.md) | `dif_pilot/<설정>/` |
-| Oxford c1 ~ c6b | [03](../per-experiment/03_oxford-photo-score/README.md) | `oxford_final/`, `oxford_final/metrics/` |
-| CoP3D c1 ~ c4 · c6b | [04](../per-experiment/04_cop3d-unseen-view/README.md) | `cop3d_mv_eval/metrics/`, `cop3d_mv_eval/tsg/metrics_cop3d/`, `cop3d_mv/report.json` |
+| Oxford c1 \~ c6b | [03](../per-experiment/03_oxford-photo-score/README.md) | `oxford_final/`, `oxford_final/metrics/` |
+| CoP3D c1 \~ c4 · c6b | [04](../per-experiment/04_cop3d-unseen-view/README.md) | `cop3d_mv_eval/metrics/`, `cop3d_mv_eval/tsg/metrics_cop3d/`, `cop3d_mv/report.json` |
 | CoP3D 실루엣 IoU | [05](../per-experiment/05_cop3d-silhouette-check/README.md) | `cop3d_mv_eval/silcheck/` |
 | 털 없는 메시 CLIP 점검 | [06](../per-experiment/06_mesh-clip-check/README.md) | `cop3d_mv_eval/meshclip_check/` |
 | CoP3D 점군 확인 · 맞추기 | [07](../per-experiment/07_cop3d-pointcloud-fit/README.md) | `cop3d_mv/pointclouds/`, `cop3d_mv/pcfit/` |
