@@ -4,17 +4,17 @@
 
 | # | 날짜 | 실험 | 데이터 | 결과 한 줄 |
 |---|---|---|---|---|
-| [01](01_refine-pilot/README.md) | 11-04 ~ 11-06 | 사진 맞춤 보정 첫 시험 | 공개 사진 6장 → 새 사진 10장 | 개발 6장에서 +0.66/20이었지만 새 10장에서 −0.50/20 → 우위 유지 안 됨 |
-| [02](02_diffusion-setting-pilot/README.md) | 11-20 ~ 11-21 | 디퓨전 설정 고르기 | Oxford 예비 25장 | 세 설정 점수는 사실상 같음, 규칙대로 꼬리가 보이는 v2_tail |
-| [03](03_oxford-photo-score/README.md) | 11-20 ~ 11-26 | Oxford 사진 점수 (c1 ~ c6b) | Oxford-IIIT Pet 50장 | 보정 c2만 아주 조금 좋아짐(+0.0019), c3 차이 없음, c6 LPIPS 나빠짐 |
-| [04](04_cop3d-unseen-view/README.md) | 11-25 ~ 11-26 | CoP3D 안 본 방향 | CoP3D 개 37마리 | c3 − c1 +0.0062(경계), c6b − c3 −0.0061 나빠짐 |
+| [01](01_refine-pilot/README.md) | 11-04 \~ 11-06 | 사진 맞춤 보정 첫 시험 | 공개 사진 6장 → 새 사진 10장 | 개발 6장에서 +0.66/20이었지만 새 10장에서 −0.50/20 → 우위 유지 안 됨 |
+| [02](02_diffusion-setting-pilot/README.md) | 11-20 \~ 11-21 | 디퓨전 설정 고르기 | Oxford 예비 25장 | 세 설정 점수는 사실상 같음, 규칙대로 꼬리가 보이는 v2_tail |
+| [03](03_oxford-photo-score/README.md) | 11-20 \~ 11-26 | Oxford 사진 점수 (c1 \~ c6b) | Oxford-IIIT Pet 50장 | 보정 c2만 아주 조금 좋아짐(+0.0019), c3 차이 없음, c6 LPIPS 나빠짐 |
+| [04](04_cop3d-unseen-view/README.md) | 11-25 \~ 11-26 | CoP3D 안 본 방향 | CoP3D 개 37마리 | c3 − c1 +0.0062(경계), c6b − c3 −0.0061 나빠짐 |
 | [05](05_cop3d-silhouette-check/README.md) | 11-26 | 자 점검: 실루엣 IoU | CoP3D 36마리 | 자기 메시와 다른 개 메시를 구별 못 함 → 지표 접음 |
 | [06](06_mesh-clip-check/README.md) | 11-27 | 자 점검: 털 없는 메시 CLIP | CoP3D 37마리 | 개는 구별하나 체형 변화에 반응 안 함 → 체형 근거로 안 씀 |
-| [07](07_cop3d-pointcloud-fit/README.md) | 11-27 ~ 11-28 | 자 점검: 점군 맞추기 | CoP3D 22마리 | 개는 구별하나 비율 변화에 둔함 → 비교는 참고만 |
-| [08](08_synthetic-twins/README.md) | 11-27 ~ 11-29 | 합성 쌍둥이 체형 | 정답 체형 40개 | 체형 자 통과, 이 자로 c3 − c1 +0.22%p 나빠짐 |
+| [07](07_cop3d-pointcloud-fit/README.md) | 11-27 \~ 11-28 | 자 점검: 점군 맞추기 | CoP3D 22마리 | 개는 구별하나 비율 변화에 둔함 → 비교는 참고만 |
+| [08](08_synthetic-twins/README.md) | 11-27 \~ 12-04 | 합성 쌍둥이 체형 (+보정) | 정답 체형 40개 | 체형 자 통과, 이 자로 c3 − c1 +0.22%p · c2 − c1 +0.57%p · c5 − c1 +0.72%p 모두 나빠짐 |
 | [09](09_animal3d/README.md) | 11-29 | 자 점검: Animal3D 라벨 | test 개 69장 | 라벨이 평균 체형 근처라 자로 못 씀 |
-| [10](10_3ddogs/README.md) | 11-30 | 3DDogs 실제 개 비율 | 31마리 · 60장 | c1 · c2 · AniMer 모두 템플릿보다 정답에서 멂 |
-| [11](11_bite-view-consistency/README.md) | 12-01 ~ 12-02 | BITE 방향 일관성 | 렌더 24마리 × 5방향 | c3 +0.099 좋아짐, 보정 c2 −0.149 · c4 −0.203 나빠짐 |
+| [10](10_3ddogs/README.md) | 11-30 · 12-03 | 3DDogs 실제 개 비율 | 31마리 · 60장 | c1 · c2 · AniMer · c3(규칙 밖 참고) 모두 템플릿보다 낫지 않음 |
+| [11](11_bite-view-consistency/README.md) | 12-01 \~ 12-06 | BITE 방향 일관성 | 렌더 24마리 × 5방향 | c3 +0.099 좋아짐, 보정 c2 −0.149 · c4 −0.203 나빠짐. 디퓨전 그림에 보정한 c5는 흔들림 0.98% → 3.50% |
 | [12](12_cop3d-hybrid-swap/README.md) | 12-02 | CoP3D 바꿔 끼우기 | CoP3D 37마리 | c3의 이득은 모양이 아니라 겉모습에서 옴(+0.0057) |
 | [13](13_pick-posthoc/README.md) | 12-02 | 고르기 (사후 탐색) | CoP3D 37마리 | 후보 중 입력과 가장 닮은 것 고르면 +0.0119, 확인은 [계획] |
 

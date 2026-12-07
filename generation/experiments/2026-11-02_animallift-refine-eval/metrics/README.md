@@ -1,6 +1,6 @@
 # metrics — 결과 숫자 모음
 
-[results.csv](results.csv)는 [records/](../records/)의 실험 기록에 적힌 비교 결과 33줄이다. 숫자는 기록에서 그대로 옮겼고 새로 계산한 것은 없다(1·2번 줄의 차이만 기록에 있는 두 평균을 뺀 값).
+[results.csv](results.csv)는 [records/](../records/)의 실험 기록에 적힌 비교 결과 43줄이다. 숫자는 기록에서 그대로 옮겼고 새로 계산한 것은 없다(1·2번 줄의 차이만 기록에 있는 두 평균을 뺀 값).
 그림 두 장([../figures/](../figures/))은 이 파일만 읽어서 그린다. 실험 폴더(`2026-11-02_animallift-refine-eval/`)에서 `python figures/make_figs.py .` (matplotlib + Noto Sans CJK 글꼴).
 
 ## 열
@@ -38,13 +38,13 @@
 | 실험 | 리포 | Drive 폴더 (`eval_data/` 아래) |
 |---|---|---|
 | 디퓨전 설정 고르기 | [02](../per-experiment/02_diffusion-setting-pilot/README.md) | `dif_pilot/<설정>/` |
-| Oxford c1 ~ c6b | [03](../per-experiment/03_oxford-photo-score/README.md) | `oxford_final/`, `oxford_final/metrics/` |
-| CoP3D c1 ~ c4 · c6b | [04](../per-experiment/04_cop3d-unseen-view/README.md) | `cop3d_mv_eval/metrics/`, `cop3d_mv_eval/tsg/metrics_cop3d/`, `cop3d_mv/report.json` |
+| Oxford c1 \~ c6b | [03](../per-experiment/03_oxford-photo-score/README.md) | `oxford_final/`, `oxford_final/metrics/` |
+| CoP3D c1 \~ c4 · c6b | [04](../per-experiment/04_cop3d-unseen-view/README.md) | `cop3d_mv_eval/metrics/`, `cop3d_mv_eval/tsg/metrics_cop3d/`, `cop3d_mv/report.json` |
 | CoP3D 실루엣 IoU | [05](../per-experiment/05_cop3d-silhouette-check/README.md) | `cop3d_mv_eval/silcheck/` |
 | 털 없는 메시 CLIP 점검 | [06](../per-experiment/06_mesh-clip-check/README.md) | `cop3d_mv_eval/meshclip_check/` |
 | CoP3D 점군 확인 · 맞추기 | [07](../per-experiment/07_cop3d-pointcloud-fit/README.md) | `cop3d_mv/pointclouds/`, `cop3d_mv/pcfit/` |
-| 합성 쌍둥이 | [08](../per-experiment/08_synthetic-twins/README.md) | `twins/metrics/`, `twins/sources.json` |
+| 합성 쌍둥이 (+보정) | [08](../per-experiment/08_synthetic-twins/README.md) | `twins/metrics/`, `twins/sources.json`, `twins_refine/metrics/`, `twins_refine/refine_work/`, `twins_refine_dif/metrics/` |
 | Animal3D | [09](../per-experiment/09_animal3d/README.md) | `animal3d/metrics/`, `animal3d/sources.json` |
-| 3DDogs 1 · 2부 | [10](../per-experiment/10_3ddogs/README.md) | `dogs3d/metrics/`, `data_probe/dogs3d/` |
-| BITE 방향 일관성 (+보정) | [11](../per-experiment/11_bite-view-consistency/README.md) | `bite/views/metrics/` |
+| 3DDogs 1 · 2 · 3부 | [10](../per-experiment/10_3ddogs/README.md) | `dogs3d/metrics/`, `data_probe/dogs3d/`, `dogs3d_c3/metrics/` |
+| BITE 방향 일관성 (+보정) | [11](../per-experiment/11_bite-view-consistency/README.md) | `bite/views/metrics/`, `bite/views_refine_dif/metrics/` |
 | CoP3D 바꿔 끼우기 | [12](../per-experiment/12_cop3d-hybrid-swap/README.md) | `cop3d_mv_hybrid/metrics/` |
